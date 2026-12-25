@@ -8,11 +8,12 @@ import { DIETS } from "./vocab";
 
 /** Postgres cannot store NUL, so it is malformed input rather than a server error. */
 const noNul = (s: string) => !s.includes("\0");
-const term = z.string().trim().min(1).max(60).refine(noNul, "Contains a NUL character");
+// Generous: a long allergy description must be saved, not rejected. The body limit bounds the total.
+const term = z.string().trim().min(1).max(200).refine(noNul, "Contains a NUL character");
 
 export const profileFields = {
   diet: term,
-  allergens: z.array(z.string().max(60).refine(noNul, "Contains a NUL character")).max(50),
+  allergens: z.array(z.string().max(200).refine(noNul, "Contains a NUL character")).max(50),
   city: term,
   budget: z.number().nonnegative().max(1_000_000).nullish(),
 };

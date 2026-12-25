@@ -57,6 +57,12 @@ describe("POST /api/eval/token", () => {
     });
   });
 
+  it("saves a long allergy description as unknown", async () => {
+    const long = "a rare reaction to the seeds and oils of several plants used in some regional tempering";
+    const token = await newEvalUser({ allergens: [long] });
+    expect((await read(bearer(token))).data.unknownAllergens).toEqual([long]);
+  });
+
   it("stores the token hashed", async () => {
     const token = await newEvalUser();
     expect(await db.select().from(apiTokens).where(eq(apiTokens.tokenHash, token))).toHaveLength(0);
