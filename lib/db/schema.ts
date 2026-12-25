@@ -152,3 +152,10 @@ export const chatMessages = pgTable(
   },
   (t) => [index("chat_messages_session_idx").on(t.sessionId, t.turn)],
 );
+
+/** Fixed-window counters. In the database because serverless instances share no memory. */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+  count: integer("count").notNull(),
+});

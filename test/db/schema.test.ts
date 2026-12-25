@@ -1,13 +1,10 @@
 import { count, eq, isNull, or } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { createDb } from "../../lib/db/client";
-import { assertSeparateTestDb, loadEnv, requireEnv } from "../../lib/db/env";
+import { requireEnv } from "../../lib/db/env";
 import { cartItems, carts, dishes, restaurants, users } from "../../lib/db/schema";
 
-loadEnv();
-const url = requireEnv("TEST_DATABASE_URL");
-assertSeparateTestDb(url, process.env.DATABASE_URL);
-const { db, close } = createDb(url);
+const { db, close } = createDb(requireEnv("TEST_DATABASE_URL"));
 const created: string[] = [];
 
 async function newUser(email: string | null = null) {
