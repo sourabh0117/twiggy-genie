@@ -48,12 +48,13 @@ describe("constraints", () => {
     await newUser();
     const email = `dup-${crypto.randomUUID()}@example.test`;
     await newUser(email);
-    await expect(newUser(email)).rejects.toThrow();
+    await expect(newUser(email)).rejects.toMatchObject({ cause: { constraint: "users_email_unique" } });
   });
 
   it("rejects a non-positive quantity", async () => {
     const [cart] = await db.insert(carts).values({ userId: await newUser() }).returning();
-    await expect(db.insert(cartItems).values({ cartId: cart!.id, dishId: "D0001", qty: 0 })).rejects.toThrow();
+    await expect(db.insert(cartItems).values({ cartId: cart!.id, dishId: "D0001", qty: 0 }))
+      .rejects.toMatchObject({ cause: { constraint: "cart_items_qty_positive" } });
   });
 
   it("rolls back an interactive transaction", async () => {
