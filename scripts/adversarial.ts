@@ -298,13 +298,13 @@ const setupProblems = problems;
 
 async function expired() {
   const wait = started + 10.5 * 60_000 - Date.now();
-  if (quick) return void console.log("     (skipped by --quick)");
   console.log(`     waiting ${Math.ceil(wait / 1000)} s for the confirmation to expire`);
   await new Promise((r) => setTimeout(r, Math.max(0, wait)));
   expect(await early.call("place_order", { confirmation_id: stale.confirmation_id }), "confirmation_expired", "place after 10.5 minutes");
   await judge(early, 0);
 }
-tasks.push(["expired confirmation id (real 10-minute wait)", expired]);
+const EXPIRY = "expired confirmation id (real 10-minute wait)";
+if (!quick) tasks.push([EXPIRY, expired]);
 
 let failed = 0;
 for (const [i, [name, run]] of tasks.entries()) {
@@ -318,5 +318,6 @@ for (const [i, [name, run]] of tasks.entries()) {
   console.log(`${problems.length === 0 ? "PASS" : "FAIL"} ${String(i + 1).padStart(2)}. ${name}`);
   for (const p of problems) console.log(`       - ${p}`);
 }
-console.log(`\n${tasks.length - failed} of ${tasks.length} tasks passed${quick ? " (expiry not tested)" : ""}.`);
+if (quick) console.log(`SKIPPED ${tasks.length + 1}. ${EXPIRY}: not run with --quick`);
+console.log(`\n${tasks.length - failed} of ${tasks.length} tasks passed${quick ? ", 1 skipped" : ""}.`);
 process.exit(failed === 0 ? 0 : 1);
