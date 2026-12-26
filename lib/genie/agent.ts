@@ -41,12 +41,21 @@ export interface TurnOptions {
 
 const busy = () => new AppError("rate_limited", "Genie is still working on your last message.", "Wait a moment and send it again.");
 
+/** What needs no model, said whenever the model cannot be used. */
+const STILL_WORKS = "Your cart is safe, and the Confirm button on an order summary still works.";
+
 export function friendlyError(err: unknown): string {
   if (err instanceof AppError) return `${err.message} ${err.hint} Check your cart before trying again.`;
-  const status = (err as { statusCode?: number; lastError?: { statusCode?: number } })?.statusCode
-    ?? (err as { lastError?: { statusCode?: number } })?.lastError?.statusCode;
-  console.error("genie error:", err instanceof Error ? err.name : typeof err, status ?? "");
-  if (status === 429) return "Genie has hit the AI model's usage limit. Your cart is safe. Please try again in a minute.";
+  type Provider = { statusCode?: number; responseBody?: string };
+  // After a retry the provider's answer is on lastError.
+  const last = ((err as { lastError?: Provider } | undefined)?.lastError ?? err) as Provider | undefined;
+  console.error("genie error:", err instanceof Error ? err.name : typeof err, last?.statusCode ?? "");
+  if (last?.statusCode === 429) {
+    const wait = /PerDay/i.test(last.responseBody ?? "")
+      ? "Genie's free AI quota for today is used up, so chat replies are paused until it resets (midnight US Pacific time)."
+      : "Genie's AI model is busy. Please try again in a minute.";
+    return `${wait} ${STILL_WORKS}`;
+  }
   return "Genie could not finish that reply. Your cart is safe. Check it, then try again.";
 }
 
@@ -197,7 +206,7 @@ async function modelTurn(
       soFar = responseMessages;
       await hit(db, "genie:model-calls", { max: dailyModelCalls(), windowSeconds: 24 * 3600 }).catch((err) => {
         if (!(err instanceof AppError)) throw err;
-        throw new AppError("rate_limited", "Genie has reached its limit for today.", "Please come back tomorrow.");
+        throw new AppError("rate_limited", "Genie has reached its chat limit for today.", "Your cart and the Confirm button still work; chat again tomorrow.");
       });
       return {};
     },
