@@ -106,6 +106,15 @@ input, select, textarea { font: inherit; color: inherit; font-size: 1rem; font-w
 .cart-line .stepper { justify-self: start; }
 .cart-line .remove { justify-self: end; font-size: 0.82rem; color: var(--ink-soft); }
 .button.review { width: 100%; margin-top: 8px; }
+.usual { display: grid; gap: 2px; text-align: left; font: inherit; cursor: pointer; width: calc(100% - 24px); padding: 8px 12px; margin: 0 12px 8px; border: 1.5px dashed var(--chili); border-radius: 12px; background: transparent; color: inherit; }
+.usual b { color: var(--chili); }
+.usual span { font-size: 0.82rem; color: var(--ink-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.usual:disabled { opacity: 0.5; cursor: default; }
+.voice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0 12px 8px; font-size: 0.85rem; }
+.voice .link { color: var(--ink-soft); }
+.voice .mic.on { color: var(--chili); font-weight: 700; }
+.suggested { margin-top: 18px; text-align: left; min-width: 0; }
+.suggested h3 { font-size: 0.95rem; margin-bottom: 8px; }
 .dish.picked { border-color: var(--leaf); border-top-color: var(--leaf); }
 .in-cart { color: var(--leaf); font-weight: 700; font-size: 0.85rem; }
 .spice { font-weight: 600; }

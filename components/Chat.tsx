@@ -1,11 +1,14 @@
 "use client";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, useMemo } from "react";
 import { pendingConfirmation, type Entry } from "@/lib/genie/gate";
 import { api, errorText } from "@/lib/ui/api";
 import { AllergyOffer } from "./AllergyOffer";
 import { CartPanel } from "./CartPanel";
+import { Usual } from "./Usual";
+import { Suggestions } from "./Suggestions";
+import { Voice } from "./Voice";
 import { ConfirmTicket, DishCards, OrderCard, Trace, type ToolPart } from "./ToolParts";
 import { useCart } from "./useCart";
 
@@ -50,7 +53,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
   const inCart = new Map(cartState.cart?.items.map((i) => [i.dish_id, i.quantity]));
 
   /** A tap: no model. The server answers with the chat as it now stands, or says why not. */
-  async function press(action: { dish_id: string; quantity: number } | { review: true }) {
+  async function press(action: { dish_id: string; quantity: number } | { review: true } | { usual: true }) {
     if (busy) return;
     setTapping(true);
     setRefused("");
@@ -67,6 +70,9 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
   }
   const onSet = (dish_id: string, quantity: number) => void press({ dish_id, quantity });
 
+  // Only a finished reply is read aloud.
+  const replyText = !streaming && last?.role === "assistant" ? last.parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join(" ").trim() : "";
+  const reply = useMemo(() => (replyText ? { id: `${last!.id}:${replyText}`, text: replyText } : null), [last?.id, replyText]);
   const lastShown = messages.findLast((m) => !(m.metadata as { tap?: true } | undefined)?.tap)?.id;
   // A tap on a card must not throw the reader to the bottom of the chat; a new reply should.
   useEffect(() => {
@@ -90,13 +96,14 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
     <div className="chat-layout">
       <main className="chat">
         <div className="log" role="log" aria-live="polite" aria-busy={busy}>
-          {messages.length === 0 && (
+          {messages.every((m) => (m.metadata as { tap?: true } | undefined)?.tap) && (
             <div className="empty">
               <h1>What are you hungry for?</h1>
               <p className="muted">Say what you want in English or Hinglish. Genie finds it and shows the total, and nothing is ordered until you say yes.</p>
               <div className="chips">
                 {SUGGESTIONS.map((s) => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}
               </div>
+              <Suggestions controls={{ inCart, busy, onSet }} />
             </div>
           )}
           {messages.map((m) => {
@@ -127,6 +134,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
           <div ref={end} />
         </div>
 
+        <Usual version={version} hidden={pending !== null || (cartState.cart?.items.length ?? 1) > 0} disabled={busy} onRepeat={() => void press({ usual: true })} />
         <form className="composer" onSubmit={submit}>
           <label className="sr-only" htmlFor="say">Message Genie</label>
           <textarea id="say" ref={input} rows={1} maxLength={500} value={text} autoFocus
@@ -141,6 +149,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
           <button className="button primary" disabled={busy || !text.trim()}>Send</button>
           <button type="button" className="button ghost" disabled={busy} onClick={onNewChat}>New chat</button>
         </form>
+        <Voice disabled={busy} reply={reply} onHeard={setText} />
       </main>
       <CartPanel version={version} state={cartState} busy={busy} onSet={onSet} onReview={() => void press({ review: true })} />
     </div>

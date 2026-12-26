@@ -5,10 +5,12 @@
  */
 import { z } from "zod";
 import type { Db } from "../db/types";
-import { addToCart, MAX_QUANTITY, viewCart } from "../domain/cart";
+import { addToCart, MAX_QUANTITY, orderProblems, viewCart } from "../domain/cart";
+import { getCustomer } from "../domain/customer";
 import { AppError } from "../domain/errors";
 import { idInput } from "../domain/input";
 import { previewOrder } from "../domain/orders";
+import { usualOrder } from "../domain/usual";
 import { hit, release } from "../domain/rate-limit";
 import { allergyProblem, languageOf, LOCK_SECONDS } from "./agent";
 import type { Entry } from "./gate";
@@ -18,6 +20,7 @@ export const buttonInput = z.union([
   /** The quantity wanted, not a step, so a double tap or a retry changes nothing more. */
   z.strictObject({ chatId: z.uuid(), dish_id: idInput("D0001"), quantity: z.number().int().min(0).max(MAX_QUANTITY) }),
   z.strictObject({ chatId: z.uuid(), review: z.literal(true) }),
+  z.strictObject({ chatId: z.uuid(), usual: z.literal(true) }),
 ]);
 export type ButtonInput = z.infer<typeof buttonInput>;
 
@@ -70,7 +73,7 @@ async function setQuantity(db: Db, userId: string, chatId: string, dishId: strin
 }
 
 /** Shows the normal preview and Confirm card. It is a turn of its own, so a typed yes can answer it. */
-async function review(db: Db, userId: string, chatId: string) {
+async function review(db: Db, userId: string, chatId: string, label = "Review order") {
   const history = await loadHistory(db, chatId);
   await chatAllergyRefusal(db, userId, history, "preview_order", {});
   const preview = await previewOrder(db, userId);
@@ -78,7 +81,7 @@ async function review(db: Db, userId: string, chatId: string) {
   const shown = languageOf(history) === "Hinglish"
     ? "Yeh raha aapka order. Theek ho to Confirm karo."
     : "Here is your order. Confirm when you are ready.";
-  await append(db, chatId, { kind: "user", turn, text: "Review order", button: true });
+  await append(db, chatId, { kind: "user", turn, text: label, button: true });
   await append(db, chatId, { kind: "tool", via: "button", turn, tool: "preview_order", ok: true, input: {}, output: preview });
   // The model needs the id to act on a typed yes; the gate still decides whether it may.
   await append(db, chatId, {
@@ -87,10 +90,33 @@ async function review(db: Db, userId: string, chatId: string) {
   });
 }
 
+/**
+ * One tap to repeat a past order: into the cart through the same checks, then the same preview and
+ * Confirm card. Every dish is checked before any is added, so a refusal leaves the cart as it was.
+ */
+async function repeatUsual(db: Db, userId: string, chatId: string) {
+  const usual = await usualOrder(db, userId);
+  if (!usual) throw new AppError("order_not_found", "You have not ordered anything yet.", "");
+  const cart = await viewCart(db, userId);
+  const wanted = usual.lines.map((l) => [l.dish.id, l.qty]);
+  const inCart = cart.items.map((i) => [i.dish_id, i.quantity]);
+  const same = JSON.stringify(inCart) === JSON.stringify(wanted);
+  if (inCart.length > 0 && !same) {
+    throw new AppError("cart_changed", "Your cart already has other dishes. Remove them first to repeat your usual.", "");
+  }
+  const [problem] = orderProblems(await getCustomer(db, userId), usual.restaurant, usual.lines);
+  if (problem) throw problem;
+  const history = await loadHistory(db, chatId);
+  for (const l of usual.lines) await chatAllergyRefusal(db, userId, history, "add_to_cart", { dish_id: l.dish.id, quantity: l.qty });
+  if (!same) for (const l of usual.lines) await setQuantity(db, userId, chatId, l.dish.id, l.qty);
+  await review(db, userId, chatId, "Your usual");
+}
+
 export async function pressButton(db: Db, userId: string, input: ButtonInput): Promise<void> {
   await alone(db, userId, async () => {
     try {
       if ("review" in input) await review(db, userId, input.chatId);
+      else if ("usual" in input) await repeatUsual(db, userId, input.chatId);
       else await setQuantity(db, userId, input.chatId, input.dish_id, input.quantity);
     } catch (err) {
       throw await forPeople(db, userId, err);

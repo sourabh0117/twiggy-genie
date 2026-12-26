@@ -46,12 +46,12 @@ interface Restaurant {
 }
 
 /** null when the user's city is unsupported: there is no delivery point to measure from. */
-function travelFor(user: Customer, r: Restaurant): number | null {
+export function travelFor(user: Customer, r: Restaurant): number | null {
   if (user.lat === null || user.lng === null || r.city !== user.city) return null;
   return travelMinutes({ lat: r.lat, lng: r.lng }, { lat: user.lat, lng: user.lng });
 }
 
-const dishView = (d: Dish, travel: number | null) => ({
+export const dishView = (d: Dish, travel: number | null) => ({
   dish_id: d.id,
   name: d.name,
   price: d.price,

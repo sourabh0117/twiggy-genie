@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { cuisinesFor, getMenu, searchInput, searchRestaurants } from "../../lib/domain/catalog";
 import { getCustomer } from "../../lib/domain/customer";
+import { mealAt, MEALS, suggestFor } from "../../lib/domain/suggest";
 import { clean, db, DISHES, newUser, openIn, rejects, RESTAURANTS } from "./helpers";
 
 beforeAll(clean);
@@ -225,5 +226,34 @@ describe("the cuisines Genie may suggest", () => {
     // Every Chinese dish has soy.
     expect(await of({ allergens: ["soy"] })).toEqual(sold.filter((c) => c !== "Chinese"));
     expect(await of({ allergens: ["sesame"] })).toEqual([]);
+  });
+});
+
+describe("time-of-day suggestions", () => {
+  const at = async (profile: Parameters<typeof newUser>[0], hourUtc: number) =>
+    suggestFor(db, await getCustomer(db, (await newUser(profile)).userId), new Date(Date.UTC(2026, 11, 26, hourUtc, 0)));
+
+  it("offers only that meal's dishes that are open, safe and within budget", async () => {
+    // 14:30 UTC is 20:00 in India.
+    const found = await at({ diet: "veg", allergens: ["peanut"], budget: 300 }, 14.5);
+    expect(found.meal).toBe("dinner");
+    const offered = found.restaurants.flatMap((r) => r.dishes.map((d) => ({ ...d, restaurant: r.restaurant_id })));
+    expect(offered.length).toBeGreaterThan(0);
+    for (const d of offered) {
+      const real = DISHES.find((x) => x.id === d.dish_id)!;
+      expect(openIn("Pune").map((r) => r.id)).toContain(d.restaurant);
+      expect(MEALS.dinner as readonly string[]).toContain(real.name.replace(/\s*\(.*\)$/, "").toLowerCase());
+      expect([real.veg_type, real.allergens.includes("peanut"), real.price <= 300]).toEqual(["veg", false, true]);
+    }
+    expect(new Set(offered.map((d) => d.name.replace(/\s*\(.*\)$/, ""))).size).toBe(offered.length);
+  });
+
+  it("is empty for an allergy the labels cannot answer", async () => {
+    expect((await at({ allergens: ["sesame"] }, 14.5)).restaurants).toEqual([]);
+  });
+
+  it("names the meal by Indian time", () => {
+    const names = [1, 7, 11, 14, 19].map((h) => mealAt(new Date(Date.UTC(2026, 0, 1, h, 0))));
+    expect(names).toEqual(["breakfast", "lunch", "evening snack", "dinner", "late night"]);
   });
 });

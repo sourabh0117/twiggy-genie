@@ -2,7 +2,11 @@
 import { simulateReadableStream, type UIMessageChunk } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { users } from "../../lib/db/schema";
 import { viewCart } from "../../lib/domain/cart";
+import { cancelOrder } from "../../lib/domain/orders";
+import { usualOrder } from "../../lib/domain/usual";
 import { hit } from "../../lib/domain/rate-limit";
 import { runTurn, type TurnInput } from "../../lib/genie/agent";
 import { pressButton } from "../../lib/genie/buttons";
@@ -167,5 +171,62 @@ describe("what Genie knows about taps", () => {
     // The lock a running turn holds.
     await hit(db, `genie:run:${u.userId}`, { max: 1, windowSeconds: 90 });
     await expect(u.set(1)).rejects.toMatchObject({ code: "rate_limited" });
+  });
+});
+
+describe("your usual", () => {
+  const usual = (u: Awaited<ReturnType<typeof shopper>>) => pressButton(db, u.userId, { chatId: u.chatId, usual: true });
+  const buy = async (u: Awaited<ReturnType<typeof shopper>>, quantity: number) => {
+    await u.set(quantity);
+    await u.review();
+    const [placed] = await turn(u.userId, u.chatId, { confirm: (await u.pending())! });
+    return placed.order.order_id as string;
+  };
+
+  it("is nothing for someone who never ordered, or only cancelled", async () => {
+    const u = await shopper();
+    expect(await usualOrder(db, u.userId)).toBeNull();
+    await cancelOrder(db, u.userId, await buy(u, 1));
+    expect(await usualOrder(db, u.userId)).toBeNull();
+  });
+
+  it("is the most repeated order, the latest on a tie, and only the user's own", async () => {
+    const u = await shopper();
+    await buy(u, 1);
+    await buy(u, 2);
+    expect((await usualOrder(db, u.userId))!.lines.map((l) => l.qty)).toEqual([2]);
+    await buy(u, 1);
+    await buy(u, 3);
+    expect((await usualOrder(db, u.userId))!.lines.map((l) => l.qty)).toEqual([1]);
+    expect(await usualOrder(db, (await newUser()).userId)).toBeNull();
+  });
+
+  it("fills the cart and asks for confirmation, ordering nothing by itself", async () => {
+    const u = await shopper();
+    await buy(u, 2);
+    await usual(u);
+    expect(await u.quantities()).toEqual([2]);
+    expect(await u.pending()).not.toBeNull();
+    expect(await orderCount(u.userId)).toBe(1);
+  });
+
+  it("changes nothing when it cannot be repeated", async () => {
+    const u = await shopper();
+    await buy(u, 1);
+    await setOpen(first!.id, false);
+    await expect(usual(u)).rejects.toMatchObject({ code: "restaurant_closed" });
+    await setOpen(first!.id, true);
+    await setDish(dish.id, { allergens: ["peanut"] });
+    await db.update(users).set({ allergens: ["peanut"] }).where(eq(users.id, u.userId));
+    await expect(usual(u)).rejects.toMatchObject({ code: "unsafe_dish" });
+    expect(await u.quantities()).toEqual([]);
+  });
+
+  it("does not replace a cart with something else in it", async () => {
+    const u = await shopper();
+    await buy(u, 1);
+    await u.set(5);
+    await expect(usual(u)).rejects.toMatchObject({ code: "cart_changed" });
+    expect(await u.quantities()).toEqual([5]);
   });
 });
