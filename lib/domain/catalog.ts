@@ -6,6 +6,7 @@ import { getCustomer, type Customer } from "./customer";
 import { AppError } from "./errors";
 import { etaMinutes, travelMinutes } from "./eta";
 import { normalizeDiet } from "./normalize";
+import { matchesWords, parseQuery } from "./query";
 import { checkDish, type Block } from "./safety";
 import { DIETS } from "./vocab";
 
@@ -61,16 +62,6 @@ const dishView = (d: Dish, travel: number | null) => ({
   eta_minutes: travel === null ? null : etaMinutes([d.prepMinutes], travel),
 });
 
-/** "biryanis" matches "biryani"; "7" does not match "17". */
-function matchesQuery(query: string, text: string): boolean {
-  const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).every((token) => {
-    if (/^\d+$/.test(token)) return words.includes(token);
-    const forms = [token, token.replace(/ies$/, "y"), token.replace(/es$/, ""), token.replace(/s$/, "")];
-    return words.some((w) => forms.some((f) => f.length > 1 && w.startsWith(f)));
-  });
-}
-
 const singular = (s: string) => s.toLowerCase().replace(/\s+/g, " ").replace(/s$/, "");
 
 interface Candidate {
@@ -80,16 +71,34 @@ interface Candidate {
   eta: number;
 }
 
+/**
+ * How a candidate matches the text of a query: 0 by dish name (or there is no text left to match),
+ * 1 only through the restaurant's name or cuisine, null not at all.
+ */
+function textRank(query: ReturnType<typeof parseQuery>, c: Candidate): 0 | 1 | null {
+  if (matchesWords(query.text, c.dish.name)) return 0;
+  // Every word together, so "chicken biryani" cannot borrow "biryani" from the restaurant.
+  return matchesWords(query.text, `${c.restaurant.name} ${c.restaurant.cuisine}`) ? 1 : null;
+}
+
+/** A restaurant asked for by name, which may contain words that would otherwise read as filters. */
+const namesRestaurant = (query: ReturnType<typeof parseQuery>, c: Candidate) =>
+  query.filters.length > 0 && matchesWords(query.typed, c.restaurant.name);
+
 /** One predicate per optional filter, so an empty result can name the filter that caused it. */
-function filtersFor(input: SearchInput) {
+function filtersFor(input: SearchInput, parsed: ReturnType<typeof parseQuery> | null) {
   const filters: { name: string; label: string; test: (c: Candidate) => boolean }[] = [];
   const add = (name: keyof SearchInput, test: (c: Candidate) => boolean) =>
     filters.push({ name, label: `${name}=${JSON.stringify(input[name])}`, test });
 
-  const { query, cuisine, diet, max_price, min_spice, max_spice, min_rating, max_eta_minutes } = input;
-  // All words in the dish name, or all in the restaurant's. Mixing them would let "chicken biryani"
-  // match any chicken dish at a restaurant whose cuisine is Biryani.
-  if (query) add("query", (c) => matchesQuery(query, c.dish.name) || matchesQuery(query, `${c.restaurant.name} ${c.restaurant.cuisine}`));
+  const { cuisine, diet, max_price, min_spice, max_spice, min_rating, max_eta_minutes } = input;
+  // One filter per part of the query, so an empty result can say which words caused it.
+  if (parsed) {
+    const part = (said: string, test: (c: Candidate) => boolean) =>
+      filters.push({ name: `query ${said}`, label: `query=${JSON.stringify(said)}`, test: (c) => namesRestaurant(parsed, c) || test(c) });
+    for (const f of parsed.filters) part(f.said, (c) => f.test(c.dish, c.restaurant.cuisine));
+    if (parsed.text.length > 0) part(parsed.text.join(" "), (c) => textRank(parsed, c) !== null);
+  }
   if (cuisine) add("cuisine", (c) => singular(c.restaurant.cuisine) === singular(cuisine));
   if (diet) {
     // Narrows only: the profile's own diet is checked separately and always.
@@ -104,6 +113,22 @@ function filtersFor(input: SearchInput) {
   return filters;
 }
 
+/** Says when results are looser than the words asked for. */
+function looseness(parsed: ReturnType<typeof parseQuery> | null, ranks: number[]): string | null {
+  if (!parsed || ranks.length === 0) return null;
+  const notes: string[] = [];
+  if (parsed.usesStarterList) {
+    notes.push("Looser match: no dish is labelled as a starter, so these are dishes usually served as one. Tell the user.");
+  }
+  const loose = ranks.filter((r) => r === 1).length;
+  if (loose > 0) {
+    notes.push(loose === ranks.length
+      ? "Looser match: no dish name matched. These matched the restaurant's name or cuisine only. Tell the user."
+      : 'Dishes with matched_by "restaurant" are a looser match: only the restaurant matched, not the dish name. Offer the "dish" ones first.');
+  }
+  return notes.join(" ") || null;
+}
+
 export async function searchRestaurants(db: Db, userId: string, input: SearchInput) {
   const user = await getCustomer(db, userId);
   if (input.diet && !(DIETS as readonly string[]).includes(normalizeDiet(input.diet))) {
@@ -112,7 +137,7 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
 
   const empty = {
     restaurants: [], closed_restaurants: [], total_restaurants: 0, total_dishes: 0, truncated: false,
-    note: LABEL_NOTE, no_match: null,
+    query_read_as: null, match_note: null, note: LABEL_NOTE, no_match: null,
   };
   if (user.lat === null) {
     return { ...empty, no_match: { message: `Twiggy does not deliver in "${user.city}". Tell the user; changing search filters will not help.`, removed_by: [] } };
@@ -132,17 +157,23 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
   const blocksFor = new Map(all.map((c) => [c.dish.id, checkDish(user, c.dish)]));
   const safe = all.filter((c) => blocksFor.get(c.dish.id)!.length === 0);
 
-  const filters = filtersFor(input);
+  const parsed = input.query ? parseQuery(input.query) : null;
+  const filters = filtersFor(input, parsed);
   const apply = (list: Candidate[], skip?: string) =>
     list.filter((c) => filters.every((f) => f.name === skip || f.test(c)));
   const matched = apply(safe);
   const orderable = matched.filter((c) => c.restaurant.isOpen);
+  const rank = new Map(matched.map((c) => [c.dish.id,
+    !parsed ? 0 : namesRestaurant(parsed, c) ? 1 : textRank(parsed, c)!]));
+  const rankOf = (c: Candidate) => rank.get(c.dish.id) ?? 0;
+  const bestOf = (list: Candidate[]) => Math.min(...list.map(rankOf));
 
   const group = (list: Candidate[]) => {
     const groups = new Map<string, Candidate[]>();
     for (const c of list) groups.set(c.restaurant.id, [...(groups.get(c.restaurant.id) ?? []), c]);
+    // Dish-name matches first, across restaurants as well, so the limit cannot cut them off.
     return [...groups.values()].sort((a, b) =>
-      b[0]!.restaurant.rating - a[0]!.restaurant.rating || a[0]!.travel - b[0]!.travel ||
+      bestOf(a) - bestOf(b) || b[0]!.restaurant.rating - a[0]!.restaurant.rating || a[0]!.travel - b[0]!.travel ||
       a[0]!.restaurant.id.localeCompare(b[0]!.restaurant.id));
   };
   const header = (r: Restaurant) => ({ restaurant_id: r.id, name: r.name, cuisine: r.cuisine, rating: r.rating });
@@ -154,9 +185,9 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
       is_open: true,
       matching_dishes: list.length,
       dishes: [...list]
-        .sort((a, b) => b.dish.rating - a.dish.rating || a.dish.price - b.dish.price || a.dish.id.localeCompare(b.dish.id))
+        .sort((a, b) => rankOf(a) - rankOf(b) || b.dish.rating - a.dish.rating || a.dish.price - b.dish.price || a.dish.id.localeCompare(b.dish.id))
         .slice(0, input.dishes_per_restaurant)
-        .map((c) => dishView(c.dish, c.travel)),
+        .map((c) => ({ ...dishView(c.dish, c.travel), matched_by: rankOf(c) === 0 ? "dish" as const : "restaurant" as const })),
     })),
     closed_restaurants: group(matched.filter((c) => !c.restaurant.isOpen)).map((list) => ({
       ...header(list[0]!.restaurant),
@@ -167,6 +198,11 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
     total_restaurants: open.length,
     total_dishes: orderable.length,
     truncated: open.length > input.limit || open.some((l) => l.length > input.dishes_per_restaurant),
+    query_read_as: parsed && parsed.filters.length > 0
+      ? [...parsed.filters.map((f) => `"${f.said}" as ${f.means}`),
+        ...(parsed.text.length > 0 ? [`"${parsed.text.join(" ")}" as words to find in the name`] : [])].join("; ")
+      : null,
+    match_note: looseness(parsed, orderable.map(rankOf)),
     note: LABEL_NOTE,
   };
   if (orderable.length > 0) return { ...result, no_match: null };

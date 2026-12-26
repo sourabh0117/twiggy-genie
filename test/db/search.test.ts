@@ -51,6 +51,65 @@ describe("search", () => {
     for (const d of found) expect(d.name).toMatch(/chicken.*biryani|biryani.*chicken/i);
   });
 
+  const cityOf = new Map(RESTAURANTS.map((r) => [r.id, r]));
+  const base = (name: string) => name.replace(/ \((Combo|Large|Regular|Special)\)$/, "");
+  const all = { limit: 25, dishes_per_restaurant: 25 };
+
+  it("reads chinese noodles as a cuisine and a dish", async () => {
+    const { userId } = await newUser();
+    const result = await search(userId, { query: "chinese noodles", ...all });
+    expect(result.total_dishes).toBeGreaterThan(0);
+    for (const r of result.restaurants) {
+      expect(cityOf.get(r.restaurant_id)!.cuisine).toBe("Chinese");
+      for (const d of r.dishes) expect(d).toMatchObject({ name: expect.stringContaining("Noodles"), matched_by: "dish" });
+    }
+    expect(result.query_read_as).toContain("Chinese restaurants");
+    expect(result.match_note).toBeNull();
+  });
+
+  it.each(["Mumbai", "Hyderabad", "Chennai"])("reads spicy biryani as spice level and dish in %s", async (city) => {
+    const { userId } = await newUser({ city });
+    const result = await search(userId, { query: "spicy biryani", ...all });
+    const found = dishesOf(result);
+    expect(found.some((d) => d.matched_by === "dish")).toBe(true);
+    for (const d of found) expect(d.spice_level).toBeGreaterThanOrEqual(3);
+    // Dish-name matches come first, within a restaurant and across them, and anything else is flagged.
+    const kinds = found.map((d) => d.matched_by);
+    for (const d of found) if (d.matched_by === "dish") expect(d.name).toContain("Biryani");
+    expect(kinds.indexOf("restaurant") === -1 || result.match_note !== null).toBe(true);
+    for (const r of result.restaurants) {
+      const inside = r.dishes.map((d) => d.matched_by);
+      expect(inside).toEqual([...inside].sort());
+    }
+  });
+
+  it("reads veg starter as a diet and a course, and says the course is our reading", async () => {
+    const { userId } = await newUser();
+    const result = await search(userId, { query: "veg starter", ...all });
+    expect(result.total_dishes).toBeGreaterThan(0);
+    for (const d of dishesOf(result)) {
+      expect(d.veg_type).toBe("veg");
+      expect(["Chilli Paneer", "Veg Manchurian", "Medu Vada", "Sprouts Chaat", "Bhel Puri", "Pani Puri"]).toContain(base(d.name));
+    }
+    expect(result.match_note).toContain("Looser match");
+  });
+
+  it.each([["not spicy biryani", "Mumbai"], ["non veg biryani", "Hyderabad"]])("reads %s the right way round", async (query, city) => {
+    const { userId } = await newUser({ city });
+    const found = dishesOf(await search(userId, { query, ...all })).filter((d) => d.matched_by === "dish");
+    expect(found.length).toBeGreaterThan(0);
+    for (const d of found) {
+      if (query.startsWith("not")) expect(d.spice_level).toBeLessThanOrEqual(2);
+      else expect(d.veg_type).toBe("nonveg");
+    }
+  });
+
+  it("names the query word that removed everything", async () => {
+    const { userId } = await newUser();
+    const result = await search(userId, { query: "spicy sushi" });
+    expect(result.no_match!.removed_by.map((r) => r.filter)).toEqual(['query="sushi"']);
+  });
+
   it("does not offer another paneer dish from a biryani restaurant as paneer biryani", async () => {
     const { userId } = await newUser();
     const result = await search(userId, { query: "paneer biryani" });
