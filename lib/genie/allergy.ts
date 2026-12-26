@@ -7,6 +7,7 @@
  */
 import { ALLERGEN_WORDS, normalizeAllergens } from "../domain/normalize";
 import type { Allergen } from "../domain/vocab";
+import { hasUnmapped, toLatin } from "./devanagari";
 
 const KNOWN = [...Object.values(ALLERGEN_WORDS).flat(), "nut", "seafood"];
 /** Common allergies that no dish is labelled for. Naming one blocks every dish, as on the profile. */
@@ -58,7 +59,7 @@ function listed(list: string, firstMayBeUnknown: boolean): string[] {
   return found;
 }
 
-const clean = (message: string) => message.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+const clean = (message: string) => toLatin(message).toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
 
 /** A food this file has a name for. Anything else after "allergic to" may not be a food at all. */
 const isListed = (term: string) => new RegExp(`^(?:${FOOD})$`).test(term);
@@ -89,7 +90,9 @@ export function statedAllergies(message: string): Stated {
   const named = unknown.filter(isListed);
   const unrecognised = unknown.filter((u) => !isListed(u));
   const unread = allergens.length === 0 && named.length === 0 && MENTION.test(text) && !DENIED.test(text);
-  return { allergens, unknown: named, unclear: unrecognised.length > 0 ? unrecognised : unread ? [] : null };
+  // A Hindi word nobody mapped may be the food itself, even when another food in the message was read.
+  const partRead = hasUnmapped(text) && /allerg/.test(text) && !DENIED.test(text);
+  return { allergens, unknown: named, unclear: unrecognised.length > 0 ? unrecognised : unread || partRead ? [] : null };
 }
 
 /** Words that can surround the food in a short answer to "which food?". */
