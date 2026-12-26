@@ -51,7 +51,7 @@ async function shopper() {
 const count = async (userId: string) => (await viewCart(db, userId)).items.length;
 
 describe("a food to avoid that no label lists", () => {
-  it.each([["order something, no karela", "karela"], ["kuch mangwa do bina karela", "karela"], ["बिना करेले के कुछ मंगवा दो", "करेले"]])(
+  it.each([["order something, no karela", "karela"], ["kuch mangwa do bina karela", "karela"], ["बिना करेले के कुछ मंगवा दो", "करेले"], ["karele ke bina kuch mangwa do", "karele"], ["करेले के बिना", "करेले"]])(
     "is asked about with no model call: %s", async (message, food) => {
       const u = await shopper();
       const reply = await u.say(message);
@@ -118,5 +118,28 @@ describe("a food to avoid that no label lists", () => {
     await u.say("just avoid it", ["Okay."]);
     await u.say("make it two", ["Okay."]);
     expect(u.prompts.at(-1)).toContain(`set ${dish.name} (${dish.id}) to 1`);
+  });
+});
+
+describe("a mapped food named first", () => {
+  it.each(["badam ke bina add one", "बादामों के बिना"])("is held in code without a question: %s", async (message) => {
+    const u = await shopper();
+    const nutty = DISHES.find((d) => d.allergens.includes("tree_nut") && openIn("Pune").some((r) => r.id === d.restaurant_id))!;
+    const reply = await u.say(message, [() => ["add_to_cart", { dish_id: nutty.id, quantity: 1 }], "I cannot."]);
+    expect(reply.outputs[0].error.code).toBe("allergy_in_chat");
+    expect(await count(u.userId)).toBe(0);
+  });
+});
+
+describe("an order with something to leave out", () => {
+  it("asks only about the onion, and the egg dish can still be added", async () => {
+    const u = await shopper();
+    const eggy = DISHES.find((d) => d.name.startsWith("Egg Fried Rice") && openIn("Pune").some((r) => r.id === d.restaurant_id))!;
+    expect(eggy).toBeDefined();
+    const asked = await u.say("pyaz ke bina egg fried rice mangwa do");
+    expect(asked.text).toContain("pyaz");
+    expect(asked.text).not.toContain("egg");
+    const reply = await u.say("just avoid it", [() => ["add_to_cart", { dish_id: eggy.id, quantity: 1 }], "Added."]);
+    expect(reply.outputs[0].items).toHaveLength(1);
   });
 });

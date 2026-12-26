@@ -4,6 +4,11 @@ Read this first, then `BRIEF.md` (local only, gitignored), `ARCHITECTURE.md` and
 If `BRIEF.md` is missing, ask the user for it. This file records decisions, not the full brief.
 This file is committed, so it becomes public with the repo. Never put secrets in it.
 
+## Code freeze (2026-12-27, from the user)
+**No new features or refactors.** Change code only to fix a real failure found in the "quota reset" rerun
+(intents 4,5,3,26,40,1,8,13,22 plus one check each for the buttons and the choice rules). Anything else: report
+it and ask. Fixes still need a failing test, the full suite and a model-free live check.
+
 ## Start here
 - Phases 1 to 10 are done (group orders and weather are not built). Tag `core-complete` marks the end of phase 8.
 - Not measured with the real model: the prompt fixes after the eval baseline and the "why this dish" rules.
@@ -12,7 +17,7 @@ This file is committed, so it becomes public with the repo. Never put secrets in
   and the README.
 - Public repo: https://github.com/sourabh0117/twiggy-genie (`origin/main`). Ask before pushing new phases.
 - Live: https://twiggy-genie-flax-two.vercel.app (MCP at `/mcp`). Vercel project `twiggy-genie`, Hobby plan, functions in `sin1`.
-- Last full run: 593 passing (unit, database, MCP over HTTP, Genie with a fake model).
+- Last full run: 680 passing (unit, database, MCP over HTTP, Genie with a fake model).
 - Commits use the GitHub `noreply` address (set in this repo's git config). Never commit a personal email.
 
 ## Working rules (from the user)

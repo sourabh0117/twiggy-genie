@@ -7,7 +7,7 @@
  */
 import { ALLERGEN_WORDS, normalizeAllergens } from "../domain/normalize";
 import type { Allergen } from "../domain/vocab";
-import { avoidedFoods, saysItIsAllergy, startsWithYes } from "./avoid";
+import { avoidedFoods, rejectedAllergens, sameFood, saysItIsAllergy, startsWithYes } from "./avoid";
 import { hasUnmapped, toLatin } from "./devanagari";
 
 const KNOWN = [...Object.values(ALLERGEN_WORDS).flat(), "nut", "seafood"];
@@ -89,8 +89,9 @@ export function statedAllergies(message: string): Stated {
     ...[...text.matchAll(AFTER_TO)].flatMap((m) => (NEGATED.test(text.slice(0, m.index)) ? [] : listed(m[1]!, true))),
     ...[...text.matchAll(AFTER_IS)].flatMap((m) => listed(m[1]!, false)),
   ];
-  const without = new RegExp(`(?:\\bno|\\bwithout|\\bbina) (${NAMES})(?:e?s)?\\b|\\b(${NAMES})(?:e?s)? free\\b`, "g");
+  const without = new RegExp(`(?:\\bno|\\bwithout) (${NAMES})(?:e?s)?\\b|\\b(${NAMES})(?:e?s)? free\\b`, "g");
   for (const m of text.matchAll(without)) terms.push(m[1] ?? m[2]!);
+  terms.push(...rejectedAllergens(message));
   const { allergens, unknown } = normalizeAllergens(terms);
   const named = unknown.filter(isListed);
   const unrecognised = unknown.filter((u) => !isListed(u));
@@ -136,9 +137,9 @@ export function readAllergies(messages: string[], onProfile = false): Stated {
   for (const message of messages) {
     let said = statedAllergies(message);
     // A yes to "is it an allergy?" states one. A message naming only some other allergy is read as usual.
-    const askedWords = new Set(asked.flatMap((food) => [food, ...food.split(" ")]));
+    const askedWords = asked.flatMap((food) => [food, ...food.split(" ")]);
     // Words the reader could not place are fine if they are just the foods asked about, said again.
-    const aboutAsked = (said.unclear ?? []).every((word) => askedWords.has(word));
+    const aboutAsked = (said.unclear ?? []).every((word) => askedWords.some((food) => sameFood(food, word)));
     const namesAnother = said.allergens.length + said.unknown.length > 0;
     if (asked.length > 0 && aboutAsked && (!namesAnother || startsWithYes(message)) && saysItIsAllergy(message)) {
       take(normalizeAllergens(asked));
@@ -159,7 +160,7 @@ export function readAllergies(messages: string[], onProfile = false): Stated {
     }
     // While another allergy question is open, that one is asked first.
     if (unclear) continue;
-    asked = avoidedFoods(message).filter((food) => !seen.has(food) && !unknown.has(food));
+    asked = avoidedFoods(message).filter((food) => ![...seen, ...unknown].some((old) => sameFood(old, food)));
     asked.forEach((food) => {
       seen.add(food);
       avoid.add(food);

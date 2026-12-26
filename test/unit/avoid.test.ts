@@ -12,12 +12,10 @@ describe("a food to avoid is noticed", () => {
     ["without any mushrooms", ["mushrooms"]],
     ["no peanuts or karela", ["karela"]],
     ["a dosa with no onion and no garlic", ["onion", "garlic"]],
-    ["no cashews", ["cashews"]],
     // Hinglish
     ["paneer bina karela", ["karela"]],
     ["bina karele ke", ["karele"]],
     ["bina pyaz aur lehsun ke khana", ["pyaz", "lehsun"]],
-    ["bina kaju ke", ["kaju"]],
     // Hindi script
     ["बिना करेले के", ["करेले"]],
     ["बिना प्याज़ के कुछ मंगवा दो", ["प्याज़"]],

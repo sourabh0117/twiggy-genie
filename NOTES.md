@@ -15,7 +15,13 @@ The eval results are first; the hand-run failures from phase 7 follow.
 - A second review of the first version, which was live for a short time, found it still missed a food followed
   by a dish name ("bina karela dosa"), read "yes, I can't eat it" as avoid only, asked again after "yes, I'm
   allergic to karela", and asked about "no time to cook". All have tests now.
-- Not fixed: the reverse order ("karele ke bina"). Not measured with the real model: whether it avoids the food.
+- Then the reverse order was added: "karele ke bina", "करेले के बिना", "nahi chahiye", "mat daalna". The new tests
+  also showed that "der kiye bina bhej do" asked about "bhej". A known allergen ("badam", "kaju", "doodh") is now
+  held in code in either order, where "bina kaju" used to be asked about.
+- A review before release found four faults in the reverse order, all now tested: "pyaz ke bina egg biryani"
+  made egg an allergy and blocked the dish; "no onion egg biryani" did the same; "peanut butter ke bina" and
+  "soy sauce nahi chahiye" lost the allergen; "bas nahi chahiye" asked whether "bas" is an allergy.
+- Not measured with the real model: whether it avoids a food it was only told to avoid.
 
 ## Buttons, tracking and voice (2026-12-26, no real model calls)
 

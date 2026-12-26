@@ -133,9 +133,10 @@ turn timed out). Causes and fixes: [NOTES.md](NOTES.md). Prompt fixes made after
 - Delivery time is measured to the city centre. There is no geocoder.
 - Voice was checked with a stand-in recogniser only, not a real microphone, and not in Safari or Firefox.
 - Spoken Hindi allergies are held for common words. In a message that mentions an allergy, a word nobody mapped
-  blocks ordering and asks. "No karela", "without karela", "bina karela" or "बिना करेला" make Genie ask once
-  whether it is an allergy; until then, and after a no, avoiding it is left to the model, because no label lists
-  it. The reverse order ("karele ke bina", "करेले के बिना") is not read, and neither is "peanuts make me ill".
+  blocks ordering and asks. "No karela", "bina karela", "karele ke bina", "karela nahi chahiye" or "करेला मत डालना" make
+  Genie ask once whether it is an allergy; until then, and after a no, avoiding it is left to the model, because
+  no label lists it. The same words around a known allergen ("badam ke bina") are held in code. Dish words such
+  as "paneer" or "butter" are read as a choice of dish. "Peanuts make me ill" is not recognised.
 - "For this time of day" uses our own list of dish names per meal; no dish is labelled by meal.
 - The free model quota is small; the public demo is capped per user, per network and per day.
 - `/api/eval/token` is public by the contract, so anyone can create test users. API tokens do not expire.
