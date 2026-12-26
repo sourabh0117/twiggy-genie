@@ -4,10 +4,12 @@ import {
   type LanguageModel, type ModelMessage, type ToolSet, type UIMessageChunk, type UIMessageStreamWriter,
 } from "ai";
 import type { Db } from "../db/types";
-import { viewCart } from "../domain/cart";
+import { readCart, viewCart } from "../domain/cart";
 import { getCustomer } from "../domain/customer";
 import { AppError } from "../domain/errors";
+import { dishesWithAllergens } from "../domain/extra-allergens";
 import { hit, release } from "../domain/rate-limit";
+import { statedAllergies } from "./allergy";
 import { mayPlaceOrder, pendingConfirmation, type Entry } from "./gate";
 import { openToolSession, type FetchLike, type ToolSession } from "./mcp-client";
 import { systemPrompt } from "./prompt";
@@ -18,7 +20,9 @@ const MAX_STEPS = 8;
 const MAX_OUTPUT_TOKENS = 1024;
 /** How many earlier turns the model sees; tool results older than the last two are trimmed. */
 const HISTORY_TURNS = 10;
-const LOCK_SECONDS = 90;
+/** Model time per message. It must stay below the route's maxDuration, which stays below the lock. */
+const turnTimeoutMs = () => Number(process.env.GENIE_TURN_TIMEOUT_MS) || 60_000;
+export const LOCK_SECONDS = 90;
 /** Above this many model calls a day, the public app stops calling the model. */
 const dailyModelCalls = () => Number(process.env.GENIE_DAILY_MODEL_CALLS) || 400;
 
@@ -37,7 +41,7 @@ export interface TurnOptions {
 const busy = () => new AppError("rate_limited", "Genie is still working on your last message.", "Wait a moment and send it again.");
 
 export function friendlyError(err: unknown): string {
-  if (err instanceof AppError) return `${err.message} ${err.hint} Your cart is unchanged by this.`;
+  if (err instanceof AppError) return `${err.message} ${err.hint} Check your cart before trying again.`;
   const status = (err as { statusCode?: number; lastError?: { statusCode?: number } })?.statusCode
     ?? (err as { lastError?: { statusCode?: number } })?.lastError?.statusCode;
   console.error("genie error:", err instanceof Error ? err.name : typeof err, status ?? "");
@@ -60,12 +64,39 @@ function modelHistory(history: Entry[], turn: number): ModelMessage[] {
   });
 }
 
+/** Everything this user has said they are allergic to in this chat. */
+function chatAllergies(history: Entry[]) {
+  const stated = history.flatMap((e) => (e.kind === "user" ? [statedAllergies(e.text)] : []));
+  return {
+    allergens: [...new Set(stated.flatMap((s) => s.allergens))],
+    unknown: [...new Set(stated.flatMap((s) => s.unknown))],
+  };
+}
+
+/** Holds chat-stated allergies against whatever a call would put in the cart or order. */
+async function allergyProblem({ db, userId }: TurnOptions, history: Entry[], tool: string, args: Record<string, unknown>) {
+  let ids: string[];
+  if (tool === "add_to_cart" && args.quantity !== 0) ids = [String(args.dish_id)];
+  else if (tool === "preview_order" || tool === "place_order") ids = (await readCart(db, userId)).lines.map((l) => l.dish.id);
+  else return null;
+  const unsafe = await dishesWithAllergens(db, ids, chatAllergies(history));
+  if (unsafe.length === 0) return null;
+  return { ok: false, output: { error: {
+    code: "allergy_in_chat",
+    message: `The user said in this chat that they are allergic. Not safe: ${unsafe.map((u) => `${u.dish_id} ${u.name}: ${u.reason}`).join(". ")}.`,
+    hint: 'Choose a dish without it, or remove it with add_to_cart (mode "set", quantity 0).',
+  } } };
+}
+
 /** The only path from Genie to a tool: calls run one at a time, are recorded, and place_order is gated. */
-function guardedCaller({ db, chatId }: TurnOptions, session: ToolSession, history: Entry[], turn: number) {
+function guardedCaller(opts: TurnOptions, session: ToolSession, history: Entry[], turn: number) {
+  const { db, chatId } = opts;
   let queue: Promise<unknown> = Promise.resolve();
   let placeSent = false;
   return (tool: string, args: Record<string, unknown>) => {
     const run = queue.then(async () => {
+      const allergy = await allergyProblem(opts, history, tool, args);
+      if (allergy) return allergy;
       if (tool === "place_order") {
         const verdict = placeSent
           ? { allow: false as const, reason: "An order was already attempted for this message." }
@@ -140,7 +171,8 @@ async function modelTurn(
   let failure: unknown;
   const result = streamText({
     model: opts.model(),
-    instructions: systemPrompt(user, cart, session.instructions),
+    instructions: systemPrompt(user, cart, session.instructions, chatAllergies(history)),
+    abortSignal: AbortSignal.timeout(turnTimeoutMs()),
     messages: modelHistory(history, turn),
     tools,
     stopWhen: isStepCount(MAX_STEPS),
@@ -148,10 +180,14 @@ async function modelTurn(
     maxRetries: 1,
     prepareStep: async ({ responseMessages }) => {
       soFar = responseMessages;
-      await hit(db, "genie:model-calls", { max: dailyModelCalls(), windowSeconds: 24 * 3600 });
+      await hit(db, "genie:model-calls", { max: dailyModelCalls(), windowSeconds: 24 * 3600 }).catch((err) => {
+        if (!(err instanceof AppError)) throw err;
+        throw new AppError("rate_limited", "Genie has reached its limit for today.", "Please come back tomorrow.");
+      });
       return {};
     },
     onError: ({ error }) => { failure = error; },
+    onAbort: () => { failure = new Error("turn timed out"); },
   });
   writer.merge(toUIMessageStream({ stream: result.stream, tools, onError: friendlyError, sendReasoning: false }));
 
@@ -167,6 +203,11 @@ async function modelTurn(
     }
   } catch {
     messages = soFar; // The stream already told the user; keep the steps that finished.
+  }
+  if (failure && (failure as Error).message === "turn timed out") {
+    const text = "That took too long, so I stopped. Your cart may have changed, so check it and try again.";
+    say(writer, text);
+    messages = [...messages, { role: "assistant", content: text }];
   }
   if (messages.length > 0) await append(db, chatId, { kind: "model", turn, messages });
 }

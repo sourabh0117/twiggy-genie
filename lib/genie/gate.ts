@@ -53,8 +53,8 @@ export function mayPlaceOrder(history: Entry[], confirmationId: string, turn: nu
   if (message.confirm !== undefined) {
     return message.confirm === confirmationId ? { allow: true } : deny("The user confirmed a different preview.");
   }
-  // A typed yes must answer the preview itself, not something asked later.
-  const lastReply = history.reduce((max, e) => (e.kind !== "user" && e.turn < turn ? Math.max(max, e.turn) : max), 0);
-  if (lastReply !== pending.turn) return deny("Other messages followed that preview, so the yes is unclear.");
+  // A typed yes must answer the preview itself: it is the very next message. A message in between
+  // counts even when the reply to it failed, because it may have asked for something else.
+  if (pending.turn !== turn - 1) return deny("Other messages followed that preview, so the yes is unclear.");
   return isAffirmative(message.text) ? { allow: true } : deny("The user's latest message does not clearly agree.");
 }

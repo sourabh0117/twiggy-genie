@@ -53,6 +53,10 @@ describe("the place_order gate", () => {
     expect(allowed([...later, user(3, "yes", "A")], "A", 3)).toBe(true);
   });
 
+  it("refuses a yes after a message that got no reply at all", () => {
+    expect(allowed([...shown, user(2, "make it two"), user(3, "yes")], "A", 3)).toBe(false);
+  });
+
   it("refuses the button of a different preview", () => {
     expect(allowed([...shown, user(2, "yes", "B")], "A", 2)).toBe(false);
   });

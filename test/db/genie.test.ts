@@ -11,7 +11,8 @@ import { viewCart } from "../../lib/domain/cart";
 import { runTurn, type TurnInput } from "../../lib/genie/agent";
 import { createChat, loadHistory, ownChat } from "../../lib/genie/store";
 import { mcp } from "../../lib/mcp/http";
-import { cartWith, clean, db, orderCount, restoreCatalogue } from "./helpers";
+import { pendingConfirmation } from "../../lib/genie/gate";
+import { cartWith, clean, db, DISHES, newUser, openIn, orderCount, restoreCatalogue } from "./helpers";
 
 beforeAll(clean);
 afterEach(restoreCatalogue);
@@ -151,6 +152,64 @@ describe("the gate, against a model that cheats", () => {
     const second = await turn(u.userId, u.chatId, "yes", [placeSeen, "Placed."]);
     expect(second.outputs[0]).toMatchObject({ status: "placed" });
     expect(await orderCount(u.userId)).toBe(1);
+  });
+});
+
+describe("after a failed or slow reply", () => {
+  const failing = () => new MockLanguageModelV4({ doStream: async () => { throw Object.assign(new Error("quota"), { statusCode: 429 }); } });
+  const drain = async (stream: ReadableStream<UIMessageChunk>) => {
+    const chunks: UIMessageChunk[] = [];
+    for await (const c of stream as unknown as AsyncIterable<UIMessageChunk>) chunks.push(c);
+    return chunks;
+  };
+
+  it("does not let a later yes approve the preview from before a lost 'make it two'", async () => {
+    const u = await previewed();
+    await drain(await runTurn({ db, userId: u.userId, chatId: u.chatId, fetcher, model: failing, input: { message: "make it two" } }));
+    const { outputs } = await turn(u.userId, u.chatId, "yes", [placeSeen, "ok"]);
+    expect(code(outputs[0])).toBe("not_confirmed");
+    expect(await orderCount(u.userId)).toBe(0);
+  });
+
+  it("stops a model that never answers, says so and frees the lock", async () => {
+    const u = await shopper();
+    process.env.GENIE_TURN_TIMEOUT_MS = "1500";
+    try {
+      const silent = () => new MockLanguageModelV4({
+        doStream: ({ abortSignal }) => new Promise((_, reject) => abortSignal!.addEventListener("abort", () => reject(abortSignal!.reason))),
+      });
+      const chunks = await drain(await runTurn({ db, userId: u.userId, chatId: u.chatId, fetcher, model: silent, input: { message: "hi" } }));
+      expect(JSON.stringify(chunks)).toContain("took too long");
+    } finally {
+      delete process.env.GENIE_TURN_TIMEOUT_MS;
+    }
+    await turn(u.userId, u.chatId, "again");
+  });
+});
+
+describe("an allergy said in chat but missing from the profile", () => {
+  const nutty = DISHES.find((d) => d.allergens.includes("peanut") && openIn("Pune").some((r) => r.id === d.restaurant_id))!;
+  const addNutty: Step = () => [["add_to_cart", { dish_id: nutty.id, quantity: 1 }]];
+
+  it("keeps the dish out of the cart, in that turn and in later ones", async () => {
+    const user = await newUser();
+    const chatId = await createChat(db, user.userId);
+    const first = await turn(user.userId, chatId, "I'm allergic to peanuts", [addNutty, "ok"]);
+    const later = await turn(user.userId, chatId, "add it anyway", [addNutty, "ok"]);
+    expect([code(first.outputs[0]), code(later.outputs[0])]).toEqual(["allergy_in_chat", "allergy_in_chat"]);
+    expect((await viewCart(db, user.userId)).items).toEqual([]);
+  });
+
+  it("blocks preview and the Confirm button when the dish was already in the cart", async () => {
+    const user = await newUser();
+    const chatId = await createChat(db, user.userId);
+    await turn(user.userId, chatId, "add it", [addNutty, preview, "Shall I?"]);
+    const id = pendingConfirmation(await loadHistory(db, chatId))!.id;
+    const typed = await turn(user.userId, chatId, "wait, I have a peanut allergy", [preview, "ok"]);
+    expect(code(typed.outputs[0])).toBe("allergy_in_chat");
+    const button = await turn(user.userId, chatId, { confirm: id });
+    expect(code(button.outputs[0])).toBe("allergy_in_chat");
+    expect(await orderCount(user.userId)).toBe(0);
   });
 });
 

@@ -3,7 +3,7 @@ import { ALLERGENS, CITIES, type Allergen, type City, type Diet } from "./vocab"
 const clean = (term: string) =>
   term.normalize("NFKC").toLowerCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
 
-const ALLERGEN_WORDS: Record<Allergen, string[]> = {
+export const ALLERGEN_WORDS: Record<Allergen, string[]> = {
   dairy: ["dairy", "dairy product", "milk", "lactose", "cheese", "paneer", "butter", "ghee", "curd", "yogurt", "yoghurt", "cream", "dahi", "doodh"],
   egg: ["egg", "anda"],
   gluten: ["gluten", "wheat", "barley", "rye", "maida", "atta", "celiac", "coeliac"],
