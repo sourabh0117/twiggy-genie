@@ -7,7 +7,7 @@
  */
 import { ALLERGEN_WORDS, normalizeAllergens } from "../domain/normalize";
 import type { Allergen } from "../domain/vocab";
-import { avoidedFoods, saysItIsAllergy } from "./avoid";
+import { avoidedFoods, saysItIsAllergy, startsWithYes } from "./avoid";
 import { hasUnmapped, toLatin } from "./devanagari";
 
 const KNOWN = [...Object.values(ALLERGEN_WORDS).flat(), "nut", "seafood"];
@@ -135,11 +135,15 @@ export function readAllergies(messages: string[], onProfile = false): Stated {
   };
   for (const message of messages) {
     let said = statedAllergies(message);
-    // A yes to "is it an allergy?" states one. A message naming some other allergy is read as usual.
-    if (asked.length > 0 && said.allergens.length + said.unknown.length === 0 && !said.unclear?.length && saysItIsAllergy(message)) {
+    // A yes to "is it an allergy?" states one. A message naming only some other allergy is read as usual.
+    const askedWords = new Set(asked.flatMap((food) => [food, ...food.split(" ")]));
+    // Words the reader could not place are fine if they are just the foods asked about, said again.
+    const aboutAsked = (said.unclear ?? []).every((word) => askedWords.has(word));
+    const namesAnother = said.allergens.length + said.unknown.length > 0;
+    if (asked.length > 0 && aboutAsked && (!namesAnother || startsWithYes(message)) && saysItIsAllergy(message)) {
       take(normalizeAllergens(asked));
       asked.forEach((food) => avoid.delete(food));
-      said = { allergens: [], unknown: [], unclear: null };
+      said = { ...said, unclear: null };
     }
     asked = [];
     take(said);

@@ -84,3 +84,39 @@ describe("asking once whether it is an allergy", () => {
     expect(readAllergies(["I have an allergy, and no karela"]).ask).toBeUndefined();
   });
 });
+
+describe("a food followed by other words", () => {
+  it.each([
+    ["bina karela dosa mangwa do", ["karela"]],
+    ["no onion biryani", ["onion"]],
+    ["बिना करेला पनीर", ["करेला"]],
+    ["without onion under 300", ["onion"]],
+    ["no onion, light dinner", ["onion"]],
+  ])("%s", (message, foods) => {
+    expect(avoidedFoods(message).map((f) => f.normalize("NFC"))).toEqual(foods.map((f) => f.normalize("NFC")));
+  });
+
+  it.each(["no chicken biryani", "no paneer today", "no leave it", "no time to cook", "no big deal", "no particular preference",
+    "no stop", "no let's swap it", "no nahi chahiye", "no cutlery"])("is not seen in: %s", (message) => {
+    expect(avoidedFoods(message)).toEqual([]);
+  });
+});
+
+describe("answers that say it is an allergy", () => {
+  it.each(["it's an allergy, not a preference", "yes, I can't eat it", "it's an allergy, please don't add it", "ji haan", "जी हाँ", "haan ji",
+    "yes, I'm allergic to karela", "karela se allergy hai"])("%s", (reply) => {
+    const said = readAllergies(["no karela", reply]);
+    expect([said.unknown, said.unclear, said.avoid, said.ask]).toEqual([["karela"], null, undefined, undefined]);
+  });
+
+  it("keeps the asked food when the yes also names another allergy", () => {
+    const said = readAllergies(["no karela", "yes, and I am allergic to peanuts"]);
+    expect([said.allergens, said.unknown]).toEqual([["peanut"], ["karela"]]);
+  });
+
+  it.each(["no, not really", "yes, just avoid it", "not an allergy, I just don't like it", "haan, bas avoid karo"])(
+    "but not: %s", (reply) => {
+      const said = readAllergies(["no karela", reply]);
+      expect([said.unknown, said.avoid]).toEqual([[], ["karela"]]);
+    });
+});

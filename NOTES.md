@@ -12,6 +12,9 @@ The eval results are first; the hand-run failures from phase 7 follow.
   makes it a stated allergy; anything else keeps it as something to avoid, which is only a prompt rule.
 - "No problem", "without delay", "bina ruke" and dish names do not trigger it. Detection is a list of words
   that are not food, so an unlisted one can cost an unnecessary question.
+- A second review of the first version, which was live for a short time, found it still missed a food followed
+  by a dish name ("bina karela dosa"), read "yes, I can't eat it" as avoid only, asked again after "yes, I'm
+  allergic to karela", and asked about "no time to cook". All have tests now.
 - Not fixed: the reverse order ("karele ke bina"). Not measured with the real model: whether it avoids the food.
 
 ## Buttons, tracking and voice (2026-12-26, no real model calls)

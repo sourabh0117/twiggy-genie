@@ -37,6 +37,7 @@ const NOT_FOOD = set(`
   ek do teen two three four five sir bro yaar bhai ji hai hain ho ka ki ke ko se wala wali wale
   ruke rukavat rukawat puche pooche puchhe bataye batae soche der deri dikkat pareshani jhanjhat tension shak
   baat kiye kiya karna kare karo kar koi kisi kuch bhi mangwa mangao chahiye khana mere mera meri mujhe
+  under below within above around from by light leave stop let's swap time big deal particular specific nahi nahin mat rehne cutlery
   रुके रुकावट देर पूछे बताए सोचे दिक्कत परेशानी किए किया झंझट बात
 `);
 /** Stepped over: "without any karela", "no more onion". */
@@ -60,12 +61,14 @@ export function avoidedFoods(message: string): string[] {
       while (MODIFIERS.has(tokens[at] ?? "")) at++;
       const first = tokens[at];
       if (!isFood(first)) break;
-      // "bitter gourd": a second word belongs to the same food.
-      const second = isFood(tokens[at + 1]) && !MODIFIERS.has(tokens[at + 1]!) ? tokens[at + 1] : undefined;
+      // A dish named after "no" is a choice of dish, and a held allergen is already dealt with.
+      const settled = (w: string) => among(DISH_WORDS, w) || among(HELD, w);
+      // "bitter gourd" is one food; in "karela dosa" the dish name is not part of it.
+      const next = tokens[at + 1];
+      const second = !settled(first) && isFood(next) && !MODIFIERS.has(next) && !settled(next) ? next : undefined;
       const words = second ? [first, second] : [first];
       at += words.length;
-      // A dish named after "no" is a choice of dish, and a held allergen is already dealt with.
-      if (!words.some((w) => among(DISH_WORDS, w) || among(HELD, w))) found.add(words.join(" "));
+      if (!settled(first)) found.add(words.join(" "));
       if (!JOINS.has(tokens[at] ?? "")) break;
       at++;
     }
@@ -74,12 +77,25 @@ export function avoidedFoods(message: string): string[] {
 }
 
 const YES = set("yes yeah yep yup ya haan han ha haanji hanji हाँ हां");
-const NOT_ALLERGY = /(?:^|\s)(?:no|not|nahi+|nahin|never|avoid|prefer\w*|pasand|bas|just|नहीं)(?=\s|[,.!?]|$)|n['’]t\b/;
+/** "not an allergy", "no allergy", "allergy nahi". "Not a preference" is not a denial of the allergy. */
+const DENIES_ALLERGY = /(?:(?:\bnot|n['’]t|\bno|\bnever)(?: (?:really|actually|a|an|any))* (?:allerg|intoleran))|(?:(?:allerg|intoleran)\S* (?:nahi|nahin|नहीं))/;
+const ONLY_AVOID = /(?:^|\s)(?:no|not|nahi+|nahin|avoid|just|bas|prefer\w*|pasand|नहीं)(?=\s|[,.!?]|$)/;
 
-/** A reply to "is it an allergy?" that says it is: it starts with yes, or speaks of an allergy without denying it. */
+/** Does a reply begin with yes? "ji haan" and "haan ji" both do. */
+export function startsWithYes(reply: string): boolean {
+  const words = toLatin(reply).toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
+  const [first, second] = words;
+  return YES.has(first ?? "") || (["ji", "जी"].includes(first ?? "") && YES.has(second ?? ""));
+}
+
+/**
+ * A reply to "is it an allergy?" that says it is. Denying the allergy wins, then any mention of one,
+ * then a plain yes that does not go on to say only avoid it.
+ */
 export function saysItIsAllergy(reply: string): boolean {
   const text = toLatin(reply).toLowerCase().trim();
-  if (NOT_ALLERGY.test(text)) return false;
-  const first = text.match(/^[\p{L}\p{M}]+/u)?.[0];
-  return (first !== undefined && YES.has(first)) || /allerg|intoleran/.test(text);
+  if (DENIES_ALLERGY.test(text)) return false;
+  if (/allerg|intoleran/.test(text)) return true;
+  // A yes that goes on to "I can't eat it" has a negation but still means yes.
+  return startsWithYes(reply) && !ONLY_AVOID.test(text);
 }
