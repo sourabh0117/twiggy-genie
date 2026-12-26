@@ -17,7 +17,6 @@ const STATUS = {
   empty_cart: 409,
   confirmation_used: 409,
   confirmation_expired: 409,
-  confirmation_needs_reply: 409,
   cart_changed: 409,
   price_changed: 409,
   address_changed: 409,

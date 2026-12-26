@@ -15,14 +15,6 @@ export const placeOrderInput = z.strictObject({ confirmation_id: z.string().trim
 export const trackOrderInput = z.strictObject({ order_id: z.string().trim().min(1).max(100).optional() });
 export const cancelOrderInput = z.strictObject({ order_id: z.string().trim().min(1).max(100) });
 
-/**
- * Set by Genie from its own server state, never from tool arguments: the user message number
- * in the chat. A confirmation can then only be used in a later message than the one that showed it.
- */
-export interface OrderContext {
-  chatTurn?: number;
-}
-
 const PREVIEW_HINT = "Call preview_order again, show the user the new summary and get their approval.";
 const isUuid = (s: string) => z.guid().safeParse(s).success;
 
@@ -43,8 +35,7 @@ async function lockedCart(tx: Db, userId: string, options?: { lock: boolean }) {
 }
 
 async function newConfirmation(
-  tx: Db, user: Customer, state: CartState, { total, isReconfirm, chatTurn }:
-  { total: number; isReconfirm: boolean; chatTurn?: number },
+  tx: Db, user: Customer, state: CartState, { total, isReconfirm }: { total: number; isReconfirm: boolean },
 ) {
   const [row] = await tx.insert(confirmations).values({
     userId: user.id,
@@ -56,12 +47,11 @@ async function newConfirmation(
     lng: user.lng!,
     expiresAt: sql`clock_timestamp() + make_interval(secs => ${CONFIRMATION_SECONDS})`,
     isReconfirm,
-    chatTurn: chatTurn ?? null,
   }).returning({ id: confirmations.id, expiresAt: confirmations.expiresAt, overBudgetBy: confirmations.overBudgetBy });
   return row!;
 }
 
-export async function previewOrder(db: Db, userId: string, context: OrderContext = {}) {
+export async function previewOrder(db: Db, userId: string) {
   return db.transaction(async (rawTx) => {
     const tx = rawTx as unknown as Db;
     const user = await lockCustomer(tx, userId);
@@ -70,7 +60,7 @@ export async function previewOrder(db: Db, userId: string, context: OrderContext
     if (problem) throw problem;
 
     const total = cartTotal(state.lines);
-    const confirmation = await newConfirmation(tx, user, state, { total, isReconfirm: false, chatTurn: context.chatTurn });
+    const confirmation = await newConfirmation(tx, user, state, { total, isReconfirm: false });
     const view = cartView(user, state);
     const overBy = confirmation.overBudgetBy;
     return {
@@ -86,7 +76,7 @@ export async function previewOrder(db: Db, userId: string, context: OrderContext
       over_budget_by: overBy,
       requires_reconfirmation: total > RECONFIRM_ABOVE,
       next_step: overBy > 0
-        ? `Over the user's budget by ₹${overBy}. Tell them the exact difference and ask before placing.`
+        ? `OVER BUDGET: the total ₹${total} is ₹${overBy} above the user's budget of ₹${user.budget}. Tell the user that exact difference (₹${overBy}) and get their explicit approval before calling place_order. Do not call place_order without it.`
         : "Show this summary and call place_order only after the user says yes.",
       note: LABEL_NOTE,
     };
@@ -97,7 +87,7 @@ export async function previewOrder(db: Db, userId: string, context: OrderContext
  * The confirmation is consumed and the order created in one transaction. The user lock makes
  * concurrent calls queue, so the second one sees the first one's result.
  */
-export async function placeOrder(db: Db, userId: string, confirmationId: string, context: OrderContext = {}) {
+export async function placeOrder(db: Db, userId: string, confirmationId: string) {
   const unknownId = () => new AppError("confirmation_not_found", "No such confirmation for this user.",
     "Use the confirmation_id returned by preview_order. " + PREVIEW_HINT);
   if (!isUuid(confirmationId)) throw unknownId();
@@ -122,10 +112,6 @@ export async function placeOrder(db: Db, userId: string, confirmationId: string,
         order ? { order_id: order.id } : undefined);
     }
     if (expired) throw new AppError("confirmation_expired", "This confirmation_id has expired.", PREVIEW_HINT);
-    if (context.chatTurn !== undefined && !(confirmation.chatTurn !== null && context.chatTurn > confirmation.chatTurn)) {
-      throw new AppError("confirmation_needs_reply", "The user has not replied to this preview yet.",
-        "Show the summary, stop, and call place_order only after the user says yes in a new message.");
-    }
     if (user.address !== confirmation.address || user.lat !== confirmation.lat || user.lng !== confirmation.lng) {
       throw new AppError("address_changed", "The delivery address changed after the preview.", PREVIEW_HINT);
     }
@@ -146,14 +132,14 @@ export async function placeOrder(db: Db, userId: string, confirmationId: string,
 
     // Returned rather than thrown: throwing would roll back the new confirmation.
     if (total > RECONFIRM_ABOVE && !confirmation.isReconfirm) {
-      const next = await newConfirmation(tx, user, state, { total, isReconfirm: true, chatTurn: context.chatTurn });
+      const next = await newConfirmation(tx, user, state, { total, isReconfirm: true });
       return {
         status: "needs_reconfirmation" as const,
         confirmation_id: next.id,
         expires_at: next.expiresAt.toISOString(),
         total,
         over_budget_by: next.overBudgetBy,
-        next_step: `No order was placed. ₹${total} is above ₹${RECONFIRM_ABOVE}: ask the user to confirm this amount again, then call place_order with this new confirmation_id.`,
+        next_step: `No order was placed. ₹${total} is above ₹${RECONFIRM_ABOVE}: ask the user to confirm this amount again${next.overBudgetBy > 0 ? `, telling them it is ₹${next.overBudgetBy} over their budget` : ""}, then call place_order with this new confirmation_id.`,
       };
     }
 

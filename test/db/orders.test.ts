@@ -234,6 +234,10 @@ describe("budget", () => {
     expect(await viewCart(db, userId)).toMatchObject({ over_budget: over, over_budget_by: by });
     const preview = await previewOrder(db, userId);
     expect(preview).toMatchObject({ over_budget: over, over_budget_by: by });
+    if (over) {
+      expect(preview.next_step).toContain(`(₹${by})`);
+      expect(preview.next_step).toContain("approval before calling place_order");
+    }
     // The flag informs; external clients are trusted to ask. Genie enforces the asking.
     expect((await placed(userId, preview.confirmation_id)).total).toBe(price);
   });
@@ -241,24 +245,6 @@ describe("budget", () => {
   it("is never over budget without one", async () => {
     const { userId } = await cartWith([1500]);
     expect(await previewOrder(db, userId)).toMatchObject({ budget: null, over_budget: false, over_budget_by: 0 });
-  });
-});
-
-describe("the later-message rule for Genie", () => {
-  it("refuses in the same turn as the preview and allows the next one, including after reconfirmation", async () => {
-    const { userId } = await cartWith([1000, 1001]);
-    const preview = await previewOrder(db, userId, { chatTurn: 3 });
-    await rejects(placeOrder(db, userId, preview.confirmation_id, { chatTurn: 3 }), "confirmation_needs_reply");
-    const next = await placeOrder(db, userId, preview.confirmation_id, { chatTurn: 4 });
-    if (next.status !== "needs_reconfirmation") throw new Error("expected needs_reconfirmation");
-    await rejects(placeOrder(db, userId, next.confirmation_id, { chatTurn: 4 }), "confirmation_needs_reply");
-    expect((await placeOrder(db, userId, next.confirmation_id, { chatTurn: 5 })).status).toBe("placed");
-  });
-
-  it("refuses a confirmation that was not previewed in chat", async () => {
-    const { userId } = await cartWith([100]);
-    const { confirmation_id } = await previewOrder(db, userId);
-    await rejects(placeOrder(db, userId, confirmation_id, { chatTurn: 9 }), "confirmation_needs_reply");
   });
 });
 
