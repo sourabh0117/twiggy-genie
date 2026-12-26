@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { getMenu, searchInput, searchRestaurants } from "../../lib/domain/catalog";
+import { cuisinesFor, getMenu, searchInput, searchRestaurants } from "../../lib/domain/catalog";
+import { getCustomer } from "../../lib/domain/customer";
 import { clean, db, DISHES, newUser, openIn, rejects, RESTAURANTS } from "./helpers";
 
 beforeAll(clean);
@@ -190,5 +191,39 @@ describe("search", () => {
     const { userId } = await newUser();
     await rejects(getMenu(db, userId, "R999"), "restaurant_not_found");
     await rejects(search(userId, { diet: "keto" }), "invalid_input");
+  });
+});
+
+describe("ranking", () => {
+  it("is the documented order, the same on every call", async () => {
+    const { userId } = await newUser();
+    const args = { query: "paneer", limit: 25, dishes_per_restaurant: 25 };
+    const result = await search(userId, args);
+    expect(await search(userId, args)).toEqual(result);
+    const travelOf = (r: (typeof result.restaurants)[number]) => r.dishes[0]!.eta_minutes! - DISHES.find((d) => d.id === r.dishes[0]!.dish_id)!.prep_minutes;
+    const restaurantKey = result.restaurants.map((r) => [r.dishes.some((d) => d.matched_by === "dish") ? 0 : 1, -r.rating, travelOf(r)] as const);
+    for (let i = 1; i < restaurantKey.length; i++) {
+      const [a, b] = [restaurantKey[i - 1]!, restaurantKey[i]!];
+      // Travel is compared loosely: it is rounded here but not in the sort.
+      expect(a[0] - b[0] || a[1] - b[1] || Math.min(0, a[2] - b[2] - 1)).toBeLessThanOrEqual(0);
+    }
+    for (const r of result.restaurants) {
+      const sorted = [...r.dishes].sort((a, b) =>
+        (a.matched_by === "dish" ? 0 : 1) - (b.matched_by === "dish" ? 0 : 1) || b.rating - a.rating || a.price - b.price || a.dish_id.localeCompare(b.dish_id));
+      expect(r.dishes.map((d) => d.dish_id)).toEqual(sorted.map((d) => d.dish_id));
+    }
+  });
+});
+
+describe("the cuisines Genie may suggest", () => {
+  const of = async (profile: Parameters<typeof newUser>[0]) =>
+    cuisinesFor(db, await getCustomer(db, (await newUser(profile)).userId));
+
+  it("are only those sold in the city that this user can eat", async () => {
+    const sold = [...new Set(openIn("Pune").map((r) => r.cuisine))].sort();
+    expect(await of({})).toEqual(sold);
+    // Every Chinese dish has soy.
+    expect(await of({ allergens: ["soy"] })).toEqual(sold.filter((c) => c !== "Chinese"));
+    expect(await of({ allergens: ["sesame"] })).toEqual([]);
   });
 });

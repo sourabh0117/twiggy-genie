@@ -5,6 +5,7 @@ import {
 } from "ai";
 import type { Db } from "../db/types";
 import { readCart, viewCart } from "../domain/cart";
+import { cuisinesFor } from "../domain/catalog";
 import { getCustomer, type Customer } from "../domain/customer";
 import { AppError } from "../domain/errors";
 import { dishesWithAllergens } from "../domain/extra-allergens";
@@ -201,6 +202,11 @@ async function modelTurn(
 ) {
   const { db, userId, chatId } = opts;
   const [user, cart] = await Promise.all([getCustomer(db, userId), viewCart(db, userId)]);
+  const said = chatAllergies(history, hasAllergies(user));
+  // Chat-stated allergies narrow the cuisines too, as they narrow everything else.
+  const cuisines = await cuisinesFor(db, {
+    ...user, allergens: [...user.allergens, ...said.allergens], unknownAllergens: [...user.unknownAllergens, ...said.unknown],
+  });
   const tools: ToolSet = Object.fromEntries(session.tools.map((t) => [t.name, dynamicTool({
     description: t.description,
     inputSchema: jsonSchema(t.inputSchema),
@@ -212,7 +218,7 @@ async function modelTurn(
   const result = streamText({
     model: opts.model(),
     instructions: [
-      systemPrompt(user, cart, session.instructions, chatAllergies(history, hasAllergies(user)), languageOf(history)),
+      systemPrompt(user, cart, session.instructions, said, languageOf(history), cuisines),
       buttonNote(history),
     ].filter(Boolean).join("\n\n"),
     abortSignal: AbortSignal.timeout(turnTimeoutMs()),

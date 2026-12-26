@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/types";
 import { dishes, restaurants } from "../db/schema";
@@ -163,6 +163,11 @@ function looseness(parsed: ReturnType<typeof parseQuery> | null, ranks: number[]
   return notes.join(" ") || null;
 }
 
+/**
+ * The order is fixed, so the same search gives the same list:
+ *   restaurants: a dish-name match first, then restaurant rating (high first), travel time, id.
+ *   dishes in each: a dish-name match first, then dish rating (high first), price (low first), id.
+ */
 export async function searchRestaurants(db: Db, userId: string, input: SearchInput) {
   const user = await getCustomer(db, userId);
   if (input.diet && !(DIETS as readonly string[]).includes(normalizeDiet(input.diet))) {
@@ -304,4 +309,12 @@ export async function getMenu(db: Db, userId: string, restaurantId: string) {
     },
     note: LABEL_NOTE,
   };
+}
+
+/** The kinds of restaurant in the user's city where something open is safe for them. */
+export async function cuisinesFor(db: Db, user: Customer): Promise<string[]> {
+  const rows = await db.select({ dish: dishes, cuisine: restaurants.cuisine }).from(dishes)
+    .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId))
+    .where(and(eq(restaurants.city, user.city), eq(restaurants.isOpen, true)));
+  return [...new Set(rows.filter((r) => checkDish(user, r.dish).length === 0).map((r) => r.cuisine))].sort();
 }
