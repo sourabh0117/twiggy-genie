@@ -7,7 +7,7 @@ This file is committed, so it becomes public with the repo. Never put secrets in
 ## Start here
 - Phases 1 to 4 are done and committed. **Phase 5 has NOT been approved: ask before starting it.**
 - Nothing has been pushed. No git remote exists.
-- Last test run: 183 passing (69 unit, 114 database).
+- Last full run: 183 passing. After a search fix, unit, search, guardrail and route tests were rerun and passed (188 total: 69 unit, 119 database).
 
 ## Working rules (from the user)
 - Work in phases. After each: run tests, show real output, commit, explain key decisions in **simple
@@ -127,7 +127,7 @@ Group orders and time or weather suggestions: **only if the user asks**.
 ## Running things
 - `.env` has `DATABASE_URL` (Neon branch `main`) and `TEST_DATABASE_URL` (branch `test`), pooled. Neon
   project `twiggy-genie`, free plan, Singapore (`aws-ap-southeast-1`). Don't touch other Neon projects.
-- `npm run test:db` takes about 10 minutes from India (every query goes to Singapore).
+- `npm run test:db` takes about 13 minutes from India (every query goes to Singapore).
 - `npm test` (unit), `npm run test:db`, `npm run test:all`, `npm run typecheck`, `npm run build`.
 - `npm run db:generate` after schema edits, then `npm run db:migrate`, `npm run db:seed`.
 - Database tests delete users and rate limits on the test branch; they refuse to run on the main database.
@@ -158,6 +158,8 @@ Identity comes from `lib/http/auth.ts`.
   (Bengaluru), so a test profile in another city gets `wrong_city`.
 - Lowering the budget after a preview does not invalidate it.
 - A failed `place_order` leaves the confirmation unused, so it works if the problem clears within 10 minutes.
+- A search `query` must match the dish name, or the restaurant name and cuisine, not a mix ("chinese noodles"
+  finds nothing; use the `cuisine` filter).
 - Search loads all of a city's dishes and filters in memory: fine at 3,000 dishes, not at 3 million.
 - `add_to_cart` and `place_order` make many database round trips; keep the app near the database.
 - Over-budget is enforced by asking in Genie only; external MCP clients just receive the flag.

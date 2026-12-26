@@ -42,8 +42,27 @@ describe("search", () => {
     for (const r of south.restaurants) expect(r).toMatchObject({ cuisine: "South Indian", is_open: true });
     for (const r of south.restaurants) expect(r.rating).toBeGreaterThanOrEqual(4);
     for (const d of dishesOf(await search(userId, { diet: "jain" }))) expect(d).toMatchObject({ veg_type: "veg", jain_friendly: true });
-    const biryani = dishesOf(await search(userId, { query: "chicken biryanis" }));
-    for (const d of biryani) expect(d.name).toMatch(/chicken.*biryani|biryani.*chicken/i);
+  });
+
+  it.each(["Mumbai", "Hyderabad", "Chennai"])("matches chicken biryani by dish name only in %s", async (city) => {
+    const { userId } = await newUser({ city });
+    const found = dishesOf(await search(userId, { query: "chicken biryanis", limit: 25, dishes_per_restaurant: 25 }));
+    expect(found.length).toBeGreaterThan(0);
+    for (const d of found) expect(d.name).toMatch(/chicken.*biryani|biryani.*chicken/i);
+  });
+
+  it("does not offer another paneer dish from a biryani restaurant as paneer biryani", async () => {
+    const { userId } = await newUser();
+    const result = await search(userId, { query: "paneer biryani" });
+    expect(result.restaurants).toEqual([]);
+    expect(result.no_match).not.toBeNull();
+  });
+
+  it("explains a fully blocked profile even when the query matches nothing", async () => {
+    const { userId } = await newUser({ allergens: ["sesame"] });
+    const result = await search(userId, { query: "sushi" });
+    expect(result.no_match!.message).toContain("Every dish in Pune is blocked");
+    expect(result.no_match!.message).toContain("sesame");
   });
 
   it("never offers a closed restaurant as orderable", async () => {

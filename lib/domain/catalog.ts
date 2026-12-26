@@ -87,7 +87,9 @@ function filtersFor(input: SearchInput) {
     filters.push({ name, label: `${name}=${JSON.stringify(input[name])}`, test });
 
   const { query, cuisine, diet, max_price, min_spice, max_spice, min_rating, max_eta_minutes } = input;
-  if (query) add("query", (c) => matchesQuery(query, `${c.dish.name} ${c.restaurant.name} ${c.restaurant.cuisine}`));
+  // All words in the dish name, or all in the restaurant's. Mixing them would let "chicken biryani"
+  // match any chicken dish at a restaurant whose cuisine is Biryani.
+  if (query) add("query", (c) => matchesQuery(query, c.dish.name) || matchesQuery(query, `${c.restaurant.name} ${c.restaurant.cuisine}`));
   if (cuisine) add("cuisine", (c) => singular(c.restaurant.cuisine) === singular(cuisine));
   if (diet) {
     // Narrows only: the profile's own diet is checked separately and always.
@@ -181,6 +183,10 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
   if (removedBy.length > 0) parts.push(`Relaxing one of these would help: ${removedBy.map((r) => r.filter).join(", ")}. Ask the user before relaxing it.`);
   else if (filters.length > 1 && openOnly(safe).length > 0) parts.push("No single filter is the cause; try fewer filters together.");
   if (unsafe.length > 0) parts.push(`${unsafe.length} matching dish(es) are excluded by the user's diet or allergies (${reasons.slice(0, 4).join("; ")}). This cannot be turned off.`);
+  if (safe.length === 0 && all.length > 0) {
+    const why = [...new Set(all.flatMap((c) => blocksFor.get(c.dish.id)!.map((b) => b.reason)))];
+    parts.push(`Every dish in ${user.city} is blocked for this user (${why.slice(0, 4).join("; ")}). Changing filters will not help; tell the user.`);
+  }
   if (result.closed_restaurants.length > 0) parts.push("Some matches are only at closed restaurants.");
   if (input.cuisine && !inCity.some((r) => singular(r.cuisine) === singular(input.cuisine!))) {
     parts.push(`Cuisines in ${user.city}: ${[...new Set(inCity.map((r) => r.cuisine))].sort().join(", ")}.`);
