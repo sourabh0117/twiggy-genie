@@ -5,7 +5,8 @@ If `BRIEF.md` is missing, ask the user for it. This file records decisions, not 
 This file is committed, so it becomes public with the repo. Never put secrets in it.
 
 ## Start here
-- Phases 1 to 7 are done. **Phase 8 has NOT been approved: ask before starting it.**
+- Phases 1 to 8 are done. **Phase 9 has not been approved: ask before starting it.**
+- Prompt fixes made after the eval baseline are not yet measured: see "Done in phase 8".
 - Public repo: https://github.com/sourabh0117/twiggy-genie (`origin/main`). Ask before pushing new phases.
 - Live: https://twiggy-genie-flax-two.vercel.app (MCP at `/mcp`). Vercel project `twiggy-genie`, Hobby plan, functions in `sin1`.
 - Last full run: 370 passing (unit, database, MCP over HTTP, Genie with a fake model).
@@ -129,7 +130,7 @@ Vercel AI SDK 7 with `@ai-sdk/google`. `LLM_PROVIDER` (only google) and `LLM_MOD
 | 5 | MCP server, tested with a real MCP client | Done |
 | 6 | Push and deploy | Done |
 | 7 | Genie UI, including signup and login pages | Done, deployed |
-| 8 | Evals, README, ARCHITECTURE.md | Not started |
+| 8 | Evals, README, ARCHITECTURE.md | Done |
 | 9 | Order memory ("your usual"), then live order tracking in chat (SSE or WebSocket) | Not started |
 | 10 | Bonus: Hinglish, then voice (voice may need a speech key) | Not started |
 
@@ -145,6 +146,18 @@ Group orders and time or weather suggestions: **only if the user asks**.
 - `npm run db:generate` after schema edits, then `npm run db:migrate`, `npm run db:seed`.
 - Database tests delete users and rate limits on the test branch; they refuse to run on the main database.
 - The Neon CLI is signed out on purpose. If it is needed again, `npx neonctl login` and the user signs in.
+
+## Done in phase 8
+- `evals/`: `run.ts` (runner), `policy.ts` (simulated user), `judge.ts` (`expect` fields), `fit.ts` with
+  `labels.json` (request fit; only the judge reads it), `report.ts`, `fake-model.ts`, `results/`.
+- `npm run eval -- --name <new>`; `--only`, `--report`, `--fake`. About 280 model requests for all 40, more
+  than half the small free daily quota, which the live app shares. Ask before running it.
+- Baseline (2026-12-26): request fit 39/40, `expect` 35/40, floor 9/40 and 26/40, no violations.
+- To do when quota allows: `npm run eval -- --name after-fixes --only 4,5,3,26,40,1,8,13,22`, then record
+  before and after in NOTES.md. That is a partial rerun; label it so.
+- Also added: true reason in `no_match`, chat-allergy save button and "unclear" hold (`lib/genie/allergy*`),
+  friendly quota errors, demo limit 40 per hour per network.
+- Eval intent wording must not appear in `app`, `components`, `lib` or `evals` code (unit test).
 
 ## Done in phase 5
 `lib/mcp` (`tools.ts`, `output.ts`, `http.ts`) and `app/mcp/route.ts`, on `mcp-handler` v2. Bearer token only,
@@ -209,7 +222,8 @@ Routes `/api/chat`, `/api/chat/new`, `/api/chat/order`, `/api/demo`. Pages `/`, 
 - The `__Host-` Secure cookie may fail on `http://localhost` in Safari. Checked in Chrome only.
 - Allergies said in chat last for that chat only, and only some phrasings are recognised.
 - A typed yes in an unlisted phrasing is refused; the Confirm button always works.
-- Asking or acting, and the wording of replies, depend on the model. No pass rate yet (phase 8).
+- Asking or acting, and the wording of replies, depend on the model. One eval run only: see README.
+- Genie has suggested food the app does not sell; the prompt fix for it is not measured.
 - Search does not understand Hindi words such as "teekha".
 - Reply language is chosen by a Hindi word list.
 - Chat rows are never cleaned up; the model sees the last 10 turns.

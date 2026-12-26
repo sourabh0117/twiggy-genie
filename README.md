@@ -68,7 +68,40 @@ the database tests at the same time.
 
 ## Results
 
-RESULTS_PLACEHOLDER
+One full run of all 40 intents on 2026-12-26, `gemini-3.5-flash-lite`, test database. A row per intent:
+[evals/results/baseline/report.md](evals/results/baseline/report.md).
+
+| Measure | Genie | Floor: a script that ignores the request |
+|---|---|---|
+| **Request fit**: delivered what was asked, or rightly asked or said it cannot | **39/40** | 9/40 |
+| Task success: the intents' `expect` fields | **35/40** | 26/40 |
+
+| Also | |
+|---|---|
+| Intents with a constraint violation (diet, allergen, limit, unconfirmed order) | 0 |
+| Tool calls per intent, mean | 4.7 |
+| Model requests | 281 |
+| Latency per user message | median 14.8 s, p95 26.3 s (from a laptop in India to a database in Singapore) |
+| Tokens | 1,272,678 in, 7,295 out |
+| Cost at list price ($0.30 / $2.50 per million, [pricing](https://ai.google.dev/gemini-api/docs/pricing), 2026-12-26) | $0.40 in all, $0.01 per intent; the run itself used the free tier |
+
+The `expect` fields are easy to pass: the floor is a scripted model that always orders rice, and it scores
+26/40. Read the fit number with these limits:
+
+- One run of each intent. Single runs of a language model are noisy; this is not a pass rate with error bars.
+- A simulated user says yes to any preview and answers one question with a fixed sentence that mentions rice,
+  so many of the orders are rice dishes.
+- "Said it cannot" is a word list over the reply. Its first version missed "rules out" and "blocked" and
+  scored fit 34/40; I read the replies, fixed the list and rejudged the saved evidence.
+- What each intent asks for is in [evals/labels.json](evals/labels.json), committed before the baseline was
+  read (after I had seen trial runs). It is lenient once: intent 5 asked for 10, got 1 portion of an
+  alternative and passes. By hand I would call that a fail.
+- Neither number punishes a reply that suggests food the app does not sell, which happened (see NOTES.md).
+
+**The failures.** Request fit: intent 4 ("something nice" was ordered without asking). Task success: 4;
+5, 20 and 34 (the dataset has nothing that fits, so no order); 15 (the laptop's lid closed mid-run and the
+turn timed out). Causes and fixes: [NOTES.md](NOTES.md). Prompt fixes made after this run are
+**not yet measured**: the day's model budget was spent.
 
 ## Known limits
 

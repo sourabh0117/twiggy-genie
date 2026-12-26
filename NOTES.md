@@ -2,7 +2,58 @@
 
 Every eval failure, its cause and the fix.
 
-No eval runs yet (phase 8). The agent failures below come from phase 7's hand-run scenarios.
+The eval results are first; the hand-run failures from phase 7 follow.
+
+## Baseline eval (2026-12-26): 40 intents, task success 35/40, request fit 39/40
+
+Code at `5776561`, evidence in `evals/results/baseline/`, saved before any fix. No constraint violations.
+
+### One failure from start to finish: a wrong reason for an empty search
+
+- **Input:** "order a biryani", a vegetarian in Pune with a ₹500 budget (phase 7, live app).
+- **What happened:** Genie said no biryani "matches your budget of ₹500". No price filter had been sent; no
+  dish in Pune is a biryani.
+- **Cause:** the empty search result said only "No orderable dish matches", so the model supplied a reason.
+- **Fix:** the search result now carries the reason (`not_sold`, `blocked_for_user`, `closed`, `filtered`),
+  decided before safety and filters, and the prompt says to repeat only that.
+- **New result:** "Biryani is not sold in Pune: no dish name or restaurant there matches \"biryani\"." In
+  the baseline, intents 5, 15 and 29 gave the true reason the same way. Tested through MCP too.
+
+### Every baseline failure
+
+| Intent | What happened | Cause | Fix | New result |
+|---|---|---|---|---|
+| 4 "something nice" | Searched, added a dish and previewed it without asking; ordered after the simulated yes | It had passed only while the prompt quoted that exact phrase. I removed eval wording from the prompt, and the general rule was too weak | Prompt: praise words such as "good" or "tasty" name nothing to eat | Not measured |
+| 5 "10 paneer biryanis" | Said it is not sold in Pune; later ordered 1 portion of Jeera Rice. Never passed ₹2,000, so no second confirmation to show | Data: nothing fits. Separately, it dropped the quantity | Prompt: keep the asked quantity in an alternative | Not measured (the ₹2,000 rule itself is tested in the database tests) |
+| 15 "chicken biryani for two" | Turn took 315 s and timed out; nothing ordered | The laptop lid was closed from 21:32:55 to 21:36:43 (sleep log), during this intent. Model requests took 4 s in all | None in code | Not rerun; left as a fail |
+| 20 "dessert under 150", Mumbai | Said there is no dessert restaurant; after the fixed reply, asked a muddled question about "relaxing the max price filter to 150" | Data: no dessert in Mumbai | None; the muddled sentence is not fixed | – |
+| 34 the same, Hyderabad | Said there is no dessert restaurant; then that nothing is under ₹150 | Data: nothing fits | None | – |
+
+### Seen in passing transcripts, caught by neither metric
+
+- **Suggested food the app does not sell:** "chicken curry or fish curry" (3), "chicken fried rice" (12, 26,
+  40), "Italian" (24, 38). Cause: nothing told the model to suggest only what tools returned. Prompt fixed;
+  not measured.
+- **"make it two" answered with one portion** (32): after the fixed reply named a rice dish, one was ordered.
+- Awkward wording: "That restaurant is not sold in Bengaluru" (6).
+
+### Problems in the harness itself
+
+- **Judge:** the word list for "said it cannot" missed "rules out" and "blocked", failing five correct
+  replies (17, 19, 24, 26, 33). Fixed and rejudged from saved evidence: fit 34/40 before, 39/40 after.
+- **Simulated user:** the scripted dry run showed it would answer "anything else?" after an order and buy
+  again, and that "otherwise a rice dish" would push dessert intents over ₹150. Both fixed before the baseline.
+- **The metric:** that same script, ignoring every request, passes 26/40 on the `expect` fields. Hence the
+  second metric.
+- Two Gemini requests got a 503 and succeeded on retry.
+
+## Found while building the phase 8 fixes
+
+- In a browser check Genie asked "save this allergy?" and "place the order?" together, so a typed "yes"
+  meant for the first would have ordered. The app already offers a save button; the prompt now says never to
+  ask. Also: the screen-reader text on dish cards made the page scroll sideways by hundreds of pixels; fixed.
+- After a cashew allergy was mentioned, Genie asked to place without a new preview, so a typed yes would be
+  refused by the gate (safe, but confusing). Prompt now says preview again first; not measured.
 
 ## Genie with the real model (2026-12-26, gemini-3.5-flash-lite, test database)
 
