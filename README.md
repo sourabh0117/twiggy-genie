@@ -63,7 +63,7 @@ npm run eval -- --name check --fake       # scripted model, no quota; checks the
 ```
 
 Results are saved in `evals/results/<name>/` after every intent. If the model's quota or the network fails,
-that intent is "not run", and the same command resumes. A full run is about 250 model requests; do not run
+that intent is "not run", and the same command resumes. A full run took 281 model requests; do not run
 the database tests at the same time.
 
 ## Results

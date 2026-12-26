@@ -20,7 +20,7 @@ const fetcher = (url: string | URL, init?: RequestInit) => mcp(new Request(url, 
 const exhausted = (quotaId: string) => new MockLanguageModelV4({
   doStream: async () => {
     throw new APICallError({
-      message: "quota exceeded", url: "test:", requestBodyValues: {}, statusCode: 429, isRetryable: false,
+      message: "quota exceeded", url: "test:", requestBodyValues: {}, statusCode: 429,
       responseBody: JSON.stringify({ quotaId }),
     });
   },
