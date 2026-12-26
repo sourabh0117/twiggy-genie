@@ -27,6 +27,33 @@ recipe guesses would have blocked about 60% of Jain-marked dishes, on our assump
 Dishes are labelled for seven allergens only. A user with any other allergy (sesame, fish) cannot be served
 safely, so every dish is blocked, with an explanation.
 
+## Commerce rules
+- `lib/domain/safety.ts` is the only diet and allergen check. Search, menus, the cart view, adding,
+  previewing and placing all call it. No argument relaxes it; search's `diet` can only narrow.
+- ETA is the slowest dish's prep time plus travel at 20 km/h, rounded up once. Search shows it per dish.
+- Order status is computed from `placed_at` and the database clock. Stage lengths come from env.
+- A dish from another city is refused (`wrong_city`). Its menu can still be read.
+- Removing a dish is always allowed, even if it has become unsafe or its restaurant has closed.
+- Restaurant descriptions are never selected for any response (`restaurantColumns`).
+
+## Ordering safety
+`add_to_cart`, `preview_order` and `place_order` first lock the user's row, so one user's writes and
+profile edits run one at a time. `place_order` then does all of this in one transaction:
+
+1. Load the confirmation by id **and** user. Refuse if used, expired, or the address changed.
+2. Lock the restaurant and dish rows (`FOR SHARE`) and recheck city, open status, diet and allergens.
+3. Compare the cart hash (items, then prices) with the previewed one.
+4. Consume the confirmation. Above ₹2,000, stop here and return a new id marked as the reconfirmation.
+5. Otherwise create the order, empty the cart and retire the user's other unused confirmations.
+
+A failed check rolls everything back. The last step means an older preview cannot order the same cart twice.
+
+`preview_order` flags an over-budget total but `place_order` does not block it: the budget is a
+preference, so asking is the agent's job. The ₹2,000 rule is enforced in code.
+
+For Genie, both functions accept the chat turn from server state: a confirmation is then refused unless
+the user has sent a later message. It is not part of any tool or REST input.
+
 ## Auth
 - Identity comes only from `lib/http/auth.ts`: a bearer API token or the session cookie. No route takes a user id.
   A request with an `Authorization` header never falls back to the cookie.

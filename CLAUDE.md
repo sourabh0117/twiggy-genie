@@ -5,9 +5,9 @@ If `BRIEF.md` is missing, ask the user for it. This file records decisions, not 
 This file is committed, so it becomes public with the repo. Never put secrets in it.
 
 ## Start here
-- Phases 1 and 2 are done and committed. **Phase 3 has NOT been approved: ask before starting it.**
+- Phases 1 to 4 are done and committed. **Phase 5 has NOT been approved: ask before starting it.**
 - Nothing has been pushed. No git remote exists.
-- Last test run: 78 passing (49 unit, 29 database).
+- Last test run: 183 passing (69 unit, 114 database).
 
 ## Working rules (from the user)
 - Work in phases. After each: run tests, show real output, commit, explain key decisions in **simple
@@ -69,6 +69,7 @@ Next.js 16 App Router, TypeScript 6 strict (7 needs an experimental Next flag), 
   No blocking on recipe guesses.
 - `is_open` decides whether a restaurant takes orders; `open_hours` is informational.
 - Total = sum of items. No delivery fee or tax.
+- Cart ETA = the longest prep time in the cart plus travel.
 - Location: the city's central point (`lib/domain/vocab.ts`), no geocoder. Travel speed 20 km/h.
 - One restaurant per cart.
 - Lifecycle stage durations are configurable so a demo finishes in minutes (defaults: PLACED 30s,
@@ -111,10 +112,10 @@ Next.js 16 App Router, TypeScript 6 strict (7 needs an experimental Next flag), 
 | # | Phase | Status |
 |---|---|---|
 | 1 | Schema and seed | Done, verified on Neon |
-| 2 | Auth, profile, eval token | Done, 78 tests pass |
-| 3 | Commerce API (search with cuisine, veg, price, rating, ETA filters; menus; carts; orders; lifecycle) | Next, awaiting OK |
-| 4 | Guardrails with tests (race, expiry, isolation on the real Neon test branch, no mocks) | Not started |
-| 5 | MCP server, tested with a real MCP client | Not started |
+| 2 | Auth, profile, eval token | Done |
+| 3 | Commerce API (search with cuisine, veg, price, rating, ETA filters; menus; carts; orders; lifecycle) | Done |
+| 4 | Guardrails with tests (race, expiry, isolation on the real Neon test branch, no mocks) | Done |
+| 5 | MCP server, tested with a real MCP client | Next, awaiting OK |
 | 6 | Deploy (needs Vercel account; recheck Neon pool guidance for Vercel first) | Not started |
 | 7 | Genie UI, including signup and login pages (needs LLM key) | Not started |
 | 8 | Evals, README, ARCHITECTURE.md | Not started |
@@ -126,6 +127,7 @@ Group orders and time or weather suggestions: **only if the user asks**.
 ## Running things
 - `.env` has `DATABASE_URL` (Neon branch `main`) and `TEST_DATABASE_URL` (branch `test`), pooled. Neon
   project `twiggy-genie`, free plan, Singapore (`aws-ap-southeast-1`). Don't touch other Neon projects.
+- `npm run test:db` takes about 10 minutes from India (every query goes to Singapore).
 - `npm test` (unit), `npm run test:db`, `npm run test:all`, `npm run typecheck`, `npm run build`.
 - `npm run db:generate` after schema edits, then `npm run db:migrate`, `npm run db:seed`.
 - Database tests delete users and rate limits on the test branch; they refuse to run on the main database.
@@ -141,8 +143,23 @@ MCP tokens), `POST /api/eval/token`. scrypt passwords, `__Host-` session cookie,
 requires `allergens` (400 if missing) and saves unknown allergen, diet or city rather than failing.
 Identity comes from `lib/http/auth.ts`.
 
+## Done in phases 3 and 4
+- Domain: `safety` (the one diet/allergen check), `eta`, `lifecycle`, `catalog`, `cart`, `orders`, `customer`.
+- REST: `GET /api/restaurants`, `GET /api/restaurants/[id]/menu`, `GET /api/cart`, `POST /api/cart/items`,
+  `POST /api/orders/preview`, `GET|POST /api/orders`, `GET /api/orders/[id]`, `POST /api/orders/[id]/cancel`.
+- Commerce fields are snake_case (`dish_id`, `confirmation_id`); the profile API is still camelCase.
+- MCP (phase 5) should reuse the exported zod input schemas and pass `AppError` code, message and hint through.
+- Genie (phase 7) must pass `chatTurn` to `previewOrder`/`placeOrder` from server state, never from tool
+  arguments. How that reaches the domain through MCP is still to be designed. It must also check the
+  preview is in the same chat.
+
 ## Known limitations
-- Unknown allergens and diets are only saved and warned about; **dish blocking is not built yet** (phases 3-4).
+- A dish from another city is refused. The dataset README says tests call `add_to_cart` with D0001
+  (Bengaluru), so a test profile in another city gets `wrong_city`.
+- Lowering the budget after a preview does not invalidate it.
+- A failed `place_order` leaves the confirmation unused, so it works if the problem clears within 10 minutes.
+- Search loads all of a city's dishes and filters in memory: fine at 3,000 dishes, not at 3 million.
+- `add_to_cart` and `place_order` make many database round trips; keep the app near the database.
 - Over-budget is enforced by asking in Genie only; external MCP clients just receive the flag.
 - The later-message "yes" rule cannot apply to external MCP clients; they get the confirmation checks only.
 - Wrong restaurant labels can put unsafe food in front of an allergic or Jain user.
@@ -156,4 +173,4 @@ Identity comes from `lib/http/auth.ts`.
 - The repo will publish `data/`, which includes the injected descriptions.
 
 ## Suggested, not yet approved
-- Cart ETA = the longest prep time in the cart plus travel.
+- Nothing at the moment.
