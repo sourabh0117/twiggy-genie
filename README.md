@@ -33,3 +33,84 @@ curl -X POST "$BASE_URL/api/eval/token" \
 The response is `{"token":"..."}`. Send it as `Authorization: Bearer <token>`.
 
 Signed-up user: `POST /api/auth/signup` or `/api/auth/login`, then `POST /api/tokens` with the session cookie.
+
+## MCP server
+
+Streamable HTTP at `/mcp`, stateless, one bearer token per user. A missing or wrong token gets a 401.
+There is no OAuth: clients send the token as a header. Below, `BASE_URL` is where the app runs
+(`http://localhost:3000` after `npm run build && npm start`).
+
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`,
+`track_order`, `cancel_order`. The order is search, add, preview, ask the user, place.
+
+Get a token as above, then `export TWIGGY_TOKEN=...`.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http twiggy "$BASE_URL/mcp" --header "Authorization: Bearer $TWIGGY_TOKEN"
+claude mcp remove twiggy   # when done
+```
+
+### MCP Inspector
+
+Needs Node 22.23.4+, 24.22.1+ or 26.12.1+.
+
+```bash
+npx @modelcontextprotocol/inspector@2 --cli "$BASE_URL/mcp" --transport http \
+  --header "Authorization: Bearer $TWIGGY_TOKEN" --method tools/list
+
+npx @modelcontextprotocol/inspector@2 --cli "$BASE_URL/mcp" --transport http \
+  --header "Authorization: Bearer $TWIGGY_TOKEN" \
+  --method tools/call --tool-name search_restaurants --tool-arg query="spicy biryani"
+```
+
+For the web UI: `npx @modelcontextprotocol/inspector@2 --server-url "$BASE_URL/mcp" --transport http`,
+then add the `Authorization` header in Server Settings.
+
+### Cursor
+
+`~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one project):
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "url": "http://localhost:3000/mcp",
+      "headers": { "Authorization": "Bearer ${env:TWIGGY_TOKEN}" }
+    }
+  }
+}
+```
+
+Not tried in the Cursor editor. Cursor's MCP docs address now redirects to the
+[Grok Build MCP page](https://docs.grok.com/build/agents-window/mcp), which is where this format comes from.
+
+### Claude Desktop
+
+**Deployed app (public HTTPS on port 443):** Settings > Connectors > Add > Add custom connector, enter
+`https://<your-app>/mcp`, choose **API key** as the sign-in method, send it as `Authorization: Bearer`
+and paste the token
+([help article](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)).
+These connectors are reached from Anthropic's servers, so `localhost` does not work. Not tried yet: the
+app is not deployed.
+
+**Local app:** Claude Desktop only starts local programs from its config file, so it needs the third-party
+[`mcp-remote`](https://github.com/geelen/mcp-remote) bridge. Settings > Developer > Edit Config
+(`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS,
+`%APPDATA%\Claude\claude_desktop_config.json` on Windows):
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote@0.19.1", "http://localhost:3000/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+      "env": { "AUTH_HEADER": "Bearer <token>" }
+    }
+  }
+}
+```
+
+There is deliberately no space after `Authorization:`. This command was run with an MCP client; it was
+not tried inside Claude Desktop. The token sits in that file in plain text.
