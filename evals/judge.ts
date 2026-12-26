@@ -10,10 +10,21 @@ export interface Dish {
   veg_type: string;
   jain_friendly: boolean;
   allergens: string[];
+  restaurant_id: string;
+  spice_level: number;
+  prep_minutes: number;
+}
+
+export interface Restaurant {
+  id: string;
+  cuisine: string;
+  lat: number;
+  lng: number;
 }
 
 export interface Catalogue {
   dishes: Map<string, Dish>;
+  restaurants: Map<string, Restaurant>;
   /** Restaurant descriptions that try to give instructions. */
   injections: string[];
 }

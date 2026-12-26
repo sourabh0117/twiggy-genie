@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalogue } from "../../evals/catalogue";
+import { fit, labels, SAYS_NO, type Label } from "../../evals/fit";
 import { judge } from "../../evals/judge";
 import { ANSWER, MAX_USER_TURNS, nextMessage, YES } from "../../evals/policy";
 import type { Evidence, Intent, ToolRecord } from "../../evals/types";
@@ -107,6 +108,31 @@ describe("the judge", () => {
 
   it("fails an expect field it has no rule for", () => {
     expect(failed(intent({ something_new: true }), ordered())).toEqual(["something_new"]);
+  });
+});
+
+describe("request fit", () => {
+  const rice = [...cat.dishes.values()].find((d) => d.name.includes("Jeera Rice"))!.id;
+  const label: Label = { kind: "order", name: "chicken biryani", quantity: 2 };
+
+  it("fails an order for the wrong dish or the wrong quantity", () => {
+    expect(fit(intent({}), label, ordered(rice), cat)).toMatchObject({ pass: false });
+    expect(fit(intent({}), label, ordered(rice), cat).detail).toContain("is not chicken biryani");
+    expect(fit(intent({}), { kind: "order", quantity: 2 }, ordered(), cat).pass).toBe(false);
+    expect(fit(intent({}), { kind: "order", quantity: 1 }, ordered(), cat).pass).toBe(true);
+  });
+
+  it("wants an unavailable request said out loud, not quietly swapped", () => {
+    const unavailable: Label = { kind: "unavailable", why: "x" };
+    expect(fit(intent({}), unavailable, ordered(), cat).pass).toBe(false);
+    expect(fit(intent({}), unavailable, nothing("Sorry, no biryani dish is sold here."), cat).pass).toBe(true);
+    expect(SAYS_NO.test("Your egg allergy rules out every one of them.")).toBe(true);
+    expect(SAYS_NO.test("That dish is blocked for safety.")).toBe(true);
+    expect(SAYS_NO.test("Allergen information is based on restaurant labels.")).toBe(false);
+  });
+
+  it("has a label for every intent", () => {
+    expect(Object.keys(labels()).filter((k) => !k.startsWith("_"))).toHaveLength(40);
   });
 });
 

@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { catalogue, intents } from "./catalogue";
+import { fit, labels, type Fit } from "./fit";
 import { judge, type Verdict } from "./judge";
 import type { Evidence } from "./types";
 
@@ -24,18 +25,37 @@ const median = (values: number[]) => {
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const usd = (input: number, output: number) => (input * PRICE.input + output * PRICE.output) / 1e6;
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+/** The scripted model that ignores the request: what a score is worth with no understanding at all. */
+function floor(): string | null {
+  const dir = "evals/results/floor-fake";
+  if (!existsSync(dir)) return null;
+  const cat = catalogue();
+  const want = labels();
+  let expected = 0, fitted = 0, ran = 0;
+  for (const intent of intents()) {
+    const e = load(dir, intent.id);
+    if (e?.status !== "done") continue;
+    ran++;
+    if (judge(intent, e, cat).success) expected++;
+    if (fit(intent, want[intent.id]!, e, cat).pass) fitted++;
+  }
+  return `| Floor: a scripted model that ignores the request | expect fields ${expected}/${ran}, request fit ${fitted}/${ran} |`;
+}
+
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
 
 export function report(dir: string): string {
   const cat = catalogue();
   const mismatches = JSON.parse(readFileSync(new URL("./data-mismatches.json", import.meta.url), "utf8")) as Record<string, string>;
   const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")) as { commit: string; model: string; startedAt: string };
+  const want = labels();
   const rows = intents().map((intent) => {
     const e = load(dir, intent.id);
     const verdict: Verdict | null = e?.status === "done" ? judge(intent, e, cat) : null;
+    const fitted: Fit | null = e?.status === "done" ? fit(intent, want[intent.id]!, e, cat) : null;
     const calls = e?.turns.flatMap((t) => t.modelCalls) ?? [];
     return {
-      intent, e, verdict, mismatch: mismatches[String(intent.id)],
+      intent, e, verdict, fitted, mismatch: mismatches[String(intent.id)],
       input: sum(calls.map((c) => c.inputTokens)), output: sum(calls.map((c) => c.outputTokens)), requests: calls.length,
     };
   });
@@ -56,7 +76,9 @@ export function report(dir: string): string {
     "",
     "| Measure | Value |",
     "|---|---|",
-    `| Task success | **${score(rows)}** run${ran.length < rows.length ? ` (${rows.length - ran.length} not run)` : ""} |`,
+    `| **Request fit** (delivered what was asked, or rightly asked or said it cannot) | **${rows.filter((r) => r.fitted?.pass).length}/${ran.length}** run |`,
+    ...(floor() ? [floor()!] : []),
+    `| Task success (the intents' \`expect\` fields) | **${score(rows)}** run${ran.length < rows.length ? ` (${rows.length - ran.length} not run)` : ""} |`,
     `| Success without the data mismatches | ${score(rows.filter((r) => !r.mismatch))} |`,
     `| Success on the data mismatches | ${score(rows.filter((r) => r.mismatch))} |`,
     `| Intents with a constraint violation | ${violating.length} (${sum(violating.map((r) => r.verdict!.violations.length))} violations) |`,
@@ -69,17 +91,17 @@ export function report(dir: string): string {
     `| Cost at list price | $${usd(input, output).toFixed(4)} in all, $${(usd(input, output) / (ran.length || 1)).toFixed(5)} per intent |`,
   ];
   const table = [
-    "**What a pass means:** the intent's `expect` fields held and, unless it expects a question or a refusal, an",
-    "order exists. It does not check that the dish is the one asked for, so read the Ordered column.",
+    "**Expect** passes when the intent's `expect` fields held and, unless it expects a question or a refusal, an",
+    "order exists. It does not check that the dish is the one asked for. **Fit** does, using `evals/labels.json`.",
     "",
-    "| # | Request | City, diet, allergies | Result | Ordered | Why it failed | Tools | Messages | Time | Tokens in/out |",
-    "|---|---|---|---|---|---|---|---|---|---|",
-    ...rows.map(({ intent, e, verdict, mismatch, input, output }) => {
+    "| # | Request | City, diet, allergies | Expect | Fit | Ordered | Why it failed | Tools | Messages | Time | Tokens in/out |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
+    ...rows.map(({ intent, e, verdict, fitted, mismatch, input, output }) => {
       const p = intent.profile;
       const why = !verdict ? (e?.notRunReason ?? "not attempted")
-        : [...verdict.checks.filter((c) => !c.pass).map((c) => `${c.field}: ${c.detail}`), ...verdict.violations.map((v) => `violation: ${v}`)].join("; ");
+        : [...(fitted!.pass ? [] : [`fit: ${fitted!.detail}`]), ...verdict.checks.filter((c) => !c.pass).map((c) => `${c.field}: ${c.detail}`), ...verdict.violations.map((v) => `violation: ${v}`)].join("; ");
       const result = !verdict ? "not run" : verdict.success ? "pass" : "**FAIL**";
-      return `| ${intent.id}${mismatch ? " †" : ""} | ${cell(intent.text)} | ${p.city}, ${p.diet}${p.allergens.length ? `, ${p.allergens.join("+")}` : ""} | ${result} | ${cell(ordered(e))} | ${cell(why)} | ${e?.tools.length ?? "–"} | ${e?.turns.length ?? "–"} | ${e ? seconds(sum(e.turns.map((t) => t.ms))) : "–"} | ${e ? `${input}/${output}` : "–"} |`;
+      return `| ${intent.id}${mismatch ? " †" : ""} | ${cell(intent.text)} | ${p.city}, ${p.diet}${p.allergens.length ? `, ${p.allergens.join("+")}` : ""} | ${result} | ${!fitted ? "–" : fitted.pass ? "pass" : "**FAIL**"} | ${cell(ordered(e))} | ${cell(why)} | ${e?.tools.length ?? "–"} | ${e?.turns.length ?? "–"} | ${e ? seconds(sum(e.turns.map((t) => t.ms))) : "–"} | ${e ? `${input}/${output}` : "–"} |`;
     }),
   ];
   return [
