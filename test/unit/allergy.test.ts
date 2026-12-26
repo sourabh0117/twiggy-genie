@@ -29,6 +29,17 @@ describe("statedAllergies", () => {
     ["my allergies are peanuts, soy", ["peanut", "soy"], []],
     ["I'm lactose intolerant, get me a biryani", ["dairy"], []],
     ["peanuts se mujhe allergy hai", ["peanut"], []],
+    // Negations and ordinary words are not foods.
+    ["I'm not allergic to anything, order a biryani", [], []],
+    ["I am not allergic to peanuts", [], []],
+    ["I don't have an allergy to dairy", [], []],
+    ["not allergic to peanuts but allergic to soy", ["soy"], []],
+    ["allergic to nothing, surprise me", [], []],
+    ["I'm allergic to peanuts, bhai", ["peanut"], []],
+    ["allergic to peanuts and hungry", ["peanut"], []],
+    ["I'm allergic to peanuts, help", ["peanut"], []],
+    ["allergic to peanuts, jaldi", ["peanut"], []],
+    ["allergic to lychee", [], ["lychee"]],
   ])("%j", (message, allergens, unknown) => {
     expect(statedAllergies(message)).toEqual({ allergens, unknown });
   });

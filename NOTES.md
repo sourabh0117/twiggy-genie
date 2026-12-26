@@ -46,6 +46,9 @@ All fixed with tests; none was seen happening.
   me a dabeli" read "order" as an unknown allergy and blocked every dish for the whole chat; "allergic to
   peanuts. Order paneer butter masala" added dairy. The real-model scenario passed only because it used a full
   stop. Six of the new unit cases failed. Foods now count by their position next to the allergy words.
+- The rewrite still read ordinary words as foods. "I'm not allergic to anything, order a biryani" blocked every
+  dish for that chat, as did "allergic to peanuts, bhai" and "peanuts and hungry". This version was live for a
+  short time. Nine new unit cases failed. Negated phrases are now skipped and filler words are never foods.
 - A timed out turn could revoke its token and free the lock while a tool call was still running. It now waits.
 
 

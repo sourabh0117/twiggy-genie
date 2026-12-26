@@ -19,7 +19,9 @@ const UNLABELLED = (
 const NAMES = "peanut|groundnut|nut|tree nut|dairy|milk|lactose|gluten|egg|soy|soya|shellfish|seafood|moongphali|mungfali";
 const NOT_A_FOOD = new Set((
   "a an the any some my food severe serious bad mild strong kind of very all both certain many these those it them " +
-  "this that please thanks thank you ok okay so too"
+  "this that please thanks thank you ok okay so too " +
+  "anything everything something nothing none really actually only also now today tonight urgent food breakfast lunch " +
+  "dinner help hurry hungry jaldi bhai yaar ji hai bro dude man sir pls plz thx hmm"
 ).split(" "));
 
 const alternatives = (words: string[]) => [...words].sort((a, b) => b.length - a.length).join("|");
@@ -32,9 +34,12 @@ const STARTS_WITH_FOOD = new RegExp(`^(?:${FOOD})(?![a-z])`);
 /** "peanuts and sesame allergy", "peanut se mujhe allergy", "lactose intolerant". */
 const BEFORE = new RegExp(`(?<![a-z])(${FOOD_LIST}) (?:se |ki |ka )?(?:mujhe )?(?:allerg|intoleran)`, "g");
 /** "allergic to X, Y": whatever comes first is the allergen, known or not. */
-const AFTER_TO = /(?:allergic|allergy|allergies|intolerant) to ([^.!?;:\n]+)/g;
+const AFTER_TO = /(?:allergic|allergy|allergies|intolerant) to ((?:(?! but | lekin )[^.!?;:\n])+)/g;
 /** "my allergies are X, Y": only foods we recognise. */
 const AFTER_IS = /(?:allergy|allergies) ?(?:is |are |: ?|- ?)([^.!?;\n]+)/g;
+
+/** "not allergic to", "don't have an allergy to". */
+const NEGATED = /(?:\bnot|n['’]t|\bno|\bnever)(?: (?:actually|really|have|having|got|any|an|a))* ?$/;
 
 const split = (list: string) => list.split(new RegExp(JOIN)).map((item) => item.trim().replace(/( (please|too|also|so))+$/, ""));
 
@@ -57,7 +62,7 @@ export function statedAllergies(message: string): { allergens: Allergen[]; unkno
   const text = message.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
   const terms = [
     ...[...text.matchAll(BEFORE)].flatMap((m) => split(m[1]!)),
-    ...[...text.matchAll(AFTER_TO)].flatMap((m) => listed(m[1]!, true)),
+    ...[...text.matchAll(AFTER_TO)].flatMap((m) => (NEGATED.test(text.slice(0, m.index)) ? [] : listed(m[1]!, true))),
     ...[...text.matchAll(AFTER_IS)].flatMap((m) => listed(m[1]!, false)),
   ];
   const without = new RegExp(`(?:\\bno|\\bwithout|\\bbina) (${NAMES})(?:e?s)?\\b|\\b(${NAMES})(?:e?s)? free\\b`, "g");
