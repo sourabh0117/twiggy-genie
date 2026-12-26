@@ -77,6 +77,10 @@ export async function createApiToken(db: Db, userId: string): Promise<string> {
   return token;
 }
 
+export async function revokeApiToken(db: Db, token: string): Promise<void> {
+  await db.delete(apiTokens).where(eq(apiTokens.tokenHash, hashToken(token)));
+}
+
 export async function revokeApiTokens(db: Db, userId: string): Promise<void> {
   await db.delete(apiTokens).where(eq(apiTokens.userId, userId));
 }
@@ -86,5 +90,15 @@ export async function createEvalUser(db: Db, input: z.infer<typeof evalProfileIn
   return db.transaction(async (tx) => {
     const [user] = await tx.insert(users).values(toProfileColumns(input)).returning({ id: users.id });
     return createApiToken(tx as unknown as Db, user!.id);
+  });
+}
+
+export const demoInput = z.strictObject(profileFields);
+
+/** A throwaway account for the web app: a new user with a session and no email or password. */
+export async function createDemoUser(db: Db, input: z.infer<typeof demoInput>): Promise<string> {
+  return db.transaction(async (tx) => {
+    const [user] = await tx.insert(users).values(toProfileColumns(input)).returning({ id: users.id });
+    return startSession(tx as unknown as Db, user!.id);
   });
 }

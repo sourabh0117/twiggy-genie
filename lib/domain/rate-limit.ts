@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Db } from "../db/types";
 import { rateLimits } from "../db/schema";
 import { AppError } from "./errors";
@@ -25,4 +25,9 @@ export async function hit(db: Db, key: string, { max, windowSeconds }: Limit): P
   if (row!.count > max) {
     throw new AppError("rate_limited", "Too many attempts.", `Wait up to ${windowSeconds} seconds and try again.`);
   }
+}
+
+/** Forgets a key. With max 1, hit and release make a lock that expires if the holder dies. */
+export async function release(db: Db, key: string): Promise<void> {
+  await db.delete(rateLimits).where(eq(rateLimits.key, hashToken(key)));
 }

@@ -1,0 +1,216 @@
+/** One chat turn: store the message, run the model with the MCP tools, gate place_order. */
+import {
+  createUIMessageStream, dynamicTool, isStepCount, jsonSchema, streamText, toUIMessageStream,
+  type LanguageModel, type ModelMessage, type ToolSet, type UIMessageChunk, type UIMessageStreamWriter,
+} from "ai";
+import type { Db } from "../db/types";
+import { viewCart } from "../domain/cart";
+import { getCustomer } from "../domain/customer";
+import { AppError } from "../domain/errors";
+import { hit, release } from "../domain/rate-limit";
+import { mayPlaceOrder, pendingConfirmation, type Entry } from "./gate";
+import { openToolSession, type FetchLike, type ToolSession } from "./mcp-client";
+import { systemPrompt } from "./prompt";
+import { append, loadHistory } from "./store";
+
+export const MAX_MESSAGE_LENGTH = 500;
+const MAX_STEPS = 8;
+const MAX_OUTPUT_TOKENS = 1024;
+/** How many earlier turns the model sees; tool results older than the last two are trimmed. */
+const HISTORY_TURNS = 10;
+const LOCK_SECONDS = 90;
+/** Above this many model calls a day, the public app stops calling the model. */
+const dailyModelCalls = () => Number(process.env.GENIE_DAILY_MODEL_CALLS) || 400;
+
+export type TurnInput = { message: string } | { confirm: string };
+
+export interface TurnOptions {
+  db: Db;
+  userId: string;
+  /** Must already be checked as this user's chat. */
+  chatId: string;
+  input: TurnInput;
+  model: () => LanguageModel;
+  fetcher?: FetchLike;
+}
+
+const busy = () => new AppError("rate_limited", "Genie is still working on your last message.", "Wait a moment and send it again.");
+
+export function friendlyError(err: unknown): string {
+  if (err instanceof AppError) return `${err.message} ${err.hint} Your cart is unchanged by this.`;
+  const status = (err as { statusCode?: number; lastError?: { statusCode?: number } })?.statusCode
+    ?? (err as { lastError?: { statusCode?: number } })?.lastError?.statusCode;
+  console.error("genie error:", err instanceof Error ? err.name : typeof err, status ?? "");
+  if (status === 429) return "Genie has hit the AI model's usage limit. Your cart is safe. Please try again in a minute.";
+  return "Genie could not finish that reply. Your cart is safe. Check it, then try again.";
+}
+
+function modelHistory(history: Entry[], turn: number): ModelMessage[] {
+  return history.flatMap((e): ModelMessage[] => {
+    if (e.turn <= turn - HISTORY_TURNS) return [];
+    if (e.kind === "user") return [{ role: "user", content: e.text }];
+    if (e.kind !== "model") return [];
+    const messages = e.messages as ModelMessage[];
+    if (e.turn >= turn - 2) return messages;
+    return messages.map((m) => m.role !== "tool" ? m : {
+      ...m,
+      content: m.content.map((part) => part.type !== "tool-result" ? part
+        : { ...part, output: { type: "text" as const, value: "Older result removed. Call the tool again if needed." } }),
+    });
+  });
+}
+
+/** The only path from Genie to a tool: calls run one at a time, are recorded, and place_order is gated. */
+function guardedCaller({ db, chatId }: TurnOptions, session: ToolSession, history: Entry[], turn: number) {
+  let queue: Promise<unknown> = Promise.resolve();
+  let placeSent = false;
+  return (tool: string, args: Record<string, unknown>) => {
+    const run = queue.then(async () => {
+      if (tool === "place_order") {
+        const verdict = placeSent
+          ? { allow: false as const, reason: "An order was already attempted for this message." }
+          : mayPlaceOrder(history, String(args.confirmation_id), turn);
+        if (!verdict.allow) {
+          return { ok: false, output: { error: {
+            code: "not_confirmed", message: verdict.reason,
+            hint: "No order was placed. Show the current summary (preview_order if needed) and ask the user to confirm.",
+          } } };
+        }
+        placeSent = true;
+      }
+      const result = await session.call(tool, args);
+      const entry: Entry = { kind: "tool", turn, tool, ...result };
+      await append(db, chatId, entry);
+      history.push(entry);
+      return result;
+    });
+    queue = run.catch(() => {});
+    return run;
+  };
+}
+
+function say(writer: UIMessageStreamWriter, text: string) {
+  const id = crypto.randomUUID();
+  writer.write({ type: "text-start", id });
+  writer.write({ type: "text-delta", id, delta: text });
+  writer.write({ type: "text-end", id });
+}
+
+/**
+ * The Confirm button. No model is involved: the same gate, then place_order. It is the safest path
+ * and it still works when the model is rate limited.
+ */
+async function confirmByButton(
+  opts: TurnOptions, writer: UIMessageStreamWriter, call: ReturnType<typeof guardedCaller>, turn: number, id: string,
+) {
+  const result = await call("place_order", { confirmation_id: id });
+  const toolCallId = crypto.randomUUID();
+  writer.write({ type: "tool-input-available", toolCallId, toolName: "place_order", input: { confirmation_id: id }, dynamic: true });
+  writer.write({ type: "tool-output-available", toolCallId, output: result.output, dynamic: true });
+
+  const out = result.output as {
+    status?: string; total?: number; order?: { order_id: string; total: number };
+    error?: { message: string; hint: string };
+  };
+  const text = out.status === "placed"
+    ? `Order placed! ₹${out.order!.total}. You can follow it below.`
+    : out.status === "needs_reconfirmation"
+      ? `No order yet. ₹${out.total} is a large order, so please confirm that amount once more.`
+      : `I could not place the order: ${out.error?.message}`;
+  say(writer, text);
+  const note = out.status === "placed" ? `${text} (order_id ${out.order!.order_id})`
+    : out.status === "needs_reconfirmation" ? `${text} (new confirmation_id ${(result.output as { confirmation_id: string }).confirmation_id})`
+    : `${text} ${out.error?.hint ?? ""}`;
+  await append(opts.db, opts.chatId, { kind: "model", turn, messages: [{ role: "assistant", content: note }] });
+}
+
+async function modelTurn(
+  opts: TurnOptions, writer: UIMessageStreamWriter, session: ToolSession,
+  call: ReturnType<typeof guardedCaller>, history: Entry[], turn: number,
+) {
+  const { db, userId, chatId } = opts;
+  const [user, cart] = await Promise.all([getCustomer(db, userId), viewCart(db, userId)]);
+  const tools: ToolSet = Object.fromEntries(session.tools.map((t) => [t.name, dynamicTool({
+    description: t.description,
+    inputSchema: jsonSchema(t.inputSchema),
+    execute: async (args) => (await call(t.name, (args ?? {}) as Record<string, unknown>)).output,
+  })]));
+
+  let soFar: ModelMessage[] = [];
+  let failure: unknown;
+  const result = streamText({
+    model: opts.model(),
+    instructions: systemPrompt(user, cart, session.instructions),
+    messages: modelHistory(history, turn),
+    tools,
+    stopWhen: isStepCount(MAX_STEPS),
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    maxRetries: 1,
+    prepareStep: async ({ responseMessages }) => {
+      soFar = responseMessages;
+      await hit(db, "genie:model-calls", { max: dailyModelCalls(), windowSeconds: 24 * 3600 });
+      return {};
+    },
+    onError: ({ error }) => { failure = error; },
+  });
+  writer.merge(toUIMessageStream({ stream: result.stream, tools, onError: friendlyError, sendReasoning: false }));
+
+  let messages: ModelMessage[] = soFar;
+  try {
+    await result.consumeStream();
+    if (!failure) messages = await result.responseMessages;
+    else messages = soFar;
+    if (!failure && !(await result.text).trim() && (await result.finishReason) === "tool-calls") {
+      const text = "That took too many steps, so I stopped. Check your cart and tell me what to do next.";
+      say(writer, text);
+      messages = [...messages, { role: "assistant", content: text }];
+    }
+  } catch {
+    messages = soFar; // The stream already told the user; keep the steps that finished.
+  }
+  if (messages.length > 0) await append(db, chatId, { kind: "model", turn, messages });
+}
+
+/** Takes the user's run lock and stores their message before anything else can happen. */
+export async function runTurn(opts: TurnOptions): Promise<ReadableStream<UIMessageChunk>> {
+  const { db, userId, chatId, input } = opts;
+  const lock = `genie:run:${userId}`;
+  await hit(db, lock, { max: 1, windowSeconds: LOCK_SECONDS }).catch((err) => {
+    throw err instanceof AppError && err.code === "rate_limited" ? busy() : err;
+  });
+
+  try {
+    const history = await loadHistory(db, chatId);
+    const turn = history.reduce((max, e) => Math.max(max, e.turn), 0) + 1;
+    let entry: Entry;
+    if ("confirm" in input) {
+      if (pendingConfirmation(history)?.id !== input.confirm) {
+        throw new AppError("cart_changed", "That summary is out of date.", "Ask Genie for a fresh summary.");
+      }
+      entry = { kind: "user", turn, text: "Yes, place the order.", confirm: input.confirm };
+    } else {
+      entry = { kind: "user", turn, text: input.message };
+    }
+    await append(db, chatId, entry);
+    history.push(entry);
+
+    return createUIMessageStream({
+      onError: friendlyError,
+      execute: async ({ writer }) => {
+        let session: ToolSession | undefined;
+        try {
+          session = await openToolSession(db, userId, opts.fetcher);
+          const call = guardedCaller(opts, session, history, turn);
+          if ("confirm" in input) await confirmByButton(opts, writer, call, turn, input.confirm);
+          else await modelTurn(opts, writer, session, call, history, turn);
+        } finally {
+          await session?.close().catch(() => console.error("genie: could not close the tool session"));
+          await release(db, lock);
+        }
+      },
+    });
+  } catch (err) {
+    await release(db, lock);
+    throw err;
+  }
+}
