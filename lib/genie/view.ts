@@ -22,7 +22,7 @@ export function toUIMessages(history: Entry[]): UIMessage[] {
     else if (e.kind === "tool") {
       reply(e.turn).push({ type: "dynamic-tool", toolName: e.tool, toolCallId: `h${i}`, state: "output-available", input: e.input ?? {}, output: e.output });
     } else {
-      for (const text of textOf(e.messages)) reply(e.turn).push({ type: "text", text });
+      for (const text of e.shown ? [e.shown] : textOf(e.messages)) reply(e.turn).push({ type: "text", text });
     }
   }
   return messages;

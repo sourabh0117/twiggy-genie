@@ -156,7 +156,7 @@ async function confirmByButton(
   const note = out.status === "placed" ? `${text} (order_id ${out.order!.order_id})`
     : out.status === "needs_reconfirmation" ? `${text} (new confirmation_id ${(result.output as { confirmation_id: string }).confirmation_id})`
     : `${text} ${out.error?.hint ?? ""}`;
-  await append(opts.db, opts.chatId, { kind: "model", turn, messages: [{ role: "assistant", content: note }] });
+  await append(opts.db, opts.chatId, { kind: "model", turn, messages: [{ role: "assistant", content: note }], shown: text });
 }
 
 async function modelTurn(

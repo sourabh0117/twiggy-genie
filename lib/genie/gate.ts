@@ -7,7 +7,8 @@ import { isAffirmative } from "./affirm";
 export type Entry =
   | { kind: "user"; turn: number; text: string; confirm?: string }
   | { kind: "tool"; turn: number; tool: string; ok: boolean; output: unknown; input?: unknown }
-  | { kind: "model"; turn: number; messages: unknown[] };
+  /** `shown` is what the user saw, when it differs from what the model is told. */
+  | { kind: "model"; turn: number; messages: unknown[]; shown?: string };
 
 /** The confirmation id a stored tool result handed out, if it did. */
 export function issuedId(e: Entry): string | null {
