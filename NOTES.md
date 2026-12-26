@@ -30,7 +30,7 @@ correctly. The test now searches "paneer butter".
 
 ## Live app (2026-12-26)
 
-Hostile tester with `--quick`: 14 of 14, expiry skipped. Idle test: 60 of 60 calls succeeded.
+Hostile tester with `--quick`: 14 of 14, expiry skipped. Idle test: 70 of 70 calls succeeded.
 
 **Found in the logs: `/mcp` requests killed after 300 seconds.**
 - Seen: three "Task timed out after 300 seconds" on `POST /mcp`, from around the time of a Claude Code run.
