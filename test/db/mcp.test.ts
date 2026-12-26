@@ -247,7 +247,7 @@ describe("over MCP", () => {
       // Over the length limit, or an unknown diet, is the caller's mistake and says so.
       if (!result.ok) expect(result.error.code, `${key} with ${kind}`).toBe("invalid_input");
     }
-    const spaced = await call("search_restaurants", { query: "paneer\u0000tikka" });
+    const spaced = await call("search_restaurants", { query: "paneer\u0000butter" });
     expect(spaced.data.total_dishes).toBeGreaterThan(0);
   });
 

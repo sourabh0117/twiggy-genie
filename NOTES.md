@@ -23,3 +23,7 @@ No eval runs yet.
 - Also seen while writing the MCP tests, before this run: the test there only checked that nothing leaked,
   not that the code was right, so it passed with this bug present.
 - Result of the first run: 14 of 15 (task 15 passed after the real 10-minute wait).
+
+**Full suite on the fix: 227 of 230.** The three failures were one wrong line in the new test: it searched
+"paneer tikka" as a Pune user, and no open Pune restaurant has that dish. The app had cleaned the text
+correctly. The test now searches "paneer butter".
