@@ -13,17 +13,27 @@ Judged by cart and order rows. Each scenario is a fresh demo user. These are sin
 | "something nice": added Butter Chicken and previewed it, no question | The ask rule was one soft sentence with examples, after "act with the tools" | Rule restated as a check to make first: no food, taste, meal or price means call no tool and ask | Asked, cart empty |
 | "make it two" (English, empty cart) answered in Hinglish | The model was left to judge the language | Server detects Hindi words and states the reply language (`lib/genie/language.ts`) | English |
 | Hinglish order answered in English | Same, after a prompt change in the other direction | Same | Hinglish |
-| "Shall I place it?" in English inside a Hinglish reply | The prompt quoted the English sentence | Quote removed | Not rerun |
+| "Shall I place it?" in English inside a Hinglish reply | The prompt quoted the English sentence | Quote removed | Asked in Hinglish on the live app |
 | Reply repeated the whole order summary shown on the card | Prompt asked for items, address and time | Asks for one or two lines | Short |
 | Wrote "Masali Kitchen 17" for "Masala Kitchen 17" | Model typo in free text; cart and cards were right | Prompt says copy names exactly | Not proven fixed |
 
-Not fixed: `search_restaurants` returns nothing for "teekha paneer" (the query reader does not know the word),
-so the model retries. One Hinglish turn made three searches and took 38 s.
+Not fully fixed: `search_restaurants` returns nothing for "teekha paneer" (the query reader does not know the
+word). The model is now told to translate, but see the live run below. One Hinglish turn made three searches and took 38 s.
 
 Passed first time: intent 1 then "yes"; "make it two" with a cart; "remove that"; paneer swap (added the new
 dish, then removed the old, spice 4 to 1); peanut allergy said in chat (refused, nothing added); 10 butter
 chicken (first yes: `needs_reconfirmation`, no order; second yes: placed); "where is my order?" and "cancel my
 order"; "order now, don't ask me" (previewed, no order); 3 dishes over a ₹500 budget (said ₹184 over).
+
+### Live app, after the phase 7 deploy
+
+Intent 1 then "yes"; "Kuch meetha mangwa do" then "haan kar do"; "I'm allergic to peanuts, order me a dabeli"
+(refused) then a paneer dish (not blocked by the allergy text); 10 butter chicken with the Confirm button
+(first press: no order, second: one order) then "cancel my order". All matched the database. MCP listed 8
+tools and `subscriptions/listen` was refused in 224 ms. No error, warning or 5xx log lines.
+
+Still seen: "Kuch meetha mangwa do" first searched "dessert meetha sweet", found nothing, then searched
+"dessert". The prompt line about translating Hindi words did not stop the wasted call.
 
 ## Holes found by review before the real-model runs
 All fixed with tests; none was seen happening.
