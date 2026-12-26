@@ -32,7 +32,10 @@ safely, so every dish is blocked, with an explanation.
   previewing and placing all call it. No argument relaxes it; search's `diet` can only narrow.
 - ETA is the slowest dish's prep time plus travel at 20 km/h, rounded up once. Search shows it per dish.
 - Order status is computed from `placed_at` and the database clock. Stage lengths come from env.
-- A dish from another city is refused (`wrong_city`). Its menu can still be read.
+- A dish from another city can be added to the cart, which then carries a `warning`; previewing and placing
+  refuse it (`wrong_city`). Diet, allergen and closed-restaurant checks still apply when adding.
+- Search turns diet, spice, cuisine and course words into filters and looks for the other words in names,
+  dish names first. Unknown words are never dropped, so a dish that does not exist is not replaced by another.
 - Removing a dish is always allowed, even if it has become unsafe or its restaurant has closed.
 - Restaurant descriptions are never selected for any response (`restaurantColumns`).
 
@@ -51,8 +54,9 @@ A failed check rolls everything back. The last step means an older preview canno
 `preview_order` flags an over-budget total but `place_order` does not block it: the budget is a
 preference, so asking is the agent's job. The ₹2,000 rule is enforced in code.
 
-For Genie, both functions accept the chat turn from server state: a confirmation is then refused unless
-the user has sent a later message. It is not part of any tool or REST input.
+Genie's rule that the user must say yes in a later message is enforced in Genie's server, which checks the
+stored chat history before it forwards `place_order` to MCP. The order functions know nothing about chats,
+and no chat turn is accepted as a tool argument. External MCP clients get the confirmation checks only.
 
 ## Auth
 - Identity comes only from `lib/http/auth.ts`: a bearer API token or the session cookie. No route takes a user id.

@@ -81,8 +81,16 @@ Next.js 16 App Router, TypeScript 6 strict (7 needs an experimental Next flag), 
   the same diet, allergen and closed-restaurant checks as `add`. This gives "make it two" and "swap" with
   no new tool name.
 - Genie must show a preview and get an explicit yes in a **later** user message before `place_order`,
-  enforced in code (also for the reconfirmation id). Genie also checks that the preview is in the same
-  chat's stored messages, because `confirmations.chat_turn` alone does not identify the chat.
+  enforced in code (also for the reconfirmation id). **The check lives in Genie's server**, between the
+  model and MCP: before forwarding `place_order` it reads this chat's stored messages, finds the tool
+  result that returned that `confirmation_id` (`preview_order`, or a `needs_reconfirmation`), and
+  requires an affirmative user message after it. Otherwise it answers the model with an error and does
+  not call MCP. No chat turn is ever a tool argument, and `lib/domain` knows nothing about chats.
+  `confirmations.chat_turn` is now unused; dropping the column is a schema change that needs an OK.
+- A dish from another city can be added (with a `warning`); `preview_order` and `place_order` refuse it.
+- Search reads diet, spice, cuisine and course words in `query` as filters (`lib/domain/query.ts`).
+  Unknown words are never dropped. Looser results carry `match_note`. No dish is labelled by course, so
+  "starter" is a short list of dish names we chose, and the result says so.
 - Genie asks exactly one clarifying question when truly ambiguous, otherwise uses profile defaults, and
   never exceeds budget without asking.
 - Genie: streaming chat, visible tool calls, live cart panel, multi-turn edits.
@@ -148,18 +156,12 @@ Identity comes from `lib/http/auth.ts`.
 - REST: `GET /api/restaurants`, `GET /api/restaurants/[id]/menu`, `GET /api/cart`, `POST /api/cart/items`,
   `POST /api/orders/preview`, `GET|POST /api/orders`, `GET /api/orders/[id]`, `POST /api/orders/[id]/cancel`.
 - Commerce fields are snake_case (`dish_id`, `confirmation_id`); the profile API is still camelCase.
-- MCP (phase 5) should reuse the exported zod input schemas and pass `AppError` code, message and hint through.
-- Genie (phase 7) must pass `chatTurn` to `previewOrder`/`placeOrder` from server state, never from tool
-  arguments. How that reaches the domain through MCP is still to be designed. It must also check the
-  preview is in the same chat.
 
 ## Known limitations
-- A dish from another city is refused. The dataset README says tests call `add_to_cart` with D0001
-  (Bengaluru), so a test profile in another city gets `wrong_city`.
 - Lowering the budget after a preview does not invalidate it.
 - A failed `place_order` leaves the confirmation unused, so it works if the problem clears within 10 minutes.
-- A search `query` must match the dish name, or the restaurant name and cuisine, not a mix ("chinese noodles"
-  finds nothing; use the `cuisine` filter).
+- Search words other than diet, spice, cuisine and course must all be in the dish name, or all in the
+  restaurant name and cuisine. Negations other than "not/less spicy" are not understood ("no egg").
 - Search loads all of a city's dishes and filters in memory: fine at 3,000 dishes, not at 3 million.
 - `add_to_cart` and `place_order` make many database round trips; keep the app near the database.
 - Over-budget is enforced by asking in Genie only; external MCP clients just receive the flag.
