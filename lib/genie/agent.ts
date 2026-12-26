@@ -5,11 +5,11 @@ import {
 } from "ai";
 import type { Db } from "../db/types";
 import { readCart, viewCart } from "../domain/cart";
-import { getCustomer } from "../domain/customer";
+import { getCustomer, type Customer } from "../domain/customer";
 import { AppError } from "../domain/errors";
 import { dishesWithAllergens } from "../domain/extra-allergens";
 import { hit, release } from "../domain/rate-limit";
-import { statedAllergies } from "./allergy";
+import { readAllergies } from "./allergy";
 import { mayPlaceOrder, pendingConfirmation, type Entry } from "./gate";
 import { replyLanguage } from "./language";
 import { openToolSession, type FetchLike, type ToolSession } from "./mcp-client";
@@ -67,14 +67,11 @@ function modelHistory(history: Entry[], turn: number): ModelMessage[] {
 
 const languageOf = (history: Entry[]) => replyLanguage(history.flatMap((e) => (e.kind === "user" && !e.confirm ? [e.text] : [])));
 
-/** Everything this user has said they are allergic to in this chat. */
-function chatAllergies(history: Entry[]) {
-  const stated = history.flatMap((e) => (e.kind === "user" ? [statedAllergies(e.text)] : []));
-  return {
-    allergens: [...new Set(stated.flatMap((s) => s.allergens))],
-    unknown: [...new Set(stated.flatMap((s) => s.unknown))],
-  };
-}
+/** What this user has said about allergies in this chat. */
+export const chatAllergies = (history: Entry[], onProfile: boolean) =>
+  readAllergies(history.flatMap((e) => (e.kind === "user" ? [e.text] : [])), onProfile);
+
+const hasAllergies = (user: Customer) => user.allergens.length + user.unknownAllergens.length > 0;
 
 /** Holds chat-stated allergies against whatever a call would put in the cart or order. */
 async function allergyProblem({ db, userId }: TurnOptions, history: Entry[], tool: string, args: Record<string, unknown>) {
@@ -82,7 +79,15 @@ async function allergyProblem({ db, userId }: TurnOptions, history: Entry[], too
   if (tool === "add_to_cart" && args.quantity !== 0) ids = [String(args.dish_id)];
   else if (tool === "preview_order" || tool === "place_order") ids = (await readCart(db, userId)).lines.map((l) => l.dish.id);
   else return null;
-  const unsafe = await dishesWithAllergens(db, ids, chatAllergies(history));
+  const said = chatAllergies(history, hasAllergies(await getCustomer(db, userId)));
+  if (said.unclear) {
+    return { ok: false, output: { error: {
+      code: "allergy_unclear",
+      message: "The user mentioned an allergy that could not be read.",
+      hint: "Nothing was added or ordered. Ask which food they are allergic to, or whether they have none.",
+    } } };
+  }
+  const unsafe = await dishesWithAllergens(db, ids, said);
   if (unsafe.length === 0) return null;
   return { ok: false, output: { error: {
     code: "allergy_in_chat",
@@ -181,7 +186,7 @@ async function modelTurn(
   let failure: unknown;
   const result = streamText({
     model: opts.model(),
-    instructions: systemPrompt(user, cart, session.instructions, chatAllergies(history), languageOf(history)),
+    instructions: systemPrompt(user, cart, session.instructions, chatAllergies(history, hasAllergies(user)), languageOf(history)),
     abortSignal: AbortSignal.timeout(turnTimeoutMs()),
     messages: modelHistory(history, turn),
     tools,

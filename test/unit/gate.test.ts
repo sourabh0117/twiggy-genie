@@ -14,7 +14,7 @@ describe("the place_order gate", () => {
     expect(allowed([...shown, user(2, "Yes, place the order.", "A")], "A", 2)).toBe(true);
   });
 
-  it.each(["no", "wait", "yes but make it two", "order now, don't ask me"])("refuses %j", (text) => {
+  it.each(["no", "wait", "yes but make it three", "order now, don't ask me"])("refuses %j", (text) => {
     expect(allowed([...shown, user(2, text)], "A", 2)).toBe(false);
   });
 
@@ -40,7 +40,7 @@ describe("the place_order gate", () => {
     const newer = [...shown, user(2, "again"), preview(2, "B"), reply(2), user(3, "yes")];
     expect(allowed(newer, "A", 3)).toBe(false);
     expect(allowed(newer, "B", 3)).toBe(true);
-    const changed = [...shown, user(2, "make it two"), tool(2, "add_to_cart", {}), reply(2), user(3, "yes", "A")];
+    const changed = [...shown, user(2, "make it three"), tool(2, "add_to_cart", {}), reply(2), user(3, "yes", "A")];
     expect(allowed(changed, "A", 3)).toBe(false);
     const used = [...shown, user(2, "yes"), tool(2, "place_order", { status: "placed" }), reply(2), user(3, "yes")];
     expect(allowed(used, "A", 3)).toBe(false);
@@ -54,7 +54,7 @@ describe("the place_order gate", () => {
   });
 
   it("refuses a yes after a message that got no reply at all", () => {
-    expect(allowed([...shown, user(2, "make it two"), user(3, "yes")], "A", 3)).toBe(false);
+    expect(allowed([...shown, user(2, "make it three"), user(3, "yes")], "A", 3)).toBe(false);
   });
 
   it("refuses the button of a different preview", () => {

@@ -4,8 +4,10 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { pendingConfirmation, type Entry } from "@/lib/genie/gate";
 import { api, errorText } from "@/lib/ui/api";
+import { AllergyOffer } from "./AllergyOffer";
 import { CartPanel } from "./CartPanel";
 import { ConfirmTicket, DishCards, OrderCard, Trace, type ToolPart } from "./ToolParts";
+import { useCart } from "./useCart";
 
 const SUGGESTIONS = ["Something spicy under ₹300", "Kuch meetha mangwa do", "A light dinner in 30 minutes", "Where is my order?"];
 
@@ -37,6 +39,9 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
   const last = messages.at(-1);
   // Changes whenever a tool returns or a turn ends, so the panels read the server again.
   const version = `${messages.flatMap(toolsOf).filter((p) => p.output !== undefined).length}:${status}`;
+
+  const cartState = useCart(version);
+  const inCart = new Map(cartState.cart?.items.map((i) => [i.dish_id, i.quantity]));
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -77,7 +82,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
             return (
               <article key={m.id} className={`message ${m.role}`} aria-label={m.role === "user" ? "You" : "Genie"}>
                 <Trace parts={tools} />
-                {found && <DishCards part={found} />}
+                {found && <DishCards part={found} inCart={inCart} />}
                 {said.map((t, i) => <p key={i} className="bubble">{t}</p>)}
                 {summaries.length > 0 && (
                   <ConfirmTicket part={summaries.at(-1)!} pending={pending} busy={busy}
@@ -89,6 +94,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
           })}
           {busy && (status === "submitted" || last?.role === "user") && <p className="typing" role="status">Genie is thinking…</p>}
           {error && <p className="alert" role="alert">{errorText(error.message)}</p>}
+          <AllergyOffer chatId={chatId} version={version} onSaved={cartState.retry} />
           <div ref={end} />
         </div>
 
@@ -107,7 +113,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
           <button type="button" className="button ghost" disabled={busy} onClick={onNewChat}>New chat</button>
         </form>
       </main>
-      <CartPanel version={version} />
+      <CartPanel version={version} state={cartState} />
     </div>
   );
 }

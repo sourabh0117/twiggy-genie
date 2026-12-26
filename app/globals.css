@@ -89,12 +89,22 @@ input, select, textarea { font: inherit; color: inherit; font-size: 1rem; font-w
 .trace pre { background: #2b1324; color: #f8ead2; border-radius: 8px; padding: 8px; overflow: auto; max-height: 180px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.75rem; margin: 4px 0 10px; }
 
 .dishes { list-style: none; margin: 0; padding: 2px 2px 8px; display: flex; gap: 10px; overflow-x: auto; width: 100%; scroll-snap-type: x proximity; }
-.dish { flex: 0 0 214px; scroll-snap-align: start; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--marigold); border-radius: 12px; padding: 10px 12px; }
+.dish { position: relative; flex: 0 0 214px; scroll-snap-align: start; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--marigold); border-radius: 12px; padding: 10px 12px; }
 .dish p { margin: 0 0 4px; }
 .dish-head { display: flex; gap: 7px; align-items: flex-start; }
 .dish-head h3 { font-size: 0.95rem; margin: 0 0 4px; }
 .dish-facts { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.85rem; align-items: baseline; }
 .dish-facts strong { font-size: 1.05rem; }
+.dish.picked { border-color: var(--leaf); border-top-color: var(--leaf); }
+.in-cart { color: var(--leaf); font-weight: 700; font-size: 0.85rem; }
+.spice { font-weight: 600; }
+.dish-row { width: 100%; }
+.dish-row.more .dishes { mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+.dish-scroll { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 0.82rem; }
+.dish-scroll button { font: inherit; font-size: 1.2rem; line-height: 1; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.dish-scroll button:disabled { opacity: 0.35; cursor: default; }
+.offer { background: var(--card); border: 1.5px dashed var(--chili); border-radius: var(--radius); padding: 12px 14px; max-width: 560px; }
+.offer p { margin: 0 0 8px; }
 .allergens { font-size: 0.78rem; color: var(--ink-soft); text-transform: capitalize; }
 .mark { flex: 0 0 14px; height: 14px; margin-top: 2px; border: 2px solid var(--leaf); border-radius: 3px; display: grid; place-items: center; }
 .mark::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); }

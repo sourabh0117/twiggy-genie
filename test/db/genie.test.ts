@@ -8,7 +8,10 @@ import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { apiTokens, confirmations } from "../../lib/db/schema";
 import { viewCart } from "../../lib/domain/cart";
+import { getProfile } from "../../lib/domain/profile";
 import { runTurn, type TurnInput } from "../../lib/genie/agent";
+import { allergyOffer, saveAllergyOffer } from "../../lib/genie/allergy-offer";
+import { limitDemoUsers } from "../../lib/genie/limits";
 import { createChat, loadHistory, ownChat } from "../../lib/genie/store";
 import { mcp } from "../../lib/mcp/http";
 import { pendingConfirmation } from "../../lib/genie/gate";
@@ -94,7 +97,7 @@ describe("the gate, against a model that cheats", () => {
     expect(await orderCount(u.userId)).toBe(0);
   });
 
-  it.each(["no", "wait", "yes but make it two", "order now, don't ask me"])("refuses after %j", async (message) => {
+  it.each(["no", "wait", "yes but make it three", "order now, don't ask me"])("refuses after %j", async (message) => {
     const u = await previewed();
     const { outputs } = await turn(u.userId, u.chatId, message, [placeSeen, "ok"]);
     expect(code(outputs[0])).toBe("not_confirmed");
@@ -163,9 +166,9 @@ describe("after a failed or slow reply", () => {
     return chunks;
   };
 
-  it("does not let a later yes approve the preview from before a lost 'make it two'", async () => {
+  it("does not let a later yes approve the preview from before a lost 'make it three'", async () => {
     const u = await previewed();
-    await drain(await runTurn({ db, userId: u.userId, chatId: u.chatId, fetcher, model: failing, input: { message: "make it two" } }));
+    await drain(await runTurn({ db, userId: u.userId, chatId: u.chatId, fetcher, model: failing, input: { message: "make it three" } }));
     const { outputs } = await turn(u.userId, u.chatId, "yes", [placeSeen, "ok"]);
     expect(code(outputs[0])).toBe("not_confirmed");
     expect(await orderCount(u.userId)).toBe(0);
@@ -210,6 +213,40 @@ describe("an allergy said in chat but missing from the profile", () => {
     const button = await turn(user.userId, chatId, { confirm: id });
     expect(code(button.outputs[0])).toBe("allergy_in_chat");
     expect(await orderCount(user.userId)).toBe(0);
+  });
+});
+
+describe("an allergy mentioned only in chat", () => {
+  const nutty = DISHES.find((d) => d.allergens.includes("peanut") && openIn("Pune").some((r) => r.id === d.restaurant_id))!;
+  const addNutty: Step = () => [["add_to_cart", { dish_id: nutty.id, quantity: 1 }]];
+
+  it("holds the cart while it cannot be read, then applies the answer", async () => {
+    const user = await newUser();
+    const chatId = await createChat(db, user.userId);
+    const vague = await turn(user.userId, chatId, "I have an allergy, add something", [addNutty, "Which food?"]);
+    expect(code(vague.outputs[0])).toBe("allergy_unclear");
+    const answered = await turn(user.userId, chatId, "peanuts", [addNutty, "ok"]);
+    expect(code(answered.outputs[0])).toBe("allergy_in_chat");
+    expect((await viewCart(db, user.userId)).items).toEqual([]);
+  });
+
+  it("is offered to the profile, and saving only adds to what is there", async () => {
+    const user = await newUser({ allergens: ["dairy"] });
+    const chatId = await createChat(db, user.userId);
+    expect(await allergyOffer(db, user.userId, chatId)).toBeNull();
+    await turn(user.userId, chatId, "I'm allergic to peanuts and milk", ["Noted."]);
+    expect(await allergyOffer(db, user.userId, chatId)).toEqual({ allergens: ["peanut"], unknown: [] });
+    await saveAllergyOffer(db, user.userId, chatId);
+    expect((await getProfile(db, user.userId)).allergens).toEqual(["dairy", "peanut"]);
+    expect(await allergyOffer(db, user.userId, chatId)).toBeNull();
+  });
+});
+
+describe("limits on the public demo", () => {
+  it("allows 40 demo accounts an hour from one network and no more", async () => {
+    const ip = `test-${crypto.randomUUID()}`;
+    for (let i = 0; i < 40; i++) await limitDemoUsers(db, ip);
+    await expect(limitDemoUsers(db, ip)).rejects.toMatchObject({ code: "rate_limited" });
   });
 });
 

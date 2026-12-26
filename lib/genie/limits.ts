@@ -21,5 +21,5 @@ export async function limitMessages(db: Db, userId: string, ip: string) {
 }
 
 export async function limitDemoUsers(db: Db, ip: string) {
-  await capped(db, `demo:${ip}`, { max: 10, windowSeconds: HOUR }, "Too many demo accounts from this network.", "Try again in an hour, or sign up.");
+  await capped(db, `demo:${ip}`, { max: 40, windowSeconds: HOUR }, "Too many demo accounts from this network.", "Try again in an hour, or sign up.");
 }

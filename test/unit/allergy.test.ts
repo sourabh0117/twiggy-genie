@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { statedAllergies } from "../../lib/genie/allergy";
+import { readAllergies, statedAllergies } from "../../lib/genie/allergy";
 
 describe("statedAllergies", () => {
   it.each([
@@ -7,14 +7,13 @@ describe("statedAllergies", () => {
     ["mujhe moongphali se allergy hai", ["peanut"], []],
     ["order something spicy, no peanuts", ["peanut"], []],
     ["a dinner without dairy under 350", ["dairy"], []],
-    ["chinese food, I am allergic to soy", ["soy"], []],
+    ["noodles please, I am allergic to soy", ["soy"], []],
     ["I have a nut allergy", ["peanut", "tree_nut"], []],
     ["gluten free please", ["gluten"], []],
     ["allergic to sesame and milk", ["dairy"], ["sesame"]],
     ["I have a severe sesame allergy", [], ["sesame"]],
     ["order paneer butter masala", [], []],
     ["no paneer today, something less spicy", [], []],
-    ["mujhe allergy hai", [], []],
     // Words around the allergy must not become allergies themselves.
     ["I'm allergic to peanuts, order me a dabeli", ["peanut"], []],
     ["allergic to peanuts and want a dosa", ["peanut"], []],
@@ -39,8 +38,39 @@ describe("statedAllergies", () => {
     ["allergic to peanuts and hungry", ["peanut"], []],
     ["I'm allergic to peanuts, help", ["peanut"], []],
     ["allergic to peanuts, jaldi", ["peanut"], []],
-    ["allergic to lychee", [], ["lychee"]],
   ])("%j", (message, allergens, unknown) => {
-    expect(statedAllergies(message)).toEqual({ allergens, unknown });
+    expect(statedAllergies(message)).toEqual({ allergens, unknown, unclear: null });
+  });
+
+  it.each([
+    ["mujhe allergy hai", []],
+    ["I have an allergy, order me lunch", []],
+    ["I'm allergic to something", []],
+    ["allergic to lychee", ["lychee"]],
+    ["I'm allergic to the sauce", ["sauce"]],
+  ])("cannot read %j", (message, words) => {
+    expect(statedAllergies(message).unclear).toEqual(words);
+  });
+});
+
+describe("readAllergies", () => {
+  it.each([
+    [["I have an allergy", "peanuts"], ["peanut"], [], null],
+    [["I have an allergy", "to sesame and milk"], ["dairy"], ["sesame"], null],
+    [["I have an allergy", "none"], [], [], null],
+    [["I have an allergy", "no allergies, sorry"], [], [], null],
+    [["I have an allergy", "I'm allergic to soy"], ["soy"], [], null],
+    [["allergic to lychee", "lychee"], [], ["lychee"], null],
+    // Not an answer, so the question stays open.
+    [["I have an allergy", "order a dal"], [], [], []],
+    [["allergic to peanuts and lychee"], ["peanut"], [], ["lychee"]],
+    [["no allergies"], [], [], null],
+  ])("%j", (messages, allergens, unknown, unclear) => {
+    expect(readAllergies(messages)).toEqual({ allergens, unknown, unclear });
+  });
+
+  it("reads 'my allergy' as the saved one when the profile has allergies", () => {
+    expect(readAllergies(["keep my allergy in mind"], true).unclear).toBeNull();
+    expect(readAllergies(["keep my allergy in mind"], false).unclear).toEqual([]);
   });
 });

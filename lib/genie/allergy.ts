@@ -58,8 +58,26 @@ function listed(list: string, firstMayBeUnknown: boolean): string[] {
   return found;
 }
 
-export function statedAllergies(message: string): { allergens: Allergen[]; unknown: string[] } {
-  const text = message.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+const clean = (message: string) => message.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+
+/** A food this file has a name for. Anything else after "allergic to" may not be a food at all. */
+const isListed = (term: string) => new RegExp(`^(?:${FOOD})$`).test(term);
+
+/** Someone speaking about an allergy, not asking what the app knows about allergies. */
+const MENTION = /(?:\b(?:i|i['’]?m|i['’]ve|we|mujhe|mera|meri|mere|my|hamein|humein)\b[^.!?;\n]{0,40}(?:allerg|intoleran))|\b(?:allergic|intolerant)\b|allerg(?:y|ies) (?:hai|h\b|to\b)|(?:allerg(?:y|ies)|intolerance) ?:/;
+/** "no allergies", "I'm not allergic", "koi allergy nahi". */
+const DENIED = /(?:\b(?:no|not|never|koi)\b|n['’]t\b)[^.!?;\n]{0,20}(?:allerg|intoleran)|(?:allerg\w*|intoleran\w*) (?:nahi|nahin)\b|\ballergy free\b|(?:allergic|allergy) to (?:nothing|none)\b/;
+
+export interface Stated {
+  allergens: Allergen[];
+  /** Named foods that no dish is labelled for. They block every dish. */
+  unknown: string[];
+  /** Set when an allergy was mentioned that could not be read. Holds the words that were not recognised. */
+  unclear: string[] | null;
+}
+
+export function statedAllergies(message: string): Stated {
+  const text = clean(message);
   const terms = [
     ...[...text.matchAll(BEFORE)].flatMap((m) => split(m[1]!)),
     ...[...text.matchAll(AFTER_TO)].flatMap((m) => (NEGATED.test(text.slice(0, m.index)) ? [] : listed(m[1]!, true))),
@@ -67,5 +85,55 @@ export function statedAllergies(message: string): { allergens: Allergen[]; unkno
   ];
   const without = new RegExp(`(?:\\bno|\\bwithout|\\bbina) (${NAMES})(?:e?s)?\\b|\\b(${NAMES})(?:e?s)? free\\b`, "g");
   for (const m of text.matchAll(without)) terms.push(m[1] ?? m[2]!);
-  return normalizeAllergens(terms);
+  const { allergens, unknown } = normalizeAllergens(terms);
+  const named = unknown.filter(isListed);
+  const unrecognised = unknown.filter((u) => !isListed(u));
+  const unread = allergens.length === 0 && named.length === 0 && MENTION.test(text) && !DENIED.test(text);
+  return { allergens, unknown: named, unclear: unrecognised.length > 0 ? unrecognised : unread ? [] : null };
+}
+
+/** Words that can surround the food in a short answer to "which food?". */
+const ANSWER_FILLER = new Set(("i am im i'm i’m allergic allergy to it is its it's only just the a an my have got " +
+  "hai he se ko mujhe wali wala please thanks").split(" "));
+const NOTHING = /^(?:no(?:ne|thing| allerg\w*)?|nahi+|koi nahi+|koi bhi nahi+)[.! ]*$/;
+
+/** What a reply to "which food?" says: foods, "none", or null if it is not an answer. */
+function answer(message: string, asked: string[]): { allergens: Allergen[]; unknown: string[] } | null {
+  const text = clean(message);
+  if (NOTHING.test(text)) return { allergens: [], unknown: [] };
+  const items = text.replace(/[.!?]+$/, "").split(new RegExp(`${JOIN}|,`))
+    .map((item) => item.split(" ").filter((w) => w && !ANSWER_FILLER.has(w)).join(" ")).filter(Boolean);
+  // Saying an unrecognised word again confirms that it is the allergen.
+  if (items.length === 0 || !items.every((i) => isListed(i) || asked.includes(i))) return null;
+  const { allergens, unknown } = normalizeAllergens(items);
+  return { allergens, unknown };
+}
+
+/**
+ * Everything a chat's user messages say about allergies, oldest first. An unreadable mention stays open
+ * until a later message answers it. `onProfile` lets "my allergy" mean the ones already saved.
+ */
+export function readAllergies(messages: string[], onProfile = false): Stated {
+  const allergens = new Set<Allergen>();
+  const unknown = new Set<string>();
+  let unclear: string[] | null = null;
+  const take = (found: { allergens: Allergen[]; unknown: string[] }) => {
+    found.allergens.forEach((a) => allergens.add(a));
+    found.unknown.forEach((u) => unknown.add(u));
+  };
+  for (const message of messages) {
+    const said = statedAllergies(message);
+    take(said);
+    const reply = unclear ? answer(message, unclear) : null;
+    if (reply) {
+      take(reply);
+      unclear = null;
+    } else if (said.unclear) {
+      const meansProfile = onProfile && said.unclear.length === 0 && /\bmy allerg/.test(clean(message));
+      if (!meansProfile) unclear = said.unclear;
+    } else if (unclear && (said.allergens.length > 0 || said.unknown.length > 0 || DENIED.test(clean(message)))) {
+      unclear = null;
+    }
+  }
+  return { allergens: [...allergens].sort(), unknown: [...unknown].sort(), unclear };
 }

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/types";
 import { users } from "../db/schema";
+import { lockCustomer } from "./customer";
 import { AppError } from "./errors";
 import { normalizeAllergens, normalizeDiet, resolveCity } from "./normalize";
 import { DIETS } from "./vocab";
@@ -91,4 +92,14 @@ export async function updateProfile(db: Db, userId: string, patch: z.infer<typeo
 
   if (Object.keys(change).length > 0) await db.update(users).set(change).where(eq(users.id, userId));
   return getProfile(db, userId);
+}
+
+/** Adds to the saved allergies and never removes one, so a stale page cannot erase any. */
+export async function addAllergies(db: Db, userId: string, add: { allergens: string[]; unknown: string[] }) {
+  await db.transaction(async (tx) => {
+    const user = await lockCustomer(tx, userId);
+    const { allergens, unknown } = normalizeAllergens(
+      [...user.allergens, ...user.unknownAllergens, ...add.allergens, ...add.unknown]);
+    await tx.update(users).set({ allergens, unknownAllergens: unknown }).where(eq(users.id, userId));
+  });
 }

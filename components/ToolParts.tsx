@@ -1,6 +1,6 @@
 "use client";
 /** Cards built from tool results. All text is rendered as text: restaurant and model data is never HTML. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OrderTimeline, useOrder, type Order } from "./OrderTimeline";
 import { allergenName } from "./ProfileFields";
 
@@ -53,33 +53,98 @@ function VegMark({ type }: { type: string | null }) {
   return <span className={`mark ${type ?? "unclear"}`} role="img" aria-label={name} title={name} />;
 }
 
-function DishCard({ dish, restaurant }: { dish: Dish; restaurant: string }) {
+/** Spice 0 and 1 and desserts get no chilli at all. 2 matches what search calls mild. */
+const SPICE: Record<number, string> = { 2: "Mild", 3: "Medium", 4: "Hot", 5: "Very hot" };
+
+function Spice({ level, cuisine }: { level: number; cuisine: string }) {
+  const label = SPICE[level];
+  if (!label || cuisine === "Desserts") return null;
   return (
-    <li className="dish">
+    <span className="spice" title={`Spice level ${level} of 5`}>
+      <span aria-hidden="true">{"🌶".repeat(level - 1)} </span>{label}<span className="sr-only"> spicy, level {level} of 5</span>
+    </span>
+  );
+}
+
+interface Found {
+  dish: Dish;
+  restaurant: string;
+  cuisine: string;
+}
+
+function DishCard({ dish, restaurant, cuisine, inCart }: Found & { inCart: number }) {
+  return (
+    <li className={`dish ${inCart > 0 ? "picked" : ""}`}>
       <div className="dish-head"><VegMark type={dish.veg_type} /><h3>{dish.name}</h3></div>
       <p className="muted">{restaurant}</p>
       <p className="dish-facts">
         <strong>₹{dish.price}</strong>
         <span>{dish.eta_minutes === null ? "No delivery" : `${dish.eta_minutes} min`}</span>
-        <span aria-label={`Spice ${dish.spice_level} of 5`}>{dish.spice_level === 0 ? "Not spicy" : "🌶".repeat(dish.spice_level)}</span>
+        <Spice level={dish.spice_level} cuisine={cuisine} />
       </p>
       <p className="allergens">
         {dish.allergens === null ? "Allergens unclear" : dish.allergens.length === 0 ? "No allergens listed" : `Contains ${dish.allergens.map(allergenName).join(", ")}`}
       </p>
+      {inCart > 0 && <p className="in-cart">✓ In cart{inCart > 1 ? ` × ${inCart}` : ""}</p>}
     </li>
   );
 }
 
-export function DishCards({ part }: { part: ToolPart }) {
+/** Says that a row goes on: a count and two arrows, shown only when the cards do not all fit. */
+function useScrollRow(count: number) {
+  const ref = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ overflow: false, start: true, end: false });
+  useEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    const measure = () => setEdges({
+      overflow: row.scrollWidth > row.clientWidth + 1,
+      start: row.scrollLeft <= 1,
+      end: row.scrollLeft + row.clientWidth >= row.scrollWidth - 1,
+    });
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(row);
+    row.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      watch.disconnect();
+      row.removeEventListener("scroll", measure);
+    };
+  }, [count]);
+  const move = (direction: 1 | -1) => ref.current?.scrollBy({ left: direction * ref.current.clientWidth * 0.8, behavior: "smooth" });
+  return { ref, ...edges, move };
+}
+
+export function DishCards({ part, inCart }: { part: ToolPart; inCart: Map<string, number> }) {
   const out = part.output;
-  const all: { dish: Dish; restaurant: string }[] = out?.restaurants
-    ? out.restaurants.flatMap((r: { name: string; dishes: Dish[] }) => r.dishes.slice(0, 3).map((dish) => ({ dish, restaurant: r.name })))
-    : (out?.dishes ?? []).map((dish: Dish) => ({ dish, restaurant: out.name as string }));
-  if (all.length === 0) return null;
+  const every: Found[] = out?.restaurants
+    ? out.restaurants.flatMap((r: { name: string; cuisine: string; dishes: Dish[] }) => r.dishes.map((dish) => ({ dish, restaurant: r.name, cuisine: r.cuisine })))
+    : (out?.dishes ?? []).map((dish: Dish) => ({ dish, restaurant: out.name as string, cuisine: out.cuisine as string }));
+  // Up to three per restaurant and nine in all, but never hiding a dish that is in the cart.
+  const per = new Map<string, number>();
+  const picked = every.filter((f) => inCart.has(f.dish.dish_id));
+  for (const f of every) {
+    const n = per.get(f.restaurant) ?? 0;
+    if (picked.length >= 9 || picked.includes(f) || (out?.restaurants && n >= 3)) continue;
+    picked.push(f);
+    per.set(f.restaurant, n + 1);
+  }
+  const shown = every.filter((f) => picked.includes(f));
+  const row = useScrollRow(shown.length);
+  if (shown.length === 0) return null;
   return (
-    <ul className="dishes" aria-label="Dishes found" tabIndex={0}>
-      {all.slice(0, 9).map(({ dish, restaurant }) => <DishCard key={dish.dish_id} dish={dish} restaurant={restaurant} />)}
-    </ul>
+    <div className={`dish-row ${row.overflow && !row.end ? "more" : ""}`}>
+      <ul ref={row.ref} className="dishes" aria-label="Dishes found" tabIndex={0}>
+        {shown.map((f) => <DishCard key={f.dish.dish_id} {...f} inCart={inCart.get(f.dish.dish_id) ?? 0} />)}
+      </ul>
+      {row.overflow && (
+        <div className="dish-scroll">
+          <span className="muted">{shown.length} dishes, scroll for more</span>
+          <button type="button" aria-label="Previous dishes" disabled={row.start} onClick={() => row.move(-1)}>‹</button>
+          <button type="button" aria-label="Next dishes" disabled={row.end} onClick={() => row.move(1)}>›</button>
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 /**
  * Does this whole message agree to place the order? Every word must be known, so anything extra
- * ("yes but make it two", "no", "wait", "ok, don't") fails closed and the user is simply asked again.
+ * ("yes but one more", "no", "wait", "ok, don't") fails closed and the user is simply asked again.
  */
 const FILLER = new Set([
   "a", "the", "this", "that", "it", "my", "order", "please", "pls", "plz", "now", "go", "ahead", "do", "then",
