@@ -32,6 +32,11 @@ All fixed with tests; none was seen happening.
 - "do order kar do" (make it two orders) and "ok 👎" passed as yes.
 - A model call had no time limit, so a turn could outlive its lock. Now 60 s, route 75 s, lock 90 s.
 - An allergy typed only in chat was held by the prompt alone. Now checked in Genie's server.
+- The first version of that check matched food words anywhere in the message. "I'm allergic to peanuts, order
+  me a dabeli" read "order" as an unknown allergy and blocked every dish for the whole chat; "allergic to
+  peanuts. Order paneer butter masala" added dairy. The real-model scenario passed only because it used a full
+  stop. Six of the new unit cases failed. Foods now count by their position next to the allergy words.
+- A timed out turn could revoke its token and free the lock while a tool call was still running. It now waits.
 
 
 ## Hostile tester, first run (2026-12-26, local server, main database)

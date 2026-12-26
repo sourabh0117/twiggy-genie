@@ -15,6 +15,20 @@ describe("statedAllergies", () => {
     ["order paneer butter masala", [], []],
     ["no paneer today, something less spicy", [], []],
     ["mujhe allergy hai", [], []],
+    // Words around the allergy must not become allergies themselves.
+    ["I'm allergic to peanuts, order me a dabeli", ["peanut"], []],
+    ["allergic to peanuts and want a dosa", ["peanut"], []],
+    ["I'm allergic to peanuts, thanks", ["peanut"], []],
+    ["I'm allergic to peanuts. Order paneer butter masala", ["peanut"], []],
+    ["peanut allergy hai, butter chicken mangwa do", ["peanut"], []],
+    ["what allergy info do you have?", [], []],
+    ["does this have an allergy warning", [], []],
+    ["allergic to peanuts and kiwi", ["peanut"], ["kiwi"]],
+    ["allergic to kiwi", [], ["kiwi"]],
+    ["I have peanut and soy allergies", ["peanut", "soy"], []],
+    ["my allergies are peanuts, soy", ["peanut", "soy"], []],
+    ["I'm lactose intolerant, get me a biryani", ["dairy"], []],
+    ["peanuts se mujhe allergy hai", ["peanut"], []],
   ])("%j", (message, allergens, unknown) => {
     expect(statedAllergies(message)).toEqual({ allergens, unknown });
   });

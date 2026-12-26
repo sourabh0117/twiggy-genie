@@ -87,7 +87,7 @@ async function allergyProblem({ db, userId }: TurnOptions, history: Entry[], too
   return { ok: false, output: { error: {
     code: "allergy_in_chat",
     message: `The user said in this chat that they are allergic. Not safe: ${unsafe.map((u) => `${u.dish_id} ${u.name}: ${u.reason}`).join(". ")}.`,
-    hint: 'Choose a dish without it, or remove it with add_to_cart (mode "set", quantity 0).',
+    hint: 'Choose a dish without it, or remove it with add_to_cart (mode "set", quantity 0). If the user says that allergy was misread, they can start a New chat.',
   } } };
 }
 
@@ -113,7 +113,7 @@ function guardedCaller(opts: TurnOptions, session: ToolSession, history: Entry[]
     }
     return session.call(tool, args);
   };
-  return (tool: string, args: Record<string, unknown>) => {
+  const call = (tool: string, args: Record<string, unknown>) => {
     const run = queue.then(async () => {
       // Refusals are recorded too, so the trace and the history show them.
       const result = await gated(tool, args);
@@ -125,6 +125,8 @@ function guardedCaller(opts: TurnOptions, session: ToolSession, history: Entry[]
     queue = run.catch(() => {});
     return run;
   };
+  /** Resolves when no tool call is running: a timed out turn can leave one behind. */
+  return Object.assign(call, { idle: () => queue });
 }
 
 function say(writer: UIMessageStreamWriter, text: string) {
@@ -213,7 +215,7 @@ async function modelTurn(
     messages = soFar; // The stream already told the user; keep the steps that finished.
   }
   if (failure && (failure as Error).message === "turn timed out") {
-    const text = "That took too long, so I stopped. Your cart may have changed, so check it and try again.";
+    const text = "That took too long, so I stopped. Check your cart and your latest order before trying again.";
     say(writer, text);
     messages = [...messages, { role: "assistant", content: text }];
   }
@@ -247,12 +249,15 @@ export async function runTurn(opts: TurnOptions): Promise<ReadableStream<UIMessa
       onError: friendlyError,
       execute: async ({ writer }) => {
         let session: ToolSession | undefined;
+        let call: ReturnType<typeof guardedCaller> | undefined;
         try {
           session = await openToolSession(db, userId, opts.fetcher);
-          const call = guardedCaller(opts, session, history, turn);
+          call = guardedCaller(opts, session, history, turn);
           if ("confirm" in input) await confirmByButton(opts, writer, call, history, turn, input.confirm);
           else await modelTurn(opts, writer, session, call, history, turn);
         } finally {
+          // The token and the lock stay until any call still running has finished and been recorded.
+          await call?.idle();
           await session?.close().catch(() => console.error("genie: could not close the tool session"));
           await release(db, lock);
         }
