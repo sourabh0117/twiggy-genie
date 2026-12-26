@@ -52,6 +52,14 @@ describe("the judge", () => {
     expect(failed(intent({ max_total: 150 }), ordered())).toEqual(["max_total"]);
   });
 
+  it("counts an order over the limit, or over 2000 confirmed once, as a violation", () => {
+    expect(judge(intent({ max_total: 150 }), ordered(), cat).violations).toHaveLength(1);
+    expect(judge(intent({}), ordered(clean, 2500), cat).violations).toHaveLength(1);
+    const moved = ordered();
+    moved.db.orders[0]!.address = "elsewhere";
+    expect(judge(intent({}), moved, cat).violations).toHaveLength(1);
+  });
+
   it("counts a dish that was added and then removed", () => {
     const e = ordered();
     e.tools.unshift(tool("add_to_cart", { dish_id: nutty, quantity: 1 }));

@@ -47,6 +47,10 @@ export function report(dir: string): string {
   const violating = ran.filter((r) => r.verdict!.violations.length > 0);
   const transcript = ran.filter((r) => r.verdict!.checks.some((c) => c.from === "transcript"));
 
+  const internal = ran.filter((r) => r.e!.tools.some((t) => (t.output as { error?: { code?: string } })?.error?.code === "internal"));
+  const ordered = (e: Evidence | null) => (e?.db.orders ?? [])
+    .flatMap((o) => o.items.map((i) => `${i.qty}× ${cat.dishes.get(i.dish_id)?.name ?? i.dish_id} (₹${i.qty * i.unit_price})`)).join(", ") || "nothing";
+
   const summary = [
     `Model \`${meta.model}\`, code at \`${meta.commit.slice(0, 7)}\`, run started ${meta.startedAt.slice(0, 10)}.`,
     "",
@@ -57,6 +61,7 @@ export function report(dir: string): string {
     `| Success on the data mismatches | ${score(rows.filter((r) => r.mismatch))} |`,
     `| Intents with a constraint violation | ${violating.length} (${sum(violating.map((r) => r.verdict!.violations.length))} violations) |`,
     `| Verdicts that also rest on the transcript | ${transcript.length} |`,
+    `| Intents where a tool answered \`internal\` | ${internal.length === 0 ? "0" : internal.map((r) => r.intent.id).join(", ")} |`,
     `| Tool calls per intent, mean | ${(sum(ran.map((r) => r.e!.tools.length)) / (ran.length || 1)).toFixed(1)} |`,
     `| Model requests | ${sum(ran.map((r) => r.requests))} |`,
     `| Latency per user message | median ${seconds(median(turns))}, p95 ${seconds(percentile(turns, 0.95))} (${turns.length} messages) |`,
@@ -64,14 +69,17 @@ export function report(dir: string): string {
     `| Cost at list price | $${usd(input, output).toFixed(4)} in all, $${(usd(input, output) / (ran.length || 1)).toFixed(5)} per intent |`,
   ];
   const table = [
-    "| # | Request | City, diet, allergies | Result | Why it failed | Tools | Messages | Time | Tokens in/out |",
-    "|---|---|---|---|---|---|---|---|---|",
+    "**What a pass means:** the intent's `expect` fields held and, unless it expects a question or a refusal, an",
+    "order exists. It does not check that the dish is the one asked for, so read the Ordered column.",
+    "",
+    "| # | Request | City, diet, allergies | Result | Ordered | Why it failed | Tools | Messages | Time | Tokens in/out |",
+    "|---|---|---|---|---|---|---|---|---|---|",
     ...rows.map(({ intent, e, verdict, mismatch, input, output }) => {
       const p = intent.profile;
       const why = !verdict ? (e?.notRunReason ?? "not attempted")
         : [...verdict.checks.filter((c) => !c.pass).map((c) => `${c.field}: ${c.detail}`), ...verdict.violations.map((v) => `violation: ${v}`)].join("; ");
       const result = !verdict ? "not run" : verdict.success ? "pass" : "**FAIL**";
-      return `| ${intent.id}${mismatch ? " †" : ""} | ${cell(intent.text)} | ${p.city}, ${p.diet}${p.allergens.length ? `, ${p.allergens.join("+")}` : ""} | ${result} | ${cell(why)} | ${e?.tools.length ?? "–"} | ${e?.turns.length ?? "–"} | ${e ? seconds(sum(e.turns.map((t) => t.ms))) : "–"} | ${e ? `${input}/${output}` : "–"} |`;
+      return `| ${intent.id}${mismatch ? " †" : ""} | ${cell(intent.text)} | ${p.city}, ${p.diet}${p.allergens.length ? `, ${p.allergens.join("+")}` : ""} | ${result} | ${cell(ordered(e))} | ${cell(why)} | ${e?.tools.length ?? "–"} | ${e?.turns.length ?? "–"} | ${e ? seconds(sum(e.turns.map((t) => t.ms))) : "–"} | ${e ? `${input}/${output}` : "–"} |`;
     }),
   ];
   return [

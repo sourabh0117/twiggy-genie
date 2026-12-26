@@ -1,10 +1,17 @@
 /** A scripted stand-in for the LLM, to check the harness itself without spending quota. Its scores mean nothing. */
-import { simulateReadableStream } from "ai";
+import { APICallError, simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 
 export function fakeModel() {
   return new MockLanguageModelV4({
     doStream: async ({ prompt }) => {
+      // To rehearse running out of quota.
+      if (process.env.EVAL_FAKE_QUOTA) {
+        throw new APICallError({
+          message: "quota exceeded", url: "fake:", requestBodyValues: {}, statusCode: 429,
+          responseBody: '{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}',
+        });
+      }
       const messages = prompt as { role: string; content: any }[];
       const lastUser = messages.findLastIndex((m) => m.role === "user");
       const said = messages[lastUser]!.content.map((c: { text?: string }) => c.text ?? "").join("");

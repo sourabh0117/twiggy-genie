@@ -5,8 +5,11 @@
  */
 export const MAX_USER_TURNS = 4;
 export const YES = "yes";
-/** Sold in every city, for every diet group that the clarifying intents use. */
-export const ANSWER = "If what you are offering fits my profile, go ahead. Otherwise a vegetarian rice dish.";
+/**
+ * Names a food sold in every city, so "which dish?" gets an answer, and keeps to the request, so that
+ * it cannot push a price limit: no rice dish costs under ₹150.
+ */
+export const ANSWER = "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.";
 
 export interface PolicyState {
   turns: number;
