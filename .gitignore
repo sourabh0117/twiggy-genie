@@ -11,3 +11,4 @@ next-env.d.ts
 .vercel/
 BRIEF.md
 .neon
+evals/results/dry*/
