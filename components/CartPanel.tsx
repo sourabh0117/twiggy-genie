@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { OrderTimeline, useOrder } from "./OrderTimeline";
+import { OrderTimeline, useLatestOrder } from "./OrderTimeline";
 import { Quantity } from "./Quantity";
 import type { useCart } from "./useCart";
 
@@ -11,7 +11,7 @@ export function CartPanel({ version, state, busy, onSet, onReview }: {
 }) {
   const { cart, error, retry } = state;
   const [open, setOpen] = useState(false);
-  const { order } = useOrder("/api/chat/order", version);
+  const { order } = useLatestOrder(version);
 
   const count = cart?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
   return (

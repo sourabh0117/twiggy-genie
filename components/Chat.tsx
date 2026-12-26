@@ -116,7 +116,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
                   <ConfirmTicket part={summaries.at(-1)!} pending={pending} placed={placedIds} busy={busy}
                     onConfirm={(id) => send("Yes, place the order.", id)} onChange={() => input.current?.focus()} />
                 )}
-                {placed && <OrderCard order={placed.output.order ?? placed.output} version={version} />}
+                {placed && <OrderCard order={placed.output.order ?? placed.output} />}
               </article>
             );
           })}

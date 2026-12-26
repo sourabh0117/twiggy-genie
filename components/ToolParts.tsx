@@ -212,8 +212,8 @@ export function ConfirmTicket({ part, pending, placed, busy, onConfirm, onChange
   );
 }
 
-export function OrderCard({ order, version }: { order: Order; version: string }) {
-  const { order: live } = useOrder(`/api/orders/${order.order_id}`, version);
+export function OrderCard({ order }: { order: Order }) {
+  const { order: live } = useOrder(order.order_id);
   const now = live ?? order;
   return (
     <section className="ticket" aria-label="Order status">

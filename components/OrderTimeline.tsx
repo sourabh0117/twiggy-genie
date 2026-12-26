@@ -1,54 +1,31 @@
 "use client";
 import { useEffect, useState } from "react";
 import { STAGES } from "@/lib/domain/lifecycle";
-import { api, ApiError } from "@/lib/ui/api";
+import { api } from "@/lib/ui/api";
+import { watchOrder, type Live, type Order } from "@/lib/ui/order-live";
 
-export interface Order {
-  order_id: string;
-  status: string;
-  restaurant_name: string;
-  total: number;
-  eta_minutes: number;
-  items: { dish_id: string; name: string; quantity: number }[];
-}
+export type { Order };
 
 const NAMES: Record<string, string> = {
   PLACED: "Placed", ACCEPTED: "Accepted", PREPARING: "Preparing", OUT_FOR_DELIVERY: "On the way", DELIVERED: "Delivered",
 };
-const finished = (status: string) => status === "DELIVERED" || status === "CANCELLED";
+/** The order as it is now, updating by itself until it is delivered or cancelled. */
+export function useOrder(orderId: string | null) {
+  const [live, setLive] = useState<Live>({ order: null, error: "" });
+  useEffect(() => (orderId ? watchOrder(orderId, setLive) : undefined), [orderId]);
+  // Until the new feed answers, never show the previous order's status.
+  return live.order && live.order.order_id !== orderId ? { order: null, error: "" } : live;
+}
 
-/** Reads the order from the server every few seconds until it is over. `version` forces a fresh read. */
-export function useOrder(path: string | null, version: unknown) {
-  const [order, setOrder] = useState<Order | null>(null);
-  const [error, setError] = useState("");
+/** Which order is the latest. `version` changes when something may have placed or cancelled one. */
+export function useLatestOrder(version: unknown) {
+  const [id, setId] = useState<string | null>(null);
   useEffect(() => {
-    if (!path) return;
     let stop = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const read = async () => {
-      let again = true;
-      try {
-        // One order by id, or `{ order }` for the latest, which may be null.
-        const body = await api<Order | { order: Order | null }>(path);
-        if (stop) return;
-        const next = "order" in body ? body.order : body;
-        setOrder(next);
-        setError("");
-        again = next !== null && !finished(next.status);
-      } catch (err) {
-        if (stop) return;
-        if (err instanceof ApiError && err.status === 404) again = false;
-        else setError((err as Error).message);
-      }
-      if (again) timer = setTimeout(read, 5000);
-    };
-    void read();
-    return () => {
-      stop = true;
-      clearTimeout(timer);
-    };
-  }, [path, version]);
-  return { order, error };
+    void api<{ order: Order | null }>("/api/chat/order").then((body) => { if (!stop) setId(body.order?.order_id ?? null); }, () => {});
+    return () => { stop = true; };
+  }, [version]);
+  return useOrder(id);
 }
 
 export function OrderTimeline({ order }: { order: Order }) {
