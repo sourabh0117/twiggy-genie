@@ -1,26 +1,89 @@
 # Twiggy Genie
 
-**Live:** https://twiggy-genie-flax-two.vercel.app
+A food-ordering backend for six Indian cities, the same actions as MCP tools for any assistant, and Genie, a
+chat agent that orders through those tools. Diet and allergy rules, and the need for a confirmation before an
+order, are enforced in code. How it works: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+**Live:** https://twiggy-genie-flax-two.vercel.app (press **Try demo**; English or Hinglish)
 **MCP endpoint:** `https://twiggy-genie-flax-two.vercel.app/mcp`
 
-Get a test token (a fresh user each time):
+## Get a test token
+
+A fresh user each time, no account needed:
 
 ```bash
 curl -X POST https://twiggy-genie-flax-two.vercel.app/api/eval/token \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}'
 ```
 
-`diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune.
-Or open the live site and press **Try demo** to chat with Genie (English or Hinglish).
+The response is `{"token":"..."}`. Send it as `Authorization: Bearer <token>`. `diet` is `veg`, `jain`,
+`eggetarian` or `nonveg`. Cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune. `budget` is optional.
 
-## Setup
+Signed-up users: `POST /api/auth/signup` or `/api/auth/login`, then `POST /api/tokens` with the session cookie.
 
-1. `npm install`
-2. Copy `.env.example` to `.env` and fill it in.
-3. `npm run db:migrate && npm run db:seed`
-4. `npm test` (no database) and `npm run test:db` (uses `TEST_DATABASE_URL`)
-5. For Genie, set `GOOGLE_GENERATIVE_AI_API_KEY` (a free AI Studio key). `npm run dev` then finds its own
-   `/mcp` on the local port.
+## Run it from a fresh clone
+
+You need Node 22 or newer, a free [Neon](https://neon.com) Postgres project (the app uses Neon's driver, so
+a plain local Postgres will not work), and for Genie a free
+[Google AI Studio key](https://aistudio.google.com/apikey).
+
+```bash
+git clone https://github.com/sourabh0117/twiggy-genie.git
+cd twiggy-genie
+npm ci
+cp .env.example .env
+```
+
+In `.env`, set `DATABASE_URL` to a Neon database, `TEST_DATABASE_URL` to a **second** Neon branch (tests and
+evals wipe or add data there, and refuse to run if both are the same), and `GOOGLE_GENERATIVE_AI_API_KEY`.
+
+```bash
+npm run db:migrate && npm run db:seed    # creates the tables in DATABASE_URL and loads data/
+npm run dev                              # http://localhost:3000
+```
+
+## Tests
+
+```bash
+npm run typecheck
+npm test            # unit tests, no database
+npm run test:db     # database, MCP over HTTP and Genie with a scripted model, on TEST_DATABASE_URL
+```
+
+`test:db` talks to a real database, so its time depends on the distance to it: about 20 minutes from India
+to Singapore. It migrates and seeds the test branch itself.
+
+## Evals
+
+```bash
+npm run eval -- --name myrun              # all 40 intents; builds the app and reseeds the test database
+npm run eval -- --name myrun --only 1,4   # some of them
+npm run eval -- --name myrun --report     # rebuild the table from the saved evidence
+npm run eval -- --name check --fake       # scripted model, no quota; checks the harness, not Genie
+```
+
+Results are saved in `evals/results/<name>/` after every intent. If the model's quota or the network fails,
+that intent is "not run", and the same command resumes. A full run is about 250 model requests; do not run
+the database tests at the same time.
+
+## Results
+
+RESULTS_PLACEHOLDER
+
+## Known limits
+
+- Allergen, veg and Jain checks trust the restaurant's labels. A wrong label can put unsafe food in a cart.
+- Dishes are labelled for seven allergens. A user with any other allergy is blocked from every dish.
+- Allergies typed in chat are recognised only in some phrasings, and last for that chat unless saved.
+- A typed yes is a word list; an unusual phrasing is refused (the Confirm button always works).
+- Outside Genie, MCP clients get the confirmation checks but not the "ask the user first" rule or the
+  over-budget question.
+- Whether Genie asks or acts depends on the model.
+- Delivery time is measured to the city centre. There is no geocoder.
+- The free model quota is small; the public demo is capped per user, per network and per day.
+- `/api/eval/token` is public by the contract, so anyone can create test users. API tokens do not expire.
+- Signup can reveal that an email is taken: there is no email verification.
+- After some idle minutes the first request takes a few seconds.
 
 ## Commerce API
 
@@ -35,19 +98,6 @@ All need `Authorization: Bearer <token>` (or a session cookie). Writes need `Con
 | `POST /api/orders` | `{confirmation_id}` places the order |
 | `GET /api/orders`, `GET /api/orders/{id}` | Latest or given order |
 | `POST /api/orders/{id}/cancel` | While PLACED or ACCEPTED |
-
-## Get a token for MCP or the API
-
-Test user (no account needed):
-
-```bash
-curl -X POST "$BASE_URL/api/eval/token" \
-  -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}'
-```
-
-The response is `{"token":"..."}`. Send it as `Authorization: Bearer <token>`.
-
-Signed-up user: `POST /api/auth/signup` or `/api/auth/login`, then `POST /api/tokens` with the session cookie.
 
 ## MCP server
 

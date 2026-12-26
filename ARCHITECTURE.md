@@ -1,10 +1,76 @@
 # Architecture
 
-Work in progress; sections are added as each phase lands.
+Three pieces in one Next.js app: a commerce API, an MCP server over it, and Genie, a chat agent that is
+an ordinary client of that MCP server.
+
+```mermaid
+flowchart LR
+  B[Browser] -->|session cookie| W[Web routes: /api/chat, /api/cart]
+  X[Claude Code, Inspector, any MCP client] -->|bearer token| M[/mcp]
+  R[REST clients] -->|bearer token| A[Commerce API: /api/...]
+  W --> G[Genie agent: lib/genie]
+  G -->|per-request token| M
+  G --> L[Gemini]
+  M --> D[lib/domain: every business rule]
+  A --> D
+  W --> D
+  D --> P[(Neon Postgres)]
+```
 
 ## Layout
-- `lib/domain`: all business rules. REST routes and MCP tools are thin wrappers over it.
+- `lib/domain`: all business rules. REST routes and MCP tools are thin wrappers, so no path skips a check.
+- `lib/mcp`: the eight tools, their input and output schemas.
+- `lib/genie`: the agent loop, the confirmation gate, chat allergies, prompt and limits.
 - `lib/db`: Drizzle schema, Neon client, seed.
+- `evals`: the runner, the simulated user, the judge and the saved results.
+
+## Data model
+
+```mermaid
+erDiagram
+  users ||--o{ sessions : has
+  users ||--o{ api_tokens : has
+  users ||--o| carts : has
+  carts ||--o{ cart_items : holds
+  users ||--o{ confirmations : previewed
+  confirmations ||--o| orders : becomes
+  orders ||--o{ order_items : holds
+  users ||--o{ chat_sessions : has
+  chat_sessions ||--o{ chat_messages : holds
+  restaurants ||--o{ dishes : serves
+```
+
+- `users` holds the profile: diet, allergens, unrecognised allergens, city, address, budget.
+- `confirmations` holds what was shown: user, cart hash, total, address snapshot, expiry, used time.
+- `orders.confirmation_id` is unique, so one confirmation can never make two orders.
+- `order_items` copies name and unit price. Order status is not stored: it is computed from `placed_at`.
+- `chat_messages` stores user messages, tool results and model messages; the gate reads these.
+- `rate_limits` holds counters and the one-turn-per-user lock.
+
+## Order flow
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant G as Genie server
+  participant M as /mcp
+  participant DB as Database
+  U->>G: "paneer under 300"
+  G->>M: search_restaurants, add_to_cart, preview_order
+  M->>DB: check diet, allergens, open, city; store confirmation
+  G-->>U: summary card
+  U->>G: "yes" (a later message, or the Confirm button)
+  G->>G: gate: is this a yes to that preview?
+  G->>M: place_order(confirmation_id)
+  M->>DB: one transaction: recheck everything, consume id, create order
+  Note over M,DB: above ₹2,000 the first call returns a new id and no order
+```
+
+## Why the confirmation id lives in code
+A prompt is a request, not a rule. The model reads text written by strangers (dish and restaurant names)
+and by the user, and either can talk it into calling `place_order`. So the order function accepts only an
+id that `preview_order` wrote to the database for this user, unexpired, unused, for this exact cart and
+address. An agent that skips the preview has nothing valid to send, whichever client it is.
 
 ## Decisions
 
@@ -36,6 +102,9 @@ safely, so every dish is blocked, with an explanation.
   refuse it (`wrong_city`). Diet, allergen and closed-restaurant checks still apply when adding.
 - Search turns diet, spice, cuisine and course words into filters and looks for the other words in names,
   dish names first. Unknown words are never dropped, so a dish that does not exist is not replaced by another.
+- An empty search says why: not sold in the city, blocked for this user, only at closed restaurants, or
+  removed by a named filter. "Not sold" is decided before safety and filters, so a blocked dish is never
+  called unavailable. The model is told to repeat that reason, after it was seen inventing one.
 - Removing a dish is always allowed, even if it has become unsafe or its restaurant has closed.
 - Restaurant descriptions are never selected for any response (`restaurantColumns`).
 
@@ -78,7 +147,7 @@ leaks. Ids are checked for shape before any query, and a badly formed one reads 
 
 ## Deployment
 Vercel functions in Singapore (`sin1`), next to the Neon database, deployed with the CLI. The only
-production variable is `DATABASE_URL`. The database pool is created once per function instance.
+production variables are `DATABASE_URL`, `GOOGLE_GENERATIVE_AI_API_KEY` and `GENIE_MCP_URL`. The database pool is created once per function instance.
 
 Measured on the live app from India, ten rounds: medians of 138 to 185 ms per tool, slowest 530 ms.
 From a laptop against the same database the medians were 221 ms to 1.4 s, almost all of it round trips.
@@ -108,9 +177,16 @@ rate limited.
 ### Allergies said in chat
 The tools enforce the profile. An allergy only typed in chat would have been protected by the prompt alone,
 so Genie's server also reads it from the chat's messages and checks dish labels before `add_to_cart`,
-`preview_order` and `place_order`. It can only block more, lasts for that chat, and does not edit the
-profile. It recognises phrasings such as "allergic to X", "X allergy", "no peanuts"; "peanuts make me ill"
-is not recognised.
+`preview_order` and `place_order`. It can only block more. It recognises phrasings such as "allergic to X",
+"X allergy", "no peanuts"; "peanuts make me ill" is not recognised.
+
+A mention it cannot read ("I have an allergy", "allergic to the sauce") holds those three calls until the
+user names a food or says there is none. Naming the same unrecognised word again confirms it, and it then
+blocks every dish, as on the profile.
+
+The allergy lasts for that chat unless saved. The app offers a button to save it; it only adds, and the
+server derives what to add from the stored messages. It is a button because a typed "yes" means "place the
+order".
 
 ### Asking or acting
 This one is the model's judgement, guided by one rule: if the message names no dish, food, cuisine, taste,
@@ -124,3 +200,22 @@ Per message: 8 model steps, 60 s, 1024 output tokens, 500 characters in. Per use
 ### Model
 `gemini-3.5-flash-lite` by default. In one tiny call `gemini-3.8-flash` took 133 s, against about 1.3 s,
 and third-party reports put its free quota far lower. Google does not publish those numbers.
+
+## Evals
+`evals/run.ts` drives the same `runTurn` the web app calls, over HTTP to a locally built `/mcp`, on the test
+database. Each intent gets a fresh user. A fixed simulated user says yes to any waiting preview and answers
+one question. Evidence (tool results, replies, and the cart, confirmation and order rows) is saved per
+intent; judging is a separate pure function with one rule per `expect` field, checking dish labels from the
+raw dataset rather than with the app's own safety code. A model quota or network failure is "not run".
+
+## Trade-offs
+| Choice | Gain | Cost |
+|---|---|---|
+| Trust restaurant labels | Most dishes stay orderable | A wrong label reaches an allergic or Jain user |
+| Unknown allergy blocks everything | Never guesses | A sesame-allergic user cannot order at all |
+| Gate in Genie's server | Model cannot self-approve | External MCP clients get the confirmation checks only |
+| Over-budget is asked, not blocked | The user may choose to spend more | Only Genie asks; other clients just see the flag |
+| Typed yes is a word list | Fails closed | An unusual yes has to be repeated |
+| Ask or act is the model's call | Handles free text | Not guaranteed; measured by evals, not proven |
+| City centre instead of geocoding | No external service | ETA ignores the typed address |
+| Search loads a city's dishes into memory | Simple, explains empty results | Would not scale to millions of dishes |
