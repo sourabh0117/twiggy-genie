@@ -10,6 +10,8 @@ const handler = createMcpHandler(registerTools, {
   serverInfo: { name: "twiggy", version: "1.0.0" },
   instructions: INSTRUCTIONS,
   telemetry: false,
+  // The tool list never changes. A subscriptions/listen stream would hold a function open until it times out.
+  maxSubscriptions: 0,
 });
 
 const refuse = (status: number, code: string, message: string, hint: string, headers?: HeadersInit) =>

@@ -36,4 +36,6 @@ Hostile tester with `--quick`: 14 of 14, expiry skipped. Idle test: 70 of 70 cal
 - Seen: three "Task timed out after 300 seconds" on `POST /mcp`, from around the time of a Claude Code run.
 - Cause: a `subscriptions/listen` request is acknowledged and held open with keepalives. Reproduced with curl.
 - Effect: no call fails, but each such request occupies a function for five minutes on the free plan.
-- Fix: not made yet. Proposed: `maxSubscriptions: 0`; the tool list never changes.
+- Fix: `maxSubscriptions: 0` in `lib/mcp/http.ts`; the tool list never changes. The new test in
+  `test/db/mcp.test.ts` timed out without the fix and passes with it (34 of 34). Inspector and Claude Code
+  both still connect and list all 8 tools.

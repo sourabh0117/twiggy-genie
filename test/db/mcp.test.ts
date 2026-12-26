@@ -108,6 +108,33 @@ describe("transport and auth", () => {
     expect(res.status).toBe(403);
   });
 
+  it("ends a subscriptions/listen request at once instead of holding it open", async () => {
+    const version = "2026-07-28";
+    const body = JSON.stringify({
+      jsonrpc: "2.0", id: 1, method: "subscriptions/listen",
+      params: {
+        notifications: { toolsListChanged: true },
+        _meta: {
+          "io.modelcontextprotocol/protocolVersion": version,
+          "io.modelcontextprotocol/clientInfo": { name: "twiggy-test", version: "1.0.0" },
+          "io.modelcontextprotocol/clientCapabilities": {},
+        },
+      },
+    });
+    const res = await fetch(`${BASE}/mcp`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${await evalToken()}`, "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "mcp-protocol-version": version, "mcp-method": "subscriptions/listen",
+      },
+      body,
+      signal: AbortSignal.timeout(20_000),
+    });
+    // text() resolves only once the response has ended; a held stream would hit the timeout.
+    expect(await res.text()).toMatch(/subscription limit/i);
+  });
+
   it("answers broken JSON without a stack trace", async () => {
     const res = await post({ authorization: `Bearer ${await evalToken()}` }, "{not json");
     expect(res.status).toBeLessThan(500);
