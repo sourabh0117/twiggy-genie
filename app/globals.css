@@ -110,7 +110,7 @@ input, select, textarea { font: inherit; color: inherit; font-size: 1rem; font-w
 .usual b { color: var(--chili); }
 .usual span { font-size: 0.82rem; color: var(--ink-soft); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .usual:disabled { opacity: 0.5; cursor: default; }
-.voice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0 12px 8px; font-size: 0.85rem; }
+.voice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0 max(12px, calc((100% - 760px) / 2)) 8px; font-size: 0.85rem; background: var(--card); }
 .voice .link { color: var(--ink-soft); }
 .voice .mic.on { color: var(--chili); font-weight: 700; }
 .suggested { margin-top: 18px; text-align: left; min-width: 0; }

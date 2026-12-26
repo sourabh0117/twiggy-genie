@@ -100,8 +100,8 @@ not been measured with the real model. A row per intent:
 
 **What the 14.8 s includes.** The timer starts after the pause the harness takes to stay under the per-minute
 quota, so pacing is not in it. It does include model time, any SDK retry, and every round trip from a laptop in
-India to a database in Singapore. Of the median reply, about 6.5 s was spent waiting for the model (median of
-2.2 s per model request); the rest is the app and that distance. It is not a measurement of the live app.
+India to a database in Singapore. The median model time per reply was 6.5 s, and the median single model
+request 1.7 s; the rest of a reply's time is the app and that distance. It is not a measurement of the live app.
 
 The `expect` fields are easy to pass: the floor is a scripted model that always orders rice, and it scores
 26/40. Read the fit number with these limits:
@@ -132,8 +132,10 @@ turn timed out). Causes and fixes: [NOTES.md](NOTES.md). Prompt fixes made after
 - Whether Genie asks or acts depends on the model.
 - Delivery time is measured to the city centre. There is no geocoder.
 - Voice was checked with a stand-in recogniser only, not a real microphone, and not in Safari or Firefox.
-- Spoken Hindi allergies are held for common words; an unmapped word blocks ordering and asks. Phrasings that
-  never say "allergy" or "bina" are not recognised, in any language.
+- Spoken Hindi allergies are held for common words. In a message that mentions an allergy, a word nobody mapped
+  blocks ordering and asks. Without the word, only forms such as "no peanuts", "without peanuts", "peanut free"
+  or "बिना मूंगफली" are read, and "बिना" followed by an unmapped food is ignored. "Peanuts make me ill" is not
+  recognised in any language.
 - "For this time of day" uses our own list of dish names per meal; no dish is labelled by meal.
 - The free model quota is small; the public demo is capped per user, per network and per day.
 - `/api/eval/token` is public by the contract, so anyone can create test users. API tokens do not expire.
