@@ -5,10 +5,10 @@ If `BRIEF.md` is missing, ask the user for it. This file records decisions, not 
 This file is committed, so it becomes public with the repo. Never put secrets in it.
 
 ## Start here
-- Phases 1 to 6 are done. **Phase 7 has NOT been approved: ask before starting it.**
+- Phases 1 to 7 are done. **Phase 8 has NOT been approved: ask before starting it.**
 - Public repo: https://github.com/sourabh0117/twiggy-genie (`origin/main`). Ask before pushing new phases.
 - Live: https://twiggy-genie-flax-two.vercel.app (MCP at `/mcp`). Vercel project `twiggy-genie`, Hobby plan, functions in `sin1`.
-- Last full run: 230 passing (unit, database, MCP over HTTP).
+- Last full run: FULL_COUNT passing (unit, database, MCP over HTTP, Genie with a fake model).
 - Commits use the GitHub `noreply` address (set in this repo's git config). Never commit a personal email.
 
 ## Working rules (from the user)
@@ -27,8 +27,9 @@ This file is committed, so it becomes public with the repo. Never put secrets in
 
 ## Stack
 Next.js 16 App Router, TypeScript 6 strict (7 needs an experimental Next flag), Neon Postgres + Drizzle
-(`neon-serverless` WebSocket driver, needed for interactive transactions), zod 4, Vitest. Still to add:
-`mcp-handler` v2 with `@modelcontextprotocol/server` v2, Vercel AI SDK. LLM provider and model configurable by env.
+(`neon-serverless` WebSocket driver, needed for interactive transactions), zod 4, Vitest, `mcp-handler` v2,
+Vercel AI SDK 7 with `@ai-sdk/google`. `LLM_PROVIDER` (only google) and `LLM_MODEL` (default
+`gemini-3.5-flash-lite`).
 
 ## Architecture rules
 - All business logic is in `lib/domain`. REST routes and MCP tools are thin wrappers, so no path skips a guardrail.
@@ -127,7 +128,7 @@ Next.js 16 App Router, TypeScript 6 strict (7 needs an experimental Next flag), 
 | 4 | Guardrails with tests (race, expiry, isolation on the real Neon test branch, no mocks) | Done |
 | 5 | MCP server, tested with a real MCP client | Done |
 | 6 | Push and deploy | Done |
-| 7 | Genie UI, including signup and login pages (needs LLM key) | Not started |
+| 7 | Genie UI, including signup and login pages | Done, deployed |
 | 8 | Evals, README, ARCHITECTURE.md | Not started |
 | 9 | Order memory ("your usual"), then live order tracking in chat (SSE or WebSocket) | Not started |
 | 10 | Bonus: Hinglish, then voice (voice may need a speech key) | Not started |
@@ -136,6 +137,7 @@ Group orders and time or weather suggestions: **only if the user asks**.
 
 ## Running things
 - `scripts/adversarial.ts` needs `DATABASE_URL` to be the database the server uses; `--quick` skips expiry.
+- `.env` also has `GOOGLE_GENERATIVE_AI_API_KEY`. It does not source in a shell; use `node --env-file=.env`.
 - `.env` has `DATABASE_URL` (Neon branch `main`) and `TEST_DATABASE_URL` (branch `test`), pooled. Neon
   project `twiggy-genie`, free plan, Singapore (`aws-ap-southeast-1`). Don't touch other Neon projects.
 - `npm run test:db` takes about 13 minutes from India (every query goes to Singapore).
@@ -176,9 +178,18 @@ Identity comes from `lib/http/auth.ts`.
   `POST /api/orders/preview`, `GET|POST /api/orders`, `GET /api/orders/[id]`, `POST /api/orders/[id]/cancel`.
 - Commerce fields are snake_case (`dish_id`, `confirmation_id`); the profile API is still camelCase.
 
+## Done in phase 7
+`lib/genie`: `agent` (one turn), `gate` + `affirm` (when `place_order` is forwarded), `allergy` (allergies said
+in chat), `language`, `prompt`, `mcp-client` (per-request token, revoked after), `store`, `view`, `limits`.
+Routes `/api/chat`, `/api/chat/new`, `/api/chat/order`, `/api/demo`. Pages `/`, `/login`, `/signup`, `/chat`,
+`/profile`; components in `components/`. No schema change: tool results are stored in `chat_messages` with role
+`tool`, and the one-turn-per-user lock is a `rate_limits` row.
+- The gate trusts only stored tool rows. A typed yes counts only as the very next message after the preview.
+- The Confirm button calls no model.
+- Production needs `GOOGLE_GENERATIVE_AI_API_KEY` and `GENIE_MCP_URL`.
+- Free quota is small and unpublished: space out real-model runs. `GENIE_DAILY_MODEL_CALLS` defaults to 400.
+
 ## Known limitations
-- **Open, fix proposed, not applied:** `subscriptions/listen` (sent by Claude Code) keeps a function open
-  until Vercel's 300 s timeout. Fix: `maxSubscriptions: 0` in `lib/mcp/http.ts`, with a test.
 - After about 11 idle minutes the first calls take about 5 s (6 minutes: 1.8 s). The tools themselves take
   under 70 ms then; the time goes on starting the function and the first database connection.
 - Lowering the budget after a preview does not invalidate it.
@@ -195,7 +206,14 @@ Identity comes from `lib/http/auth.ts`.
 - Login limits are per IP and IP+email: guessing spread over many IPs is not capped per account.
 - `/api/eval/token` is public, so anyone can create users. API tokens never expire (revocable).
 - Client IP comes from `x-forwarded-for`: trustworthy on Vercel, spoofable on a bare server.
-- The `__Host-` Secure cookie may fail on `http://localhost` in Safari; use Chrome and recheck in phase 7.
+- The `__Host-` Secure cookie may fail on `http://localhost` in Safari. Checked in Chrome only.
+- Allergies said in chat last for that chat only, and only some phrasings are recognised.
+- A typed yes in an unlisted phrasing is refused; the Confirm button always works.
+- Asking or acting, and the wording of replies, depend on the model. No pass rate yet (phase 8).
+- Search does not understand Hindi words such as "teekha".
+- Reply language is chosen by a Hindi word list.
+- Chat rows are never cleaned up; the model sees the last 10 turns.
+- If a function is killed mid-turn its MCP token row stays (never sent anywhere) and the lock lasts 90 s.
 - Expired sessions and old rate-limit rows are never cleaned up.
 - The public repo includes `data/`, with the injected descriptions.
 - Neon recommends `node-postgres` over TCP with `attachDatabasePool` on Vercel; we use its serverless

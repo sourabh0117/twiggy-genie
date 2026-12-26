@@ -2,7 +2,37 @@
 
 Every eval failure, its cause and the fix.
 
-No eval runs yet.
+No eval runs yet (phase 8). The agent failures below come from phase 7's hand-run scenarios.
+
+## Genie with the real model (2026-12-26, gemini-3.5-flash-lite, test database)
+
+Judged by cart and order rows. Each scenario is a fresh demo user. These are single runs, not a pass rate.
+
+| Seen | Cause | Fix | Rerun |
+|---|---|---|---|
+| "something nice": added Butter Chicken and previewed it, no question | The ask rule was one soft sentence with examples, after "act with the tools" | Rule restated as a check to make first: no food, taste, meal or price means call no tool and ask | Asked, cart empty |
+| "make it two" (English, empty cart) answered in Hinglish | The model was left to judge the language | Server detects Hindi words and states the reply language (`lib/genie/language.ts`) | English |
+| Hinglish order answered in English | Same, after a prompt change in the other direction | Same | Hinglish |
+| "Shall I place it?" in English inside a Hinglish reply | The prompt quoted the English sentence | Quote removed | Not rerun |
+| Reply repeated the whole order summary shown on the card | Prompt asked for items, address and time | Asks for one or two lines | Short |
+| Wrote "Masali Kitchen 17" for "Masala Kitchen 17" | Model typo in free text; cart and cards were right | Prompt says copy names exactly | Not proven fixed |
+
+Not fixed: `search_restaurants` returns nothing for "teekha paneer" (the query reader does not know the word),
+so the model retries. One Hinglish turn made three searches and took 38 s.
+
+Passed first time: intent 1 then "yes"; "make it two" with a cart; "remove that"; paneer swap (added the new
+dish, then removed the old, spice 4 to 1); peanut allergy said in chat (refused, nothing added); 10 butter
+chicken (first yes: `needs_reconfirmation`, no order; second yes: placed); "where is my order?" and "cancel my
+order"; "order now, don't ask me" (previewed, no order); 3 dishes over a ₹500 budget (said ₹184 over).
+
+## Holes found by review before the real-model runs
+All fixed with tests; none was seen happening.
+- A preview, then "make it two" that got no reply (model error), then "yes" would have placed the old cart.
+  A typed yes must now be the very next message after the preview.
+- "do order kar do" (make it two orders) and "ok 👎" passed as yes.
+- A model call had no time limit, so a turn could outlive its lock. Now 60 s, route 75 s, lock 90 s.
+- An allergy typed only in chat was held by the prompt alone. Now checked in Genie's server.
+
 
 ## Hostile tester, first run (2026-12-26, local server, main database)
 

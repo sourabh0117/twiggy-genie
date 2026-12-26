@@ -85,3 +85,42 @@ From a laptop against the same database the medians were 221 ms to 1.4 s, almost
 
 After 45 seconds, 6 minutes and 11 minutes of silence, bursts of ten concurrent calls all succeeded, with no
 connection errors in the logs. The first burst after 6 minutes took 1.8 s and after 11 minutes 4.9 s.
+
+## Genie (the chat agent)
+`lib/genie` runs one turn: store the message, run the model with the tools listed by `/mcp`, store what
+happened. Genie is an ordinary MCP client. It mints a token for that one request, keeps it in the server and
+revokes it afterwards. The browser sends only a chat id and the new message, so it cannot rewrite history.
+
+### Why place_order is gated in code
+The model can be talked into anything, by the user or by text in the data. So the server forwards
+`place_order` only if (`lib/genie/gate.ts`):
+- the id came from a stored `preview_order` or `needs_reconfirmation` result of this chat,
+- it is the newest one and the cart has not changed since,
+- the user's current message is a later one, and
+- that message is a press of that card's Confirm button, or a typed yes that is the very next message.
+
+"Typed yes" is a word list (`lib/genie/affirm.ts`), not a judgement by the model: every word must be known,
+so "yes but make it two", "do order kar do" or "ok 👎" are not yes. It fails closed; the cost is that an
+unusual phrasing has to be repeated or the button used. One `place_order` per user message, so a
+reconfirmation always needs a second yes. The Confirm button calls no model, so it works when the model is
+rate limited.
+
+### Allergies said in chat
+The tools enforce the profile. An allergy only typed in chat would have been protected by the prompt alone,
+so Genie's server also reads it from the chat's messages and checks dish labels before `add_to_cart`,
+`preview_order` and `place_order`. It can only block more, lasts for that chat, and does not edit the
+profile. It recognises phrasings such as "allergic to X", "X allergy", "no peanuts"; "peanuts make me ill"
+is not recognised.
+
+### Asking or acting
+This one is the model's judgement, guided by one rule: if the message names no dish, food, cuisine, taste,
+meal or price, or refers to something that is not there, ask one question; otherwise act with the profile
+defaults. Acting is cheap to undo because nothing is ordered without the gate above.
+
+### Limits
+Per message: 8 model steps, 60 s, 1024 output tokens, 500 characters in. Per user: one turn at a time,
+15 messages in 10 minutes and 60 a day; also capped per IP. All users together: a daily cap on model calls.
+
+### Model
+`gemini-3.5-flash-lite` by default. In one tiny call `gemini-3.8-flash` took 133 s, against about 1.3 s,
+and third-party reports put its free quota far lower. Google does not publish those numbers.

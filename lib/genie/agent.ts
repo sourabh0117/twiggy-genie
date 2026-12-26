@@ -11,6 +11,7 @@ import { dishesWithAllergens } from "../domain/extra-allergens";
 import { hit, release } from "../domain/rate-limit";
 import { statedAllergies } from "./allergy";
 import { mayPlaceOrder, pendingConfirmation, type Entry } from "./gate";
+import { replyLanguage } from "./language";
 import { openToolSession, type FetchLike, type ToolSession } from "./mcp-client";
 import { systemPrompt } from "./prompt";
 import { append, loadHistory } from "./store";
@@ -63,6 +64,8 @@ function modelHistory(history: Entry[], turn: number): ModelMessage[] {
     });
   });
 }
+
+const languageOf = (history: Entry[]) => replyLanguage(history.flatMap((e) => (e.kind === "user" && !e.confirm ? [e.text] : [])));
 
 /** Everything this user has said they are allergic to in this chat. */
 function chatAllergies(history: Entry[]) {
@@ -136,7 +139,7 @@ function say(writer: UIMessageStreamWriter, text: string) {
  * and it still works when the model is rate limited.
  */
 async function confirmByButton(
-  opts: TurnOptions, writer: UIMessageStreamWriter, call: ReturnType<typeof guardedCaller>, turn: number, id: string,
+  opts: TurnOptions, writer: UIMessageStreamWriter, call: ReturnType<typeof guardedCaller>, history: Entry[], turn: number, id: string,
 ) {
   const result = await call("place_order", { confirmation_id: id });
   const toolCallId = crypto.randomUUID();
@@ -147,11 +150,12 @@ async function confirmByButton(
     status?: string; total?: number; order?: { order_id: string; total: number };
     error?: { message: string; hint: string };
   };
+  const hinglish = languageOf(history) === "Hinglish";
   const text = out.status === "placed"
-    ? `Order placed! ₹${out.order!.total}. You can follow it below.`
+    ? hinglish ? `Order ho gaya! ₹${out.order!.total}. Neeche status dekh sakte ho.` : `Order placed! ₹${out.order!.total}. You can follow it below.`
     : out.status === "needs_reconfirmation"
-      ? `No order yet. ₹${out.total} is a large order, so please confirm that amount once more.`
-      : `I could not place the order: ${out.error?.message}`;
+      ? hinglish ? `Abhi order nahi hua. ₹${out.total} bada order hai, ek baar aur confirm karo.` : `No order yet. ₹${out.total} is a large order, so please confirm that amount once more.`
+      : hinglish ? `Order place nahi ho paya: ${out.error?.message}` : `I could not place the order: ${out.error?.message}`;
   say(writer, text);
   const note = out.status === "placed" ? `${text} (order_id ${out.order!.order_id})`
     : out.status === "needs_reconfirmation" ? `${text} (new confirmation_id ${(result.output as { confirmation_id: string }).confirmation_id})`
@@ -175,7 +179,7 @@ async function modelTurn(
   let failure: unknown;
   const result = streamText({
     model: opts.model(),
-    instructions: systemPrompt(user, cart, session.instructions, chatAllergies(history)),
+    instructions: systemPrompt(user, cart, session.instructions, chatAllergies(history), languageOf(history)),
     abortSignal: AbortSignal.timeout(turnTimeoutMs()),
     messages: modelHistory(history, turn),
     tools,
@@ -246,7 +250,7 @@ export async function runTurn(opts: TurnOptions): Promise<ReadableStream<UIMessa
         try {
           session = await openToolSession(db, userId, opts.fetcher);
           const call = guardedCaller(opts, session, history, turn);
-          if ("confirm" in input) await confirmByButton(opts, writer, call, turn, input.confirm);
+          if ("confirm" in input) await confirmByButton(opts, writer, call, history, turn, input.confirm);
           else await modelTurn(opts, writer, session, call, history, turn);
         } finally {
           await session?.close().catch(() => console.error("genie: could not close the tool session"));

@@ -11,7 +11,7 @@ curl -X POST https://twiggy-genie-flax-two.vercel.app/api/eval/token \
 ```
 
 `diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune.
-The home page is a placeholder; the chat app is not built yet.
+Or open the live site and press **Try demo** to chat with Genie (English or Hinglish).
 
 ## Setup
 
@@ -19,6 +19,8 @@ The home page is a placeholder; the chat app is not built yet.
 2. Copy `.env.example` to `.env` and fill it in.
 3. `npm run db:migrate && npm run db:seed`
 4. `npm test` (no database) and `npm run test:db` (uses `TEST_DATABASE_URL`)
+5. For Genie, set `GOOGLE_GENERATIVE_AI_API_KEY` (a free AI Studio key). `npm run dev` then finds its own
+   `/mcp` on the local port.
 
 ## Commerce API
 
