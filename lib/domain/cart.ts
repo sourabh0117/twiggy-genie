@@ -6,13 +6,14 @@ import { LABEL_NOTE, restaurantColumns } from "./catalog";
 import { getCustomer, lockCustomer, type Customer } from "./customer";
 import { AppError } from "./errors";
 import { etaMinutes, travelMinutes } from "./eta";
+import { idInput, isDishId } from "./input";
 import { checkDish } from "./safety";
 
 export const MAX_QUANTITY = 50;
 export const RECONFIRM_ABOVE = 2000;
 
 export const addToCartInput = z.strictObject({
-  dish_id: z.string().trim().min(1).max(20),
+  dish_id: idInput("D0001"),
   quantity: z.number().int().min(0).max(MAX_QUANTITY).default(1),
   mode: z.enum(["add", "set"]).default("add"),
 });
@@ -124,12 +125,15 @@ export async function addToCart(db: Db, userId: string, input: AddToCartInput) {
     throw new AppError("invalid_input", "Quantity 0 adds nothing.", 'Use quantity 1 or more, or mode "set" with 0 to remove.');
   }
 
+  const unknownDish = () => new AppError("dish_not_found", "No dish has that dish_id.", "Use a dish_id from search_restaurants or get_menu.");
+  if (!isDishId(dish_id)) throw unknownDish();
+
   return db.transaction(async (rawTx) => {
     const tx = rawTx as unknown as Db;
     const user = await lockCustomer(tx, userId);
     const [found] = await tx.select({ dish: dishes, restaurant: restaurantColumns }).from(dishes)
       .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId)).where(eq(dishes.id, dish_id));
-    if (!found) throw new AppError("dish_not_found", `No dish "${dish_id}".`, "Use a dish_id from search_restaurants or get_menu.");
+    if (!found) throw unknownDish();
     const { dish, restaurant } = found;
 
     // The cart and everything in it, or one row without a dish for an empty cart.

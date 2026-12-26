@@ -13,4 +13,13 @@ No eval runs yet.
   `internal`, "Retry once", instead of `dish_not_found`, `restaurant_not_found` or `invalid_input`.
 - Cause: the input schemas accept NUL, Postgres cannot store it, and the query fails.
 - Effect: nothing is written and nothing leaks, but the agent is told to retry an input that can never work.
-- Fix: not made yet.
+- Root cause: wider than NUL. Ids were checked for length, not shape. Order and confirmation ids were
+  checked for format before the database; dish and restaurant ids went straight into the query.
+- Fix: `lib/domain/input.ts` checks the shape of every id (dish `D0000`, restaurant `R000`, UUID for orders
+  and confirmations) before any query, and a badly formed id gets the same code and message as an unknown
+  one. The id is no longer echoed back. Control characters in search text are turned into spaces.
+- Regression test: `test/db/mcp.test.ts` sends NUL, empty, 50,000 characters, SQL-like text and emoji to
+  every tool that takes an id or text.
+- Also seen while writing the MCP tests, before this run: the test there only checked that nothing leaked,
+  not that the code was right, so it passed with this bug present.
+- Result of the first run: 14 of 15 (task 15 passed after the real 10-minute wait).

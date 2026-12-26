@@ -5,6 +5,7 @@ import { dishes, restaurants } from "../db/schema";
 import { getCustomer, type Customer } from "./customer";
 import { AppError } from "./errors";
 import { etaMinutes, travelMinutes } from "./eta";
+import { idInput, isRestaurantId, textInput } from "./input";
 import { normalizeDiet } from "./normalize";
 import { matchesWords, parseQuery } from "./query";
 import { checkDish, type Block } from "./safety";
@@ -23,9 +24,9 @@ const spice = z.number().int().min(0).max(5);
 
 /** Strict on purpose: there is no argument that relaxes the profile's diet or allergens. */
 export const searchInput = z.strictObject({
-  query: z.string().trim().max(100).optional(),
-  cuisine: z.string().trim().max(50).optional(),
-  diet: z.string().trim().max(30).optional(),
+  query: textInput(100).optional(),
+  cuisine: textInput(50).optional(),
+  diet: textInput(30).optional(),
   max_price: z.number().positive().optional(),
   min_spice: spice.optional(),
   max_spice: spice.optional(),
@@ -36,7 +37,7 @@ export const searchInput = z.strictObject({
 });
 export type SearchInput = z.infer<typeof searchInput>;
 
-export const restaurantIdInput = z.strictObject({ restaurant_id: z.string().trim().min(1).max(20) });
+export const restaurantIdInput = z.strictObject({ restaurant_id: idInput("R001") });
 
 type Dish = typeof dishes.$inferSelect;
 interface Restaurant {
@@ -232,13 +233,15 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
 export async function getMenu(db: Db, userId: string, restaurantId: string) {
   const [user, found] = await Promise.all([
     getCustomer(db, userId),
-    db.select({ restaurant: restaurantColumns, dish: dishes }).from(restaurants)
-      .leftJoin(dishes, eq(dishes.restaurantId, restaurants.id))
-      .where(eq(restaurants.id, restaurantId)).orderBy(asc(dishes.id)),
+    isRestaurantId(restaurantId)
+      ? db.select({ restaurant: restaurantColumns, dish: dishes }).from(restaurants)
+        .leftJoin(dishes, eq(dishes.restaurantId, restaurants.id))
+        .where(eq(restaurants.id, restaurantId)).orderBy(asc(dishes.id))
+      : [],
   ]);
   const restaurant = found[0]?.restaurant;
   if (!restaurant) {
-    throw new AppError("restaurant_not_found", `No restaurant "${restaurantId}".`, "Use a restaurant_id from search_restaurants.");
+    throw new AppError("restaurant_not_found", "No restaurant has that restaurant_id.", "Use a restaurant_id from search_restaurants.");
   }
   const rows = found.flatMap((r) => (r.dish ? [r.dish] : []));
   const travel = travelFor(user, restaurant);

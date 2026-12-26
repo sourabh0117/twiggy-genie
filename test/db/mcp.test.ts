@@ -209,17 +209,46 @@ describe("over MCP", () => {
     ["search_restaurants", { allergens: [] }],
     ["search_restaurants", { max_price: "cheap" }],
     ["place_order", { confirmation_id: "x", chat_turn: 5 }],
-    ["get_menu", { restaurant_id: "R".repeat(5000) }],
   ])("reports bad input to %s as invalid_input", async (name, args) => {
     const { call } = await connect();
     fails(await call(name, args), "invalid_input");
   });
 
-  it("does not leak SQL or a stack when the database rejects a value", async () => {
+  const HOSTILE = {
+    "a NUL character": "D\u0000001",
+    "a NUL after a real id": "D0001\u0000",
+    "an empty string": "",
+    "a very long string": "D".repeat(50_000),
+    "SQL-like text": "D0001'; DROP TABLE users; --",
+    "emoji": "\u{1F35B}\u{1F525}",
+  };
+
+  it.each([
+    ["get_menu", "restaurant_id", "restaurant_not_found"],
+    ["add_to_cart", "dish_id", "dish_not_found"],
+    ["place_order", "confirmation_id", "confirmation_not_found"],
+    ["track_order", "order_id", "order_not_found"],
+    ["cancel_order", "order_id", "order_not_found"],
+  ])("answers a badly formed id to %s like an unknown one", async (name, key, code) => {
+    const { call, userId } = await connect();
+    for (const [kind, value] of Object.entries(HOSTILE)) {
+      const result = await call(name, { [key]: value });
+      expect(result.error?.code, `${name} with ${kind}: ${JSON.stringify(result.error)}`).toBe(code);
+      expect(JSON.stringify(result.error)).not.toMatch(/Retry once|DROP TABLE|postgres|node_modules/i);
+    }
+    expect((await call("view_cart")).data.items).toEqual([]);
+    expect(await orderCount(userId)).toBe(0);
+  });
+
+  it.each(["query", "cuisine", "diet"])("never fails internally on hostile text in search %s", async (key) => {
     const { call } = await connect();
-    // Postgres cannot store NUL, so this reaches the database and fails there.
-    const result = await call("add_to_cart", { dish_id: "D\u0000" });
-    expect(JSON.stringify(result.error)).not.toMatch(/select|insert|postgres|\.ts:|node_modules/i);
+    for (const [kind, value] of Object.entries({ ...HOSTILE, "only control characters": "\u0000\u0007\u001b" })) {
+      const result = await call("search_restaurants", { [key]: value });
+      // Over the length limit, or an unknown diet, is the caller's mistake and says so.
+      if (!result.ok) expect(result.error.code, `${key} with ${kind}`).toBe("invalid_input");
+    }
+    const spaced = await call("search_restaurants", { query: "paneer\u0000tikka" });
+    expect(spaced.data.total_dishes).toBeGreaterThan(0);
   });
 
   it("keeps one user's cart, confirmation and order from another", async () => {

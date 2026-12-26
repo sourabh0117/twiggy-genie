@@ -6,17 +6,17 @@ import { LABEL_NOTE } from "./catalog";
 import { cartTotal, cartView, orderProblems, readCart, RECONFIRM_ABOVE, type CartState } from "./cart";
 import { lockCustomer, type Customer } from "./customer";
 import { AppError } from "./errors";
+import { idInput, isUuid } from "./input";
 import { cancelWindowSeconds, stageSeconds, statusAt, type OrderStatus } from "./lifecycle";
 import { hashToken } from "./secrets";
 
 export const CONFIRMATION_SECONDS = 10 * 60;
 
-export const placeOrderInput = z.strictObject({ confirmation_id: z.string().trim().min(1).max(100) });
-export const trackOrderInput = z.strictObject({ order_id: z.string().trim().min(1).max(100).optional() });
-export const cancelOrderInput = z.strictObject({ order_id: z.string().trim().min(1).max(100) });
+export const placeOrderInput = z.strictObject({ confirmation_id: idInput("the one preview_order returned") });
+export const trackOrderInput = z.strictObject({ order_id: idInput("the one place_order returned").optional() });
+export const cancelOrderInput = z.strictObject({ order_id: idInput("the one place_order returned") });
 
 const PREVIEW_HINT = "Call preview_order again, show the user the new summary and get their approval.";
-const isUuid = (s: string) => z.guid().safeParse(s).success;
 
 /** Two halves so the error can say whether the items changed or only their prices. */
 function cartHash(state: CartState) {
