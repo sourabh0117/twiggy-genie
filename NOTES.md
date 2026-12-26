@@ -4,6 +4,18 @@ Every eval failure, its cause and the fix.
 
 The eval results are first; the hand-run failures from phase 7 follow.
 
+## Buttons, tracking and voice (2026-12-26, no real model calls)
+
+Found by review and browser checks, all fixed with tests; none was seen by a user.
+- After "Review order", Genie no longer knew what had been tapped, so "make it two" had nothing to refer to.
+  The note about taps was cut off at the reply that Review itself writes.
+- Spoken Hindi "बिना मूंगफली" (without peanuts) was ignored: "बिना" was not mapped. An unusual spelling of
+  "एलर्जी" was ignored too. Now any spelling with its stem counts.
+- "Your usual" covered the live order timeline on a phone. It is now hidden while an order is on its way.
+- Words still being recognised could refill the message box after Send.
+
+**Not measured:** the new rules for why a dish was picked, naming alternatives, and never substituting.
+
 ## Baseline eval (2026-12-26): 40 intents, task success 35/40, request fit 39/40
 
 Code at `5776561`, evidence in `evals/results/baseline/`, saved before any fix. No constraint violations.

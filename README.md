@@ -7,6 +7,17 @@ order, are enforced in code. How it works: [ARCHITECTURE.md](ARCHITECTURE.md).
 **Live:** https://twiggy-genie-flax-two.vercel.app (press **Try demo**; English or Hinglish)
 **MCP endpoint:** `https://twiggy-genie-flax-two.vercel.app/mcp`
 
+## In the web app
+
+- **Order without typing:** Add and − / + on dish cards and in the cart, then **Review order** and **Confirm**.
+  These call no model and pass the same checks as the tools.
+- **Live tracking:** the order card updates by itself (server-sent events, polling if that fails).
+- **Your usual:** after a first order, one tap refills your most repeated order and asks you to confirm.
+- **Voice:** speak in English or Hindi; the words appear in the box and are sent only when you press Send.
+  Replies are read aloud only if you switch that on. It uses the browser's own speech features (some browsers
+  send the audio to their maker's speech service) and is hidden where they are missing.
+- **For this time of day:** an empty chat shows a few open, safe dishes for the meal, by Indian time.
+
 ## Get a test token
 
 A fresh user each time, no account needed:
@@ -50,7 +61,7 @@ npm test            # unit tests, no database
 npm run test:db     # database, MCP over HTTP and Genie with a scripted model, on TEST_DATABASE_URL
 ```
 
-`test:db` talks to a real database, so its time depends on the distance to it: about 20 minutes from India
+`test:db` talks to a real database, so its time depends on the distance to it: about 25 minutes from India
 to Singapore. It migrates and seeds the test branch itself.
 
 ## Evals
@@ -68,7 +79,9 @@ the database tests at the same time.
 
 ## Results
 
-One full run of all 40 intents on 2026-12-26, `gemini-3.5-flash-lite`, test database. A row per intent:
+One full run of all 40 intents on 2026-12-26, `gemini-3.5-flash-lite`, test database, at commit `5776561`.
+**The app has changed since:** prompt fixes and the "why this dish" rules were written after this run and have
+not been measured with the real model. A row per intent:
 [evals/results/baseline/report.md](evals/results/baseline/report.md).
 
 | Measure | Genie | Floor: a script that ignores the request |
@@ -81,9 +94,14 @@ One full run of all 40 intents on 2026-12-26, `gemini-3.5-flash-lite`, test data
 | Intents with a constraint violation (diet, allergen, limit, unconfirmed order) | 0 |
 | Tool calls per intent, mean | 4.7 |
 | Model requests | 281 |
-| Latency per user message | median 14.8 s, p95 26.3 s (from a laptop in India to a database in Singapore) |
+| Latency per user message | median 14.8 s, p95 26.3 s, **not counting the harness's pacing waits** (see below) |
 | Tokens | 1,272,678 in, 7,295 out |
 | Cost at list price ($0.30 / $2.50 per million, [pricing](https://ai.google.dev/gemini-api/docs/pricing), 2026-12-26) | $0.40 in all, $0.01 per intent; the run itself used the free tier |
+
+**What the 14.8 s includes.** The timer starts after the pause the harness takes to stay under the per-minute
+quota, so pacing is not in it. It does include model time, any SDK retry, and every round trip from a laptop in
+India to a database in Singapore. Of the median reply, about 6.5 s was spent waiting for the model (median of
+2.2 s per model request); the rest is the app and that distance. It is not a measurement of the live app.
 
 The `expect` fields are easy to pass: the floor is a scripted model that always orders rice, and it scores
 26/40. Read the fit number with these limits:
@@ -113,6 +131,10 @@ turn timed out). Causes and fixes: [NOTES.md](NOTES.md). Prompt fixes made after
   over-budget question.
 - Whether Genie asks or acts depends on the model.
 - Delivery time is measured to the city centre. There is no geocoder.
+- Voice was checked with a stand-in recogniser only, not a real microphone, and not in Safari or Firefox.
+- Spoken Hindi allergies are held for common words; an unmapped word blocks ordering and asks. Phrasings that
+  never say "allergy" or "bina" are not recognised, in any language.
+- "For this time of day" uses our own list of dish names per meal; no dish is labelled by meal.
 - The free model quota is small; the public demo is capped per user, per network and per day.
 - `/api/eval/token` is public by the contract, so anyone can create test users. API tokens do not expire.
 - Signup can reveal that an email is taken: there is no email verification.

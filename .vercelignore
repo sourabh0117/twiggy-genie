@@ -2,6 +2,7 @@
 .env
 .env.*
 BRIEF.md
+WALKTHROUGH.md
 .git
 .neon
 .next

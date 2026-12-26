@@ -193,6 +193,38 @@ This one is the model's judgement, guided by one rule: if the message names no d
 meal or price, or refers to something that is not there, ask one question; otherwise act with the profile
 defaults. Acting is cheap to undo because nothing is ordered without the gate above.
 
+### Buttons without the model
+Add, − / +, Review order and Your usual post to `/api/chat/button` (`lib/genie/buttons.ts`). They call the same
+`addToCart` and `previewOrder`, apply the chat-allergy check, take the same one-turn lock, and are recorded in
+the chat as tool results. So the gate sees that the cart changed and drops any earlier preview, even if the
+change was undone, and the model is told what was tapped, so "make it two" still refers to something. They
+send the wanted quantity, not a step, so a double tap changes nothing more. They have their own, wider rate
+limit; so does Confirm.
+
+"Your usual" (`lib/domain/usual.ts`) is the restaurant and quantities ordered most often, the latest on a tie,
+cancelled orders aside. Every dish is checked before any is added, and a cart holding something else is never
+replaced.
+
+### Live tracking
+`/api/chat/order/{id}/stream` sends server-sent events (`lib/genie/order-stream.ts`). Each connection closes
+itself after 25 s and the browser reconnects, so no function is held open for minutes. It re-reads the order
+every 4 s, or at the next stage if sooner, which also catches a cancel made by another client. At DELIVERED or
+CANCELLED it says so and the page closes; a later reconnect gets 204. One connection per order is shared by
+everything on the page, and after repeated failures the page polls instead. A WebSocket would need a
+long-lived server, which this hosting does not give.
+
+### Voice
+Speech recognition and speech output are the browser's (`components/Voice.tsx`); no audio reaches our server.
+Heard text is put in the message box, never sent by itself. Hindi usually arrives in Devanagari, which the
+allergy reader could not read, so the words it needs are mapped to Latin letters (`lib/genie/devanagari.ts`).
+An allergy message with a word nobody mapped is treated as unreadable: nothing is ordered until it is answered.
+
+### Choosing a dish
+Search order is fixed: a dish-name match before a restaurant match, then restaurant rating, travel time and id;
+inside a restaurant, dish rating, then price, then id. The model is asked to say why it picked for a broad
+request, using only those real values, to name other dishes, and never to add a substitute for a named dish.
+It is given the cuisines this user can actually eat in their city. These are prompt rules, not guarantees.
+
 ### Limits
 Per message: 8 model steps, 60 s, 1024 output tokens, 500 characters in. Per user: one turn at a time,
 15 messages in 10 minutes and 60 a day; also capped per IP. All users together: a daily cap on model calls.
@@ -218,4 +250,6 @@ raw dataset rather than with the app's own safety code. A model quota or network
 | Typed yes is a word list | Fails closed | An unusual yes has to be repeated |
 | Ask or act is the model's call | Handles free text | Not guaranteed; measured by evals, not proven |
 | City centre instead of geocoding | No external service | ETA ignores the typed address |
+| Short SSE connections | Fits serverless; survives drops | A reconnect every 25 s, one database read every 4 s |
+| Browser speech | Free, no audio on our server | Differs by browser; absent in some |
 | Search loads a city's dishes into memory | Simple, explains empty results | Would not scale to millions of dishes |

@@ -5,11 +5,14 @@ If `BRIEF.md` is missing, ask the user for it. This file records decisions, not 
 This file is committed, so it becomes public with the repo. Never put secrets in it.
 
 ## Start here
-- Phases 1 to 8 are done. **Phase 9 has not been approved: ask before starting it.**
-- Prompt fixes made after the eval baseline are not yet measured: see "Done in phase 8".
+- Phases 1 to 10 are done (group orders and weather are not built). Tag `core-complete` marks the end of phase 8.
+- Not measured with the real model: the prompt fixes after the eval baseline and the "why this dish" rules.
+  Rerun only when the user writes "quota reset": intents 4,5,3,26,40,1,8,13,22 plus one check each for the
+  buttons and the choice rules, at most 100 requests, labelled a partial rerun, before and after in NOTES.md
+  and the README.
 - Public repo: https://github.com/sourabh0117/twiggy-genie (`origin/main`). Ask before pushing new phases.
 - Live: https://twiggy-genie-flax-two.vercel.app (MCP at `/mcp`). Vercel project `twiggy-genie`, Hobby plan, functions in `sin1`.
-- Last full run: 409 passing (unit, database, MCP over HTTP, Genie with a fake model).
+- Last full run: 451 passing (unit, database, MCP over HTTP, Genie with a fake model).
 - Commits use the GitHub `noreply` address (set in this repo's git config). Never commit a personal email.
 
 ## Working rules (from the user)
@@ -131,8 +134,8 @@ Vercel AI SDK 7 with `@ai-sdk/google`. `LLM_PROVIDER` (only google) and `LLM_MOD
 | 6 | Push and deploy | Done |
 | 7 | Genie UI, including signup and login pages | Done, deployed |
 | 8 | Evals, README, ARCHITECTURE.md | Done |
-| 9 | Order memory ("your usual"), then live order tracking in chat (SSE or WebSocket) | Not started |
-| 10 | Bonus: Hinglish, then voice (voice may need a speech key) | Not started |
+| 9 | Cart buttons, choice rules, "your usual", live tracking (SSE) | Done |
+| 10 | Bonus: Hinglish, voice (browser speech, no key), time-of-day suggestions | Done |
 
 Group orders and time or weather suggestions: **only if the user asks**.
 
@@ -146,6 +149,15 @@ Group orders and time or weather suggestions: **only if the user asks**.
 - `npm run db:generate` after schema edits, then `npm run db:migrate`, `npm run db:seed`.
 - Database tests delete users and rate limits on the test branch; they refuse to run on the main database.
 - The Neon CLI is signed out on purpose. If it is needed again, `npx neonctl login` and the user signs in.
+
+## Done in phases 9 and 10
+- `lib/genie/buttons.ts` + `POST /api/chat/button`: every tap goes through it (never `/api/cart/items` from the
+  web app), so the chat records it and the gate drops older previews.
+- `lib/genie/order-stream.ts` + `/api/chat/order/[id]/stream`, client in `lib/ui/order-live.ts`.
+- `lib/domain/usual.ts`, `lib/domain/suggest.ts` (meal dish lists are our choice), `lib/genie/devanagari.ts`,
+  `components/{Quantity,Usual,Suggestions,Voice}.tsx`.
+- `WALKTHROUGH.md` is local only (gitignored and vercelignored).
+- Voice has not been tried with a real microphone.
 
 ## Done in phase 8
 - `evals/`: `run.ts` (runner), `policy.ts` (simulated user), `judge.ts` (`expect` fields), `fit.ts` with
