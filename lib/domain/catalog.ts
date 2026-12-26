@@ -110,7 +110,7 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
 
   const empty = {
     restaurants: [], closed_restaurants: [], total_restaurants: 0, total_dishes: 0, truncated: false,
-    note: LABEL_NOTE,
+    note: LABEL_NOTE, no_match: null,
   };
   if (user.lat === null) {
     return { ...empty, no_match: { message: `Twiggy does not deliver in "${user.city}". Tell the user; changing search filters will not help.`, removed_by: [] } };
@@ -167,7 +167,7 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
     truncated: open.length > input.limit || open.some((l) => l.length > input.dishes_per_restaurant),
     note: LABEL_NOTE,
   };
-  if (orderable.length > 0) return result;
+  if (orderable.length > 0) return { ...result, no_match: null };
 
   // Nothing to order: say what removed it. Diet and allergens are reported but never suggested for removal.
   const openOnly = (list: Candidate[]) => list.filter((c) => c.restaurant.isOpen);
