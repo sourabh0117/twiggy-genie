@@ -1,5 +1,18 @@
 # Twiggy Genie
 
+**Live:** https://twiggy-genie-flax-two.vercel.app
+**MCP endpoint:** `https://twiggy-genie-flax-two.vercel.app/mcp`
+
+Get a test token (a fresh user each time):
+
+```bash
+curl -X POST https://twiggy-genie-flax-two.vercel.app/api/eval/token \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}'
+```
+
+`diet` is `veg`, `jain`, `eggetarian` or `nonveg`. Cities: Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune.
+The home page is a placeholder; the chat app is not built yet.
+
 ## Setup
 
 1. `npm install`
@@ -38,7 +51,7 @@ Signed-up user: `POST /api/auth/signup` or `/api/auth/login`, then `POST /api/to
 
 Streamable HTTP at `/mcp`, stateless, one bearer token per user. A missing or wrong token gets a 401.
 There is no OAuth: clients send the token as a header. Below, `BASE_URL` is where the app runs
-(`http://localhost:3000` after `npm run build && npm start`).
+(`https://twiggy-genie-flax-two.vercel.app`, or `http://localhost:3000` after `npm run build && npm start`).
 
 Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`,
 `track_order`, `cancel_order`. The order is search, add, preview, ask the user, place.
@@ -89,11 +102,11 @@ Not tried in the Cursor editor. Cursor's MCP docs address now redirects to the
 ### Claude Desktop
 
 **Deployed app (public HTTPS on port 443):** Settings > Connectors > Add > Add custom connector, enter
-`https://<your-app>/mcp`, choose **API key** as the sign-in method, send it as `Authorization: Bearer`
+`https://twiggy-genie-flax-two.vercel.app/mcp`, choose **API key** as the sign-in method, send it as `Authorization: Bearer`
 and paste the token
 ([help article](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)).
-These connectors are reached from Anthropic's servers, so `localhost` does not work. Not tried yet: the
-app is not deployed.
+These connectors are reached from Anthropic's servers, so `localhost` does not work. Not tried in Claude
+Desktop.
 
 **Local app:** Claude Desktop only starts local programs from its config file, so it needs the third-party
 [`mcp-remote`](https://github.com/geelen/mcp-remote) bridge. Settings > Developer > Edit Config

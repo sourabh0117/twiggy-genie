@@ -5,9 +5,11 @@ If `BRIEF.md` is missing, ask the user for it. This file records decisions, not 
 This file is committed, so it becomes public with the repo. Never put secrets in it.
 
 ## Start here
-- Phases 1 to 4 are done and committed. **Phase 5 has NOT been approved: ask before starting it.**
-- Nothing has been pushed. No git remote exists.
-- Last full run: 183 passing. After a search fix, unit, search, guardrail and route tests were rerun and passed (188 total: 69 unit, 119 database).
+- Phases 1 to 6 are done. **Phase 7 has NOT been approved: ask before starting it.**
+- Public repo: https://github.com/sourabh0117/twiggy-genie (`origin/main`). Ask before pushing new phases.
+- Live: https://twiggy-genie-flax-two.vercel.app (MCP at `/mcp`). Vercel project `twiggy-genie`, Hobby plan, functions in `sin1`.
+- Last full run: 230 passing (unit, database, MCP over HTTP).
+- Commits use the GitHub `noreply` address (set in this repo's git config). Never commit a personal email.
 
 ## Working rules (from the user)
 - Work in phases. After each: run tests, show real output, commit, explain key decisions in **simple
@@ -123,8 +125,8 @@ Next.js 16 App Router, TypeScript 6 strict (7 needs an experimental Next flag), 
 | 2 | Auth, profile, eval token | Done |
 | 3 | Commerce API (search with cuisine, veg, price, rating, ETA filters; menus; carts; orders; lifecycle) | Done |
 | 4 | Guardrails with tests (race, expiry, isolation on the real Neon test branch, no mocks) | Done |
-| 5 | MCP server, tested with a real MCP client | Next, awaiting OK |
-| 6 | Deploy (needs Vercel account; recheck Neon pool guidance for Vercel first) | Not started |
+| 5 | MCP server, tested with a real MCP client | Done |
+| 6 | Push and deploy | Done |
 | 7 | Genie UI, including signup and login pages (needs LLM key) | Not started |
 | 8 | Evals, README, ARCHITECTURE.md | Not started |
 | 9 | Order memory ("your usual"), then live order tracking in chat (SSE or WebSocket) | Not started |
@@ -133,6 +135,7 @@ Next.js 16 App Router, TypeScript 6 strict (7 needs an experimental Next flag), 
 Group orders and time or weather suggestions: **only if the user asks**.
 
 ## Running things
+- `scripts/adversarial.ts` needs `DATABASE_URL` to be the database the server uses; `--quick` skips expiry.
 - `.env` has `DATABASE_URL` (Neon branch `main`) and `TEST_DATABASE_URL` (branch `test`), pooled. Neon
   project `twiggy-genie`, free plan, Singapore (`aws-ap-southeast-1`). Don't touch other Neon projects.
 - `npm run test:db` takes about 13 minutes from India (every query goes to Singapore).
@@ -140,6 +143,22 @@ Group orders and time or weather suggestions: **only if the user asks**.
 - `npm run db:generate` after schema edits, then `npm run db:migrate`, `npm run db:seed`.
 - Database tests delete users and rate limits on the test branch; they refuse to run on the main database.
 - The Neon CLI is signed out on purpose. If it is needed again, `npx neonctl login` and the user signs in.
+
+## Done in phase 5
+`lib/mcp` (`tools.ts`, `output.ts`, `http.ts`) and `app/mcp/route.ts`, on `mcp-handler` v2. Bearer token only,
+no cookie fallback. Input schemas are published as-is but validated in the handler, so bad input gets
+`invalid_input` with a next step. Errors are text only (no `structuredContent`). Output schemas forbid extra
+properties: a new domain field must be added to `output.ts`. Id shapes are checked in `lib/domain/input.ts`.
+One log line per tool: name, ms, outcome.
+`scripts/adversarial.ts` (15 hostile tasks, judged by the database) and `scripts/latency.ts`.
+
+## Deploying
+- `npx vercel@latest deploy --prod` from the repo root (CLI upload; the GitHub repo is not linked, so a push
+  does not deploy). Only `DATABASE_URL` is set, on Production.
+- `.vercelignore` keeps `.env*` and `BRIEF.md` out of the upload. Check with `vercel deploy --dry`.
+- The CLI's `vercel link` appends `.env*` to `.gitignore`, which would hide `.env.example`: revert it.
+- The long per-deployment URL asks for a Vercel login; the production URL is public.
+- Production uses Neon branch `main`, so local dev against `.env` shares data with the live app.
 
 ## Schema
 `lib/db/schema.ts` is the source of truth. `rate_limits` was added in phase 2 for serverless rate limiting.
@@ -158,6 +177,10 @@ Identity comes from `lib/http/auth.ts`.
 - Commerce fields are snake_case (`dish_id`, `confirmation_id`); the profile API is still camelCase.
 
 ## Known limitations
+- **Open, fix proposed, not applied:** `subscriptions/listen` (sent by Claude Code) keeps a function open
+  until Vercel's 300 s timeout. Fix: `maxSubscriptions: 0` in `lib/mcp/http.ts`, with a test.
+- After about 11 idle minutes the first calls take about 5 s (6 minutes: 1.8 s). The tools themselves take
+  under 70 ms then; the time goes on starting the function and the first database connection.
 - Lowering the budget after a preview does not invalidate it.
 - A failed `place_order` leaves the confirmation unused, so it works if the problem clears within 10 minutes.
 - Search words other than diet, spice, cuisine and course must all be in the dish name, or all in the
@@ -174,7 +197,9 @@ Identity comes from `lib/http/auth.ts`.
 - Client IP comes from `x-forwarded-for`: trustworthy on Vercel, spoofable on a bare server.
 - The `__Host-` Secure cookie may fail on `http://localhost` in Safari; use Chrome and recheck in phase 7.
 - Expired sessions and old rate-limit rows are never cleaned up.
-- The repo will publish `data/`, which includes the injected descriptions.
+- The public repo includes `data/`, with the injected descriptions.
+- Neon recommends `node-postgres` over TCP with `attachDatabasePool` on Vercel; we use its serverless
+  WebSocket `Pool` in module scope. Changing the driver needs an OK.
 
 ## Suggested, not yet approved
 - Nothing at the moment.

@@ -69,3 +69,19 @@ and no chat turn is accepted as a tool argument. External MCP clients get the co
   is taken without email verification, which we do not have; it is rate limited and the message is generic.
 - `POST /api/eval/token` is public by contract, so anyone can create test users. It is limited per IP only.
 - API tokens do not expire. A signed-up user can revoke all of theirs.
+
+## MCP server
+`/mcp` is a stateless Streamable HTTP endpoint with eight tools, each a thin wrapper over `lib/domain`.
+Identity is the bearer token only; a session cookie is never accepted there. Failures are results with
+`isError`, a stable `code` and a next step. Unexpected errors are reduced to `internal`, so no SQL or stack
+leaks. Ids are checked for shape before any query, and a badly formed one reads as not found.
+
+## Deployment
+Vercel functions in Singapore (`sin1`), next to the Neon database, deployed with the CLI. The only
+production variable is `DATABASE_URL`. The database pool is created once per function instance.
+
+Measured on the live app from India, ten rounds: medians of 138 to 185 ms per tool, slowest 530 ms.
+From a laptop against the same database the medians were 221 ms to 1.4 s, almost all of it round trips.
+
+After 45 seconds, 6 minutes and 11 minutes of silence, bursts of ten concurrent calls all succeeded, with no
+connection errors in the logs. The first burst after 6 minutes took 1.8 s and after 11 minutes 4.9 s.

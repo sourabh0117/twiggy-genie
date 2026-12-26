@@ -27,3 +27,13 @@ No eval runs yet.
 **Full suite on the fix: 227 of 230.** The three failures were one wrong line in the new test: it searched
 "paneer tikka" as a Pune user, and no open Pune restaurant has that dish. The app had cleaned the text
 correctly. The test now searches "paneer butter".
+
+## Live app (2026-12-26)
+
+Hostile tester with `--quick`: 14 of 14, expiry skipped. Idle test: 60 of 60 calls succeeded.
+
+**Found in the logs: `/mcp` requests killed after 300 seconds.**
+- Seen: three "Task timed out after 300 seconds" on `POST /mcp`, from around the time of a Claude Code run.
+- Cause: a `subscriptions/listen` request is acknowledged and held open with keepalives. Reproduced with curl.
+- Effect: no call fails, but each such request occupies a function for five minutes on the free plan.
+- Fix: not made yet. Proposed: `maxSubscriptions: 0`; the tool list never changes.
