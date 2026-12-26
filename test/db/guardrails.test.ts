@@ -7,7 +7,7 @@ import { placeOrder, previewOrder } from "../../lib/domain/orders";
 import { updateProfile } from "../../lib/domain/profile";
 import {
   clean, db, findDish, menuOf, newUser, openIn, orderCount, rejects, restoreCatalogue, RESTAURANTS,
-  setDish, type RawDish,
+  setDish, setRestaurantCity, type RawDish,
 } from "./helpers";
 
 beforeAll(clean);
@@ -73,10 +73,12 @@ describe("profiles that cannot be checked", () => {
     await rejects(add(userId, findDish("Pune").id), "unsafe_dish");
   });
 
-  it("offers nothing and refuses orders in an unsupported city", async () => {
+  it("offers nothing and cannot order in an unsupported city", async () => {
     const { userId } = await newUser({ city: "Jaipur" });
     expect((await search(userId)).no_match!.message).toContain("does not deliver");
-    await rejects(add(userId, findDish("Pune").id), "wrong_city");
+    expect((await add(userId, findDish("Pune").id)).warning).toContain("does not deliver");
+    await rejects(previewOrder(db, userId), "wrong_city");
+    expect(await orderCount(userId)).toBe(0);
   });
 });
 
@@ -180,9 +182,37 @@ describe("cart rules", () => {
     expect((await viewCart(db, userId)).items[0]!.quantity).toBe(3);
   });
 
-  it("refuses another city, a closed restaurant and an unknown dish", async () => {
+  it("takes another city's dish with a warning, then refuses to preview or place it", async () => {
     const { userId } = await newUser();
-    await rejects(add(userId, findDish("Delhi").id), "wrong_city");
+    const cart = await add(userId, findDish("Delhi").id);
+    expect(cart.items).toHaveLength(1);
+    expect(cart).toMatchObject({ can_checkout: false, eta_minutes: null });
+    expect(cart.warning).toContain("NOT DELIVERABLE");
+    expect(cart.problems.map((p) => p.code)).toEqual(["wrong_city"]);
+    await rejects(previewOrder(db, userId), "wrong_city");
+    expect(await orderCount(userId)).toBe(0);
+  });
+
+  it("refuses at place when the cart is in another city", async () => {
+    const { userId } = await newUser();
+    const dish = findDish("Pune");
+    expect((await add(userId, dish.id)).warning).toBeNull();
+    const { confirmation_id } = await previewOrder(db, userId);
+    // The restaurant moves; the user's address does not, so only the city check can catch it.
+    await setRestaurantCity(dish.restaurant_id, "Delhi");
+    await rejects(placeOrder(db, userId, confirmation_id), "wrong_city");
+    expect(await orderCount(userId)).toBe(0);
+  });
+
+  it("keeps the diet and allergen checks for another city's dish", async () => {
+    const { userId } = await newUser({ diet: "veg", allergens: ["peanut"] });
+    await rejects(add(userId, findDish("Delhi", (d) => d.veg_type === "nonveg").id), "unsafe_dish");
+    await rejects(add(userId, findDish("Delhi", (d) => d.allergens.includes("peanut")).id), "unsafe_dish");
+    expect((await viewCart(db, userId)).items).toEqual([]);
+  });
+
+  it("refuses a closed restaurant and an unknown dish", async () => {
+    const { userId } = await newUser();
     const closed = RESTAURANTS.find((r) => !r.is_open)!;
     const local = await newUser({ city: closed.city });
     const [dish] = await db.select().from(dishes).where(eq(dishes.restaurantId, closed.id)).limit(1);

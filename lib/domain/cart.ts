@@ -75,6 +75,10 @@ export function orderProblems(user: Customer, restaurant: Restaurant, lines: Car
   return problems;
 }
 
+/** A cart the user can build but never order, because nothing delivers there. */
+const deliveryWarning = (problem: AppError) =>
+  `NOT DELIVERABLE: ${problem.message} This cart cannot be previewed or ordered. Tell the user, and offer dishes from search_restaurants instead.`;
+
 export function cartView(user: Customer, state: CartState) {
   const { restaurant, lines } = state;
   const total = cartTotal(lines);
@@ -82,7 +86,9 @@ export function cartView(user: Customer, state: CartState) {
   const travel = restaurant && user.lat !== null && user.lng !== null && restaurant.city === user.city
     ? travelMinutes({ lat: restaurant.lat, lng: restaurant.lng }, { lat: user.lat, lng: user.lng })
     : null;
+  const undeliverable = problems.find((p) => p.code === "wrong_city");
   return {
+    warning: undeliverable ? deliveryWarning(undeliverable) : null,
     restaurant: restaurant
       ? { restaurant_id: restaurant.id, name: restaurant.name, is_open: restaurant.isOpen }
       : null,
@@ -140,7 +146,8 @@ export async function addToCart(db: Db, userId: string, input: AddToCartInput) {
 
     const [restaurant] = await tx.select(restaurantColumns).from(restaurants)
       .where(eq(restaurants.id, dish.restaurantId));
-    const [problem] = orderProblems(user, restaurant!, [{ dish, qty: quantity }]);
+    // Another city is allowed into the cart (with a warning in the result); preview and place refuse it.
+    const [problem] = orderProblems(user, restaurant!, [{ dish, qty: quantity }]).filter((p) => p.code !== "wrong_city");
     if (problem) throw problem;
 
     if (items.length > 0 && cart!.restaurantId !== dish.restaurantId) {

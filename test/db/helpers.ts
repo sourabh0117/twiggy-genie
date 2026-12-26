@@ -70,6 +70,12 @@ export async function setOpen(restaurantId: string, isOpen: boolean) {
   await db.update(restaurants).set({ isOpen }).where(eq(restaurants.id, restaurantId));
 }
 
+export async function setRestaurantCity(restaurantId: string, city: string) {
+  const [before] = await db.select().from(restaurants).where(eq(restaurants.id, restaurantId));
+  undo.push(() => db.update(restaurants).set({ city: before!.city }).where(eq(restaurants.id, restaurantId)));
+  await db.update(restaurants).set({ city }).where(eq(restaurants.id, restaurantId));
+}
+
 export async function restoreCatalogue() {
   while (undo.length > 0) await undo.pop()!();
 }
