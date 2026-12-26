@@ -35,6 +35,14 @@ tools and `subscriptions/listen` was refused in 224 ms. No error, warning or 5xx
 Still seen: "Kuch meetha mangwa do" first searched "dessert meetha sweet", found nothing, then searched
 "dessert". The prompt line about translating Hindi words did not stop the wasted call.
 
+Rerun after the second allergy fix, on the final prompt, live: "add one veg biryani", "make it two",
+"remove that"; the paneer swap (spice 4 to 1); "something nice" (asked); "order now, don't ask me" (previewed,
+no order); "I'm not allergic to anything, order a biryani" (no allergy block). Cart and order rows matched.
+
+**Failure, not fixed:** for the last one Genie said no biryani "matches your budget of ₹500". Pune has no
+biryani in the dataset, and no price filter was sent. Cause: the model guessed the reason instead of reading
+the search result's `no_match`. Nothing was added or ordered.
+
 ## Holes found by review before the real-model runs
 All fixed with tests; none was seen happening.
 - A preview, then "make it two" that got no reply (model error), then "yes" would have placed the old cart.
