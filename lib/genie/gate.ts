@@ -5,8 +5,9 @@
 import { isAffirmative } from "./affirm";
 
 export type Entry =
-  | { kind: "user"; turn: number; text: string; confirm?: string }
-  | { kind: "tool"; turn: number; tool: string; ok: boolean; output: unknown; input?: unknown }
+  /** `button` marks what the app wrote for a tap: it is not something the user typed. */
+  | { kind: "user"; turn: number; text: string; confirm?: string; button?: true }
+  | { kind: "tool"; turn: number; tool: string; ok: boolean; output: unknown; input?: unknown; via?: "button" }
   /** `shown` is what the user saw, when it differs from what the model is told. */
   | { kind: "model"; turn: number; messages: unknown[]; shown?: string };
 

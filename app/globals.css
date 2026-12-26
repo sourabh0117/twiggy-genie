@@ -95,6 +95,17 @@ input, select, textarea { font: inherit; color: inherit; font-size: 1rem; font-w
 .dish-head h3 { font-size: 0.95rem; margin: 0 0 4px; }
 .dish-facts { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.85rem; align-items: baseline; }
 .dish-facts strong { font-size: 1.05rem; }
+.dish-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.dish-actions > :only-child { margin-left: auto; }
+.button.add { padding: 6px 18px; border-color: var(--chili); color: var(--chili); }
+.stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--chili); border-radius: 10px; overflow: hidden; }
+.stepper button { font: inherit; font-size: 1.1rem; font-weight: 700; width: 36px; height: 34px; border: 0; background: transparent; color: var(--chili); cursor: pointer; }
+.stepper button:disabled { opacity: 0.4; cursor: default; }
+.stepper output { min-width: 26px; text-align: center; font-weight: 700; }
+.lines li.cart-line { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; align-items: center; }
+.cart-line .stepper { justify-self: start; }
+.cart-line .remove { justify-self: end; font-size: 0.82rem; color: var(--ink-soft); }
+.button.review { width: 100%; margin-top: 8px; }
 .dish.picked { border-color: var(--leaf); border-top-color: var(--leaf); }
 .in-cart { color: var(--leaf); font-weight: 700; font-size: 0.85rem; }
 .spice { font-weight: 600; }

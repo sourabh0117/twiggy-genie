@@ -10,6 +10,8 @@ const STATUS = {
   order_not_found: 404,
   confirmation_not_found: 404,
   unsafe_dish: 422,
+  allergy_in_chat: 422,
+  allergy_unclear: 409,
   wrong_city: 422,
   quantity_limit: 422,
   restaurant_closed: 409,

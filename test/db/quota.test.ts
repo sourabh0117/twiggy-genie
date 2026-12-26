@@ -58,7 +58,7 @@ describe("when the model's quota is used up", () => {
     const errors = await turn(user.userId, await createChat(db, user.userId), { message: "hello there friend" }, exhausted(quotaId));
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain(says);
-    expect(errors[0]).toContain("Confirm button");
+    expect(errors[0]).toContain("Confirm buttons");
     expect(errors[0]).not.toContain("quota exceeded");
   });
 

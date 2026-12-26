@@ -42,7 +42,7 @@ export interface TurnOptions {
 const busy = () => new AppError("rate_limited", "Genie is still working on your last message.", "Wait a moment and send it again.");
 
 /** What needs no model, said whenever the model cannot be used. */
-const STILL_WORKS = "Your cart is safe, and the Confirm button on an order summary still works.";
+const STILL_WORKS = "Your cart is safe, and the Add, quantity, Review order and Confirm buttons still work.";
 
 export function friendlyError(err: unknown): string {
   if (err instanceof AppError) return `${err.message} ${err.hint} Check your cart before trying again.`;
@@ -60,8 +60,11 @@ export function friendlyError(err: unknown): string {
 }
 
 function modelHistory(history: Entry[], turn: number): ModelMessage[] {
+  // The window counts messages the user typed, so button taps do not push the conversation out of it.
+  const typed = history.flatMap((e) => (e.kind === "user" && !e.button ? [e.turn] : []));
+  const from = typed.at(-HISTORY_TURNS) ?? 0;
   return history.flatMap((e): ModelMessage[] => {
-    if (e.turn <= turn - HISTORY_TURNS) return [];
+    if (e.turn < from) return [];
     if (e.kind === "user") return [{ role: "user", content: e.text }];
     if (e.kind !== "model") return [];
     const messages = e.messages as ModelMessage[];
@@ -74,16 +77,29 @@ function modelHistory(history: Entry[], turn: number): ModelMessage[] {
   });
 }
 
-const languageOf = (history: Entry[]) => replyLanguage(history.flatMap((e) => (e.kind === "user" && !e.confirm ? [e.text] : [])));
+export const languageOf = (history: Entry[]) =>
+  replyLanguage(history.flatMap((e) => (e.kind === "user" && !e.confirm && !e.button ? [e.text] : [])));
+
+/** What the buttons changed since the model last spoke, so that "it" and "that" still resolve. */
+function buttonNote(history: Entry[]): string | null {
+  const since = history.slice(history.findLastIndex((e) => e.kind === "model") + 1);
+  const taps = since.flatMap((e) => {
+    if (e.kind !== "tool" || e.via !== "button" || e.tool !== "add_to_cart") return [];
+    const { dish_id, quantity, name } = e.input as { dish_id: string; quantity: number; name: string };
+    return [quantity === 0 ? `removed ${name} (${dish_id})` : `set ${name} (${dish_id}) to ${quantity}`];
+  });
+  return taps.length === 0 ? null
+    : `Since your last reply the user changed the cart with buttons: ${taps.slice(-5).join("; ")}. The last one is what "it" or "that" now means. Any earlier preview no longer counts.`;
+}
 
 /** What this user has said about allergies in this chat. */
 export const chatAllergies = (history: Entry[], onProfile: boolean) =>
-  readAllergies(history.flatMap((e) => (e.kind === "user" ? [e.text] : [])), onProfile);
+  readAllergies(history.flatMap((e) => (e.kind === "user" && !e.button ? [e.text] : [])), onProfile);
 
 const hasAllergies = (user: Customer) => user.allergens.length + user.unknownAllergens.length > 0;
 
 /** Holds chat-stated allergies against whatever a call would put in the cart or order. */
-async function allergyProblem({ db, userId }: TurnOptions, history: Entry[], tool: string, args: Record<string, unknown>) {
+export async function allergyProblem({ db, userId }: Pick<TurnOptions, "db" | "userId">, history: Entry[], tool: string, args: Record<string, unknown>) {
   let ids: string[];
   if (tool === "add_to_cart" && args.quantity !== 0) ids = [String(args.dish_id)];
   else if (tool === "preview_order" || tool === "place_order") ids = (await readCart(db, userId)).lines.map((l) => l.dish.id);
@@ -195,7 +211,10 @@ async function modelTurn(
   let failure: unknown;
   const result = streamText({
     model: opts.model(),
-    instructions: systemPrompt(user, cart, session.instructions, chatAllergies(history, hasAllergies(user)), languageOf(history)),
+    instructions: [
+      systemPrompt(user, cart, session.instructions, chatAllergies(history, hasAllergies(user)), languageOf(history)),
+      buttonNote(history),
+    ].filter(Boolean).join("\n\n"),
     abortSignal: AbortSignal.timeout(turnTimeoutMs()),
     messages: modelHistory(history, turn),
     tools,
@@ -206,7 +225,7 @@ async function modelTurn(
       soFar = responseMessages;
       await hit(db, "genie:model-calls", { max: dailyModelCalls(), windowSeconds: 24 * 3600 }).catch((err) => {
         if (!(err instanceof AppError)) throw err;
-        throw new AppError("rate_limited", "Genie has reached its chat limit for today.", "Your cart and the Confirm button still work; chat again tomorrow.");
+        throw new AppError("rate_limited", "Genie has reached its chat limit for today.", "Your cart and the order buttons still work; chat again tomorrow.");
       });
       return {};
     },

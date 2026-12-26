@@ -2,6 +2,7 @@
 /** Cards built from tool results. All text is rendered as text: restaurant and model data is never HTML. */
 import { useEffect, useRef, useState } from "react";
 import { OrderTimeline, useOrder, type Order } from "./OrderTimeline";
+import { Quantity } from "./Quantity";
 import { allergenName } from "./ProfileFields";
 
 export interface ToolPart {
@@ -72,7 +73,14 @@ interface Found {
   cuisine: string;
 }
 
-function DishCard({ dish, restaurant, cuisine, inCart }: Found & { inCart: number }) {
+export interface CartControls {
+  inCart: Map<string, number>;
+  busy: boolean;
+  onSet: (dishId: string, quantity: number) => void;
+}
+
+function DishCard({ dish, restaurant, cuisine, controls }: Found & { controls: CartControls }) {
+  const inCart = controls.inCart.get(dish.dish_id) ?? 0;
   return (
     <li className={`dish ${inCart > 0 ? "picked" : ""}`}>
       <div className="dish-head"><VegMark type={dish.veg_type} /><h3>{dish.name}</h3></div>
@@ -85,7 +93,10 @@ function DishCard({ dish, restaurant, cuisine, inCart }: Found & { inCart: numbe
       <p className="allergens">
         {dish.allergens === null ? "Allergens unclear" : dish.allergens.length === 0 ? "No allergens listed" : `Contains ${dish.allergens.map(allergenName).join(", ")}`}
       </p>
-      {inCart > 0 && <p className="in-cart">✓ In cart{inCart > 1 ? ` × ${inCart}` : ""}</p>}
+      <div className="dish-actions">
+        {inCart > 0 && <span className="in-cart">✓ In cart</span>}
+        <Quantity name={dish.name} quantity={inCart} disabled={controls.busy} onSet={(n) => controls.onSet(dish.dish_id, n)} />
+      </div>
     </li>
   );
 }
@@ -115,7 +126,8 @@ function useScrollRow(count: number) {
   return { ref, ...edges, move };
 }
 
-export function DishCards({ part, inCart }: { part: ToolPart; inCart: Map<string, number> }) {
+export function DishCards({ part, controls }: { part: ToolPart; controls: CartControls }) {
+  const { inCart } = controls;
   const out = part.output;
   const every: Found[] = out?.restaurants
     ? out.restaurants.flatMap((r: { name: string; cuisine: string; dishes: Dish[] }) => r.dishes.map((dish) => ({ dish, restaurant: r.name, cuisine: r.cuisine })))
@@ -135,7 +147,7 @@ export function DishCards({ part, inCart }: { part: ToolPart; inCart: Map<string
   return (
     <div className={`dish-row ${row.overflow && !row.end ? "more" : ""}`}>
       <ul ref={row.ref} className="dishes" aria-label="Dishes found" tabIndex={0}>
-        {shown.map((f) => <DishCard key={f.dish.dish_id} {...f} inCart={inCart.get(f.dish.dish_id) ?? 0} />)}
+        {shown.map((f) => <DishCard key={f.dish.dish_id} {...f} controls={controls} />)}
       </ul>
       {row.overflow && (
         <div className="dish-scroll">
@@ -162,16 +174,17 @@ function useExpired(at: string | undefined) {
 }
 
 /** The order ticket. Its button sends this ticket's id, and the server decides whether it still counts. */
-export function ConfirmTicket({ part, pending, busy, onConfirm, onChange }: {
-  part: ToolPart; pending: string | null; busy: boolean; onConfirm: (id: string) => void; onChange: () => void;
+export function ConfirmTicket({ part, pending, placed, busy, onConfirm, onChange }: {
+  part: ToolPart; pending: string | null; placed: Set<string>; busy: boolean; onConfirm: (id: string) => void; onChange: () => void;
 }) {
   const out = part.output;
   const expired = useExpired(out.expires_at);
   const again = out.status === "needs_reconfirmation";
-  const live = out.confirmation_id === pending && !expired;
+  const done = placed.has(out.confirmation_id);
+  const live = !done && out.confirmation_id === pending && !expired;
   return (
-    <section className={`ticket ${live ? "" : "stale"}`} aria-label="Order summary">
-      <h3>{again ? "Big order: confirm once more" : "Your order, ready to place"}</h3>
+    <section className={`ticket ${live || done ? "" : "stale"}`} aria-label="Order summary">
+      <h3>{done ? "Your order" : again ? "Big order: confirm once more" : "Your order, ready to place"}</h3>
       {out.restaurant && <p className="muted">{out.restaurant.name}</p>}
       {out.items && (
         <ul className="lines">
@@ -183,7 +196,9 @@ export function ConfirmTicket({ part, pending, busy, onConfirm, onChange }: {
       <p className="total"><span>Total</span><strong>₹{out.total}</strong></p>
       {out.address && <p className="muted">To {out.address} · about {out.eta_minutes} min</p>}
       {out.over_budget_by > 0 && <p className="alert">₹{out.over_budget_by} over your budget.</p>}
-      {live ? (
+      {done ? (
+        <p className="ok">✓ Order placed</p>
+      ) : live ? (
         <div className="actions">
           <button type="button" className="button primary" disabled={busy} onClick={() => onConfirm(out.confirmation_id)}>
             {again ? `Yes, place ₹${out.total}` : `Confirm · ₹${out.total}`}
@@ -191,7 +206,7 @@ export function ConfirmTicket({ part, pending, busy, onConfirm, onChange }: {
           <button type="button" className="button ghost" disabled={busy} onClick={onChange}>Change something</button>
         </div>
       ) : (
-        <p className="muted">{expired && out.confirmation_id === pending ? "This summary expired. Ask Genie for a new one." : "No longer current."}</p>
+        <p className="muted">{expired && out.confirmation_id === pending ? "This summary expired. Review the order again." : "No longer current: the cart or the summary changed."}</p>
       )}
     </section>
   );

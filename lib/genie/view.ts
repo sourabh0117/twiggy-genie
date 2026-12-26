@@ -20,7 +20,10 @@ export function toUIMessages(history: Entry[]): UIMessage[] {
   for (const [i, e] of history.entries()) {
     if (e.kind === "user") messages.push({ id: `u${e.turn}`, role: "user", parts: [{ type: "text", text: e.text }] });
     else if (e.kind === "tool") {
-      reply(e.turn).push({ type: "dynamic-tool", toolName: e.tool, toolCallId: `h${i}`, state: "output-available", input: e.input ?? {}, output: e.output });
+      const part = { type: "dynamic-tool" as const, toolName: e.tool, toolCallId: `h${i}`, state: "output-available" as const, input: e.input ?? {}, output: e.output };
+      // A cart tap is not part of anyone's reply. It is sent so the page knows older summaries are out.
+      if (e.via === "button" && e.tool === "add_to_cart") messages.push({ id: `b${i}`, role: "assistant", metadata: { tap: true }, parts: [part] });
+      else reply(e.turn).push(part);
     } else {
       for (const text of e.shown ? [e.shown] : textOf(e.messages)) reply(e.turn).push({ type: "text", text });
     }

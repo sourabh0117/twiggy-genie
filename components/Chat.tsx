@@ -9,7 +9,7 @@ import { CartPanel } from "./CartPanel";
 import { ConfirmTicket, DishCards, OrderCard, Trace, type ToolPart } from "./ToolParts";
 import { useCart } from "./useCart";
 
-const SUGGESTIONS = ["Something spicy under ₹300", "Kuch meetha mangwa do", "A light dinner in 30 minutes", "Where is my order?"];
+const SUGGESTIONS = ["Something spicy under ₹300", "Kuch meetha mangwa do", "A light dinner in 30 minutes", "Paneer for two"];
 
 const toolsOf = (m: UIMessage) => m.parts.filter((p) => p.type === "dynamic-tool") as unknown as ToolPart[];
 
@@ -30,26 +30,53 @@ const transport = new DefaultChatTransport({
 });
 
 function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial: UIMessage[]; onNewChat: () => void }) {
-  const { messages, sendMessage, status, error, clearError } = useChat({ id: chatId, messages: initial, transport });
+  const { messages, setMessages, sendMessage, status, error, clearError } = useChat({ id: chatId, messages: initial, transport });
+  const [tapping, setTapping] = useState(false);
+  const [refused, setRefused] = useState("");
   const [text, setText] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
-  const busy = status === "submitted" || status === "streaming";
+  const streaming = status === "submitted" || status === "streaming";
+  const busy = streaming || tapping;
   const pending = pendingIn(messages);
   const last = messages.at(-1);
+  // Which summaries became orders, so their cards can say so after a reload too.
+  const placedIds = new Set(messages.flatMap(toolsOf).flatMap((p) =>
+    p.toolName === "place_order" && p.output?.status === "placed" ? [(p.input as { confirmation_id: string }).confirmation_id] : []));
   // Changes whenever a tool returns or a turn ends, so the panels read the server again.
   const version = `${messages.flatMap(toolsOf).filter((p) => p.output !== undefined).length}:${status}`;
 
   const cartState = useCart(version);
   const inCart = new Map(cartState.cart?.items.map((i) => [i.dish_id, i.quantity]));
 
+  /** A tap: no model. The server answers with the chat as it now stands, or says why not. */
+  async function press(action: { dish_id: string; quantity: number } | { review: true }) {
+    if (busy) return;
+    setTapping(true);
+    setRefused("");
+    clearError();
+    try {
+      const next = await api<{ messages: UIMessage[] }>("/api/chat/button", "POST", { chatId, ...action });
+      setMessages(next.messages);
+    } catch (err) {
+      setRefused((err as Error).message.trim());
+      cartState.retry();
+    } finally {
+      setTapping(false);
+    }
+  }
+  const onSet = (dish_id: string, quantity: number) => void press({ dish_id, quantity });
+
+  const lastShown = messages.findLast((m) => !(m.metadata as { tap?: true } | undefined)?.tap)?.id;
+  // A tap on a card must not throw the reader to the bottom of the chat; a new reply should.
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [messages, status]);
+  }, [lastShown, status, refused]);
 
   function send(message: string, confirm?: string) {
     if (busy || !message.trim()) return;
     clearError();
+    setRefused("");
     void sendMessage({ text: message.trim() }, { body: { chatId, confirm } });
     setText("");
   }
@@ -66,13 +93,14 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
           {messages.length === 0 && (
             <div className="empty">
               <h1>What are you hungry for?</h1>
-              <p className="muted">Type it the way you would say it, in English or Hinglish. Nothing is ordered until you say yes.</p>
+              <p className="muted">Say what you want in English or Hinglish. Genie finds it and shows the total, and nothing is ordered until you say yes.</p>
               <div className="chips">
                 {SUGGESTIONS.map((s) => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}
               </div>
             </div>
           )}
           {messages.map((m) => {
+            if ((m.metadata as { tap?: true } | undefined)?.tap) return null;
             const tools = toolsOf(m);
             const cards = tools.filter((p) => p.output && !p.output.error);
             const found = cards.findLast((p) => p.toolName === "search_restaurants" || p.toolName === "get_menu");
@@ -82,18 +110,19 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
             return (
               <article key={m.id} className={`message ${m.role}`} aria-label={m.role === "user" ? "You" : "Genie"}>
                 <Trace parts={tools} />
-                {found && <DishCards part={found} inCart={inCart} />}
+                {found && <DishCards part={found} controls={{ inCart, busy, onSet }} />}
                 {said.map((t, i) => <p key={i} className="bubble">{t}</p>)}
                 {summaries.length > 0 && (
-                  <ConfirmTicket part={summaries.at(-1)!} pending={pending} busy={busy}
+                  <ConfirmTicket part={summaries.at(-1)!} pending={pending} placed={placedIds} busy={busy}
                     onConfirm={(id) => send("Yes, place the order.", id)} onChange={() => input.current?.focus()} />
                 )}
                 {placed && <OrderCard order={placed.output.order ?? placed.output} version={version} />}
               </article>
             );
           })}
-          {busy && (status === "submitted" || last?.role === "user") && <p className="typing" role="status">Genie is thinking…</p>}
+          {streaming && (status === "submitted" || last?.role === "user") && <p className="typing" role="status">Genie is thinking…</p>}
           {error && <p className="alert" role="alert">{errorText(error.message)}</p>}
+          {refused && <p className="alert" role="alert">{refused}</p>}
           <AllergyOffer chatId={chatId} version={version} onSaved={cartState.retry} />
           <div ref={end} />
         </div>
@@ -113,7 +142,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
           <button type="button" className="button ghost" disabled={busy} onClick={onNewChat}>New chat</button>
         </form>
       </main>
-      <CartPanel version={version} state={cartState} />
+      <CartPanel version={version} state={cartState} busy={busy} onSet={onSet} onReview={() => void press({ review: true })} />
     </div>
   );
 }

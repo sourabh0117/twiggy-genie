@@ -4,7 +4,7 @@ import { z } from "zod";
 import { AppError } from "@/lib/domain/errors";
 import { MAX_MESSAGE_LENGTH, runTurn } from "@/lib/genie/agent";
 import { pendingConfirmation } from "@/lib/genie/gate";
-import { limitMessages } from "@/lib/genie/limits";
+import { limitButtons, limitMessages } from "@/lib/genie/limits";
 import { chatModel } from "@/lib/genie/model";
 import { createChat, latestChat, loadHistory, ownChat } from "@/lib/genie/store";
 import { toUIMessages } from "@/lib/genie/view";
@@ -36,7 +36,8 @@ export const POST = route(async (req) => {
   if (!(await ownChat(db, userId, input.chatId))) {
     throw new AppError("forbidden", "That chat is not yours.", "Reload the page to open your chat.");
   }
-  await limitMessages(db, userId, clientIp(req));
+  // Confirm calls no model, so it counts as a tap and still works when chat messages have run out.
+  await ("confirm" in input ? limitButtons : limitMessages)(db, userId, clientIp(req));
   const stream = await runTurn({
     db, userId, chatId: input.chatId, model: chatModel,
     input: "confirm" in input ? { confirm: input.confirm } : { message: input.message },
