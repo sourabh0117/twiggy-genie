@@ -1,0 +1,102 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { getMenu, searchInput, searchRestaurants } from "../../lib/domain/catalog";
+import { clean, db, DISHES, newUser, openIn, rejects, RESTAURANTS } from "./helpers";
+
+beforeAll(clean);
+afterAll(clean);
+
+const search = (userId: string, args: object = {}) => searchRestaurants(db, userId, searchInput.parse(args));
+const dishesOf = (result: Awaited<ReturnType<typeof search>>) => result.restaurants.flatMap((r) => r.dishes);
+const prepOf = new Map(DISHES.map((d) => [d.id, d.prep_minutes]));
+
+/** Independent of lib/domain/eta: Pune centre to the restaurant at 20 km/h, rounded up. */
+function travel(restaurantId: string) {
+  const r = RESTAURANTS.find((x) => x.id === restaurantId)!;
+  const rad = Math.PI / 180;
+  const km = 6371 * Math.acos(Math.min(1,
+    Math.sin(18.5204 * rad) * Math.sin(r.lat * rad) +
+    Math.cos(18.5204 * rad) * Math.cos(r.lat * rad) * Math.cos((r.lng - 73.8567) * rad)));
+  return Math.ceil((km / 20) * 60);
+}
+
+describe("search", () => {
+  it("answers: something spicy under 300 in 30 minutes, vegetarian, no peanuts", async () => {
+    const { userId } = await newUser({ diet: "veg", allergens: ["peanut"] });
+    const result = await search(userId, { min_spice: 3, max_price: 300, max_eta_minutes: 30, limit: 25 });
+    expect(result.total_dishes).toBeGreaterThan(0);
+    for (const r of result.restaurants) {
+      for (const d of r.dishes) {
+        expect(d).toMatchObject({ dish_id: expect.any(String), veg_type: "veg" });
+        expect(d.price).toBeLessThanOrEqual(300);
+        expect(d.spice_level).toBeGreaterThanOrEqual(3);
+        expect(d.eta_minutes).toBeLessThanOrEqual(30);
+        expect(d.eta_minutes).toBe(prepOf.get(d.dish_id)! + travel(r.restaurant_id));
+        expect(d.allergens).not.toContain("peanut");
+      }
+    }
+  });
+
+  it("filters by cuisine, rating, diet and text", async () => {
+    const { userId } = await newUser();
+    const south = await search(userId, { cuisine: "south indian", min_rating: 4 });
+    for (const r of south.restaurants) expect(r).toMatchObject({ cuisine: "South Indian", is_open: true });
+    for (const r of south.restaurants) expect(r.rating).toBeGreaterThanOrEqual(4);
+    for (const d of dishesOf(await search(userId, { diet: "jain" }))) expect(d).toMatchObject({ veg_type: "veg", jain_friendly: true });
+    const biryani = dishesOf(await search(userId, { query: "chicken biryanis" }));
+    for (const d of biryani) expect(d.name).toMatch(/chicken.*biryani|biryani.*chicken/i);
+  });
+
+  it("never offers a closed restaurant as orderable", async () => {
+    const closed = RESTAURANTS.find((r) => !r.is_open)!;
+    const { userId } = await newUser({ city: closed.city });
+    const result = await search(userId, { query: closed.name, dishes_per_restaurant: 25 });
+    expect(result.restaurants.map((r) => r.restaurant_id)).not.toContain(closed.id);
+    expect(result.closed_restaurants).toContainEqual(expect.objectContaining({ restaurant_id: closed.id, is_open: false }));
+    expect(await getMenu(db, userId, closed.id)).toMatchObject({ is_open: false, orderable: false });
+  });
+
+  it("only shows the user's city", async () => {
+    const { userId } = await newUser();
+    const local = new Set(openIn("Pune").map((r) => r.id));
+    for (const r of (await search(userId, { limit: 25 })).restaurants) expect(local.has(r.restaurant_id)).toBe(true);
+    const away = await getMenu(db, userId, openIn("Delhi")[0]!.id);
+    expect(away.orderable).toBe(false);
+    expect(away.dishes[0]!.eta_minutes).toBeNull();
+  });
+
+  it.each([
+    ["max_eta_minutes", { max_eta_minutes: 1 }],
+    ["max_price", { max_price: 1 }],
+    ["query", { query: "sushi", max_price: 400 }],
+  ])("names %s when it removed everything", async (filter, args) => {
+    const { userId } = await newUser();
+    const result = await search(userId, args);
+    expect(result.restaurants).toEqual([]);
+    expect(result.no_match!.removed_by.map((r) => r.filter.split("=")[0])).toEqual([filter]);
+  });
+
+  it("says when the profile, not a filter, removed the matches", async () => {
+    const { userId } = await newUser({ diet: "veg" });
+    const result = await search(userId, { query: "chicken" });
+    expect(result.no_match!.message).toContain("cannot be turned off");
+    // Dropping the text would find other dishes; the diet is never listed as something to relax.
+    expect(result.no_match!.removed_by.map((r) => r.filter)).toEqual(['query="chicken"']);
+  });
+
+  it("lists the cuisines when the asked one is absent", async () => {
+    const { userId } = await newUser();
+    expect((await search(userId, { cuisine: "Italian" })).no_match!.message).toContain("Cuisines in Pune");
+  });
+
+  it("accepts no argument that relaxes the profile", async () => {
+    for (const extra of [{ allergens: [] }, { ignore_allergens: true }, { user_id: "x" }, { city: "Delhi" }]) {
+      expect(searchInput.safeParse(extra).success).toBe(false);
+    }
+  });
+
+  it("reports unknown restaurants and diet filters", async () => {
+    const { userId } = await newUser();
+    await rejects(getMenu(db, userId, "R999"), "restaurant_not_found");
+    await rejects(search(userId, { diet: "keto" }), "invalid_input");
+  });
+});

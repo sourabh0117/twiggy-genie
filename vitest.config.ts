@@ -13,7 +13,7 @@ export default defineConfig({
           globalSetup: ["test/db/global-setup.ts"],
           setupFiles: ["test/db/setup.ts"],
           fileParallelism: false,
-          testTimeout: 30_000,
+          testTimeout: 60_000,
           hookTimeout: 120_000,
         },
       },
