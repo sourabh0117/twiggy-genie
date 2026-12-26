@@ -21,22 +21,23 @@ export type AddToCartInput = z.infer<typeof addToCartInput>;
 const REMOVE_HINT = 'call add_to_cart with that dish_id, mode "set" and quantity 0';
 
 /**
- * The cart with current dish and restaurant rows. `lock` holds those catalogue rows until the
- * transaction ends, so a closure or price change cannot slip in between a check and the order.
+ * The cart with current dish and restaurant rows, in one query. `lock` holds those catalogue rows until
+ * the transaction ends, so a closure or price change cannot slip in between a check and the order.
  */
 export async function readCart(db: Db, userId: string, { lock = false } = {}) {
-  const [cart] = await db.select().from(carts).where(eq(carts.userId, userId));
-  const items = cart
-    ? await db.select().from(cartItems).where(eq(cartItems.cartId, cart.id)).orderBy(asc(cartItems.dishId))
-    : [];
-  if (!cart?.restaurantId || items.length === 0) return { cartId: cart?.id, restaurant: null, lines: [] };
-
-  const restaurantQuery = db.select(restaurantColumns).from(restaurants).where(eq(restaurants.id, cart.restaurantId));
-  const [restaurant] = await (lock ? restaurantQuery.for("share") : restaurantQuery);
-  const dishQuery = db.select().from(dishes).where(inArray(dishes.id, items.map((i) => i.dishId))).orderBy(asc(dishes.id));
-  const rows = await (lock ? dishQuery.for("share") : dishQuery);
-  const lines = items.map((i) => ({ dish: rows.find((d) => d.id === i.dishId)!, qty: i.qty }));
-  return { cartId: cart.id, restaurant: restaurant!, lines };
+  const query = db.select({ cartId: carts.id, qty: cartItems.qty, dish: dishes, restaurant: restaurantColumns })
+    .from(carts)
+    .innerJoin(cartItems, eq(cartItems.cartId, carts.id))
+    .innerJoin(dishes, eq(dishes.id, cartItems.dishId))
+    .innerJoin(restaurants, eq(restaurants.id, carts.restaurantId))
+    .where(eq(carts.userId, userId))
+    .orderBy(asc(cartItems.dishId));
+  const rows = await (lock ? query.for("share", { of: [dishes, restaurants] }) : query);
+  return {
+    cartId: rows[0]?.cartId,
+    restaurant: rows[0]?.restaurant ?? null,
+    lines: rows.map((r) => ({ dish: r.dish, qty: r.qty })),
+  };
 }
 
 export type CartState = Awaited<ReturnType<typeof readCart>>;
@@ -113,8 +114,8 @@ export function cartView(user: Customer, state: CartState) {
 }
 
 export async function viewCart(db: Db, userId: string) {
-  const user = await getCustomer(db, userId);
-  return cartView(user, await readCart(db, userId));
+  const [user, state] = await Promise.all([getCustomer(db, userId), readCart(db, userId)]);
+  return cartView(user, state);
 }
 
 export async function addToCart(db: Db, userId: string, input: AddToCartInput) {
@@ -126,32 +127,37 @@ export async function addToCart(db: Db, userId: string, input: AddToCartInput) {
   return db.transaction(async (rawTx) => {
     const tx = rawTx as unknown as Db;
     const user = await lockCustomer(tx, userId);
-    const [dish] = await tx.select().from(dishes).where(eq(dishes.id, dish_id));
-    if (!dish) throw new AppError("dish_not_found", `No dish "${dish_id}".`, "Use a dish_id from search_restaurants or get_menu.");
+    const [found] = await tx.select({ dish: dishes, restaurant: restaurantColumns }).from(dishes)
+      .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId)).where(eq(dishes.id, dish_id));
+    if (!found) throw new AppError("dish_not_found", `No dish "${dish_id}".`, "Use a dish_id from search_restaurants or get_menu.");
+    const { dish, restaurant } = found;
 
-    await tx.insert(carts).values({ userId }).onConflictDoNothing({ target: carts.userId });
-    const [cart] = await tx.select().from(carts).where(eq(carts.userId, userId));
-    const items = await tx.select().from(cartItems).where(eq(cartItems.cartId, cart!.id));
-    const current = items.find((i) => i.dishId === dish.id)?.qty ?? 0;
-    const here = and(eq(cartItems.cartId, cart!.id), eq(cartItems.dishId, dish.id));
+    // The cart and everything in it, or one row without a dish for an empty cart.
+    const rows = await tx.select({ cartId: carts.id, restaurantId: carts.restaurantId, qty: cartItems.qty, dish: dishes })
+      .from(carts)
+      .leftJoin(cartItems, eq(cartItems.cartId, carts.id))
+      .leftJoin(dishes, eq(dishes.id, cartItems.dishId))
+      .where(eq(carts.userId, userId))
+      .orderBy(asc(cartItems.dishId));
+    const cart = rows[0];
+    const lines = rows.flatMap((r) => (r.dish ? [{ dish: r.dish, qty: r.qty! }] : []));
+    const current = lines.find((l) => l.dish.id === dish.id)?.qty ?? 0;
 
     // Removing is always allowed: a user must be able to take out a dish that has become unsafe.
     if (quantity === 0) {
-      await tx.delete(cartItems).where(here);
-      if (items.every((i) => i.dishId === dish.id)) {
-        await tx.update(carts).set({ restaurantId: null }).where(eq(carts.id, cart!.id));
+      if (cart && current > 0) {
+        await tx.delete(cartItems).where(and(eq(cartItems.cartId, cart.cartId), eq(cartItems.dishId, dish.id)));
+        if (lines.length === 1) await tx.update(carts).set({ restaurantId: null }).where(eq(carts.id, cart.cartId));
       }
       return cartView(user, await readCart(tx, userId));
     }
 
-    const [restaurant] = await tx.select(restaurantColumns).from(restaurants)
-      .where(eq(restaurants.id, dish.restaurantId));
     // Another city is allowed into the cart (with a warning in the result); preview and place refuse it.
-    const [problem] = orderProblems(user, restaurant!, [{ dish, qty: quantity }]).filter((p) => p.code !== "wrong_city");
+    const [problem] = orderProblems(user, restaurant, [{ dish, qty: quantity }]).filter((p) => p.code !== "wrong_city");
     if (problem) throw problem;
 
-    if (items.length > 0 && cart!.restaurantId !== dish.restaurantId) {
-      const held = items.map((i) => i.dishId).sort();
+    if (lines.length > 0 && cart!.restaurantId !== dish.restaurantId) {
+      const held = lines.map((l) => l.dish.id);
       throw new AppError("cart_has_other_restaurant",
         `The cart has dishes from restaurant ${cart!.restaurantId}; ${dish.id} is from ${dish.restaurantId}. One restaurant per cart.`,
         `Ask the user before changing restaurants. If they agree, ${REMOVE_HINT} for each of: ${held.join(", ")}.`,
@@ -163,9 +169,19 @@ export async function addToCart(db: Db, userId: string, input: AddToCartInput) {
       throw new AppError("quantity_limit", `That makes ${next} of ${dish.name}; the limit is ${MAX_QUANTITY} per dish.`,
         `Use mode "set" with ${MAX_QUANTITY} or less, and tell the user.`);
     }
-    await tx.insert(cartItems).values({ cartId: cart!.id, dishId: dish.id, qty: next })
+
+    let cartId = cart?.cartId;
+    if (cartId === undefined) {
+      const [created] = await tx.insert(carts).values({ userId, restaurantId: dish.restaurantId }).returning({ id: carts.id });
+      cartId = created!.id;
+    } else if (cart!.restaurantId !== dish.restaurantId) {
+      await tx.update(carts).set({ restaurantId: dish.restaurantId }).where(eq(carts.id, cartId));
+    }
+    await tx.insert(cartItems).values({ cartId, dishId: dish.id, qty: next })
       .onConflictDoUpdate({ target: [cartItems.cartId, cartItems.dishId], set: { qty: next } });
-    await tx.update(carts).set({ restaurantId: dish.restaurantId }).where(eq(carts.id, cart!.id));
-    return cartView(user, await readCart(tx, userId));
+
+    const after = [...lines.filter((l) => l.dish.id !== dish.id), { dish, qty: next }]
+      .sort((a, b) => a.dish.id.localeCompare(b.dish.id));
+    return cartView(user, { cartId, restaurant, lines: after });
   });
 }

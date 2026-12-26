@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/types";
 import { dishes, restaurants } from "../db/schema";
@@ -137,20 +137,18 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
 
   const empty = {
     restaurants: [], closed_restaurants: [], total_restaurants: 0, total_dishes: 0, truncated: false,
-    query_read_as: null, match_note: null, note: LABEL_NOTE, no_match: null,
+    query_read_as: null, match_note: null, budget: user.budget, note: LABEL_NOTE, no_match: null,
   };
   if (user.lat === null) {
     return { ...empty, no_match: { message: `Twiggy does not deliver in "${user.city}". Tell the user; changing search filters will not help.`, removed_by: [] } };
   }
 
-  const inCity: Restaurant[] = await db.select(restaurantColumns).from(restaurants)
-    .where(eq(restaurants.city, user.city));
-  const byId = new Map(inCity.map((r) => [r.id, r]));
-  const rows = inCity.length === 0 ? [] : await db.select().from(dishes)
-    .where(inArray(dishes.restaurantId, [...byId.keys()])).orderBy(asc(dishes.id));
+  const rows = await db.select({ dish: dishes, restaurant: restaurantColumns }).from(dishes)
+    .innerJoin(restaurants, eq(restaurants.id, dishes.restaurantId))
+    .where(eq(restaurants.city, user.city)).orderBy(asc(dishes.id));
+  const inCity: Restaurant[] = [...new Map(rows.map((r) => [r.restaurant.id, r.restaurant])).values()];
 
-  const all: Candidate[] = rows.map((dish) => {
-    const restaurant = byId.get(dish.restaurantId)!;
+  const all: Candidate[] = rows.map(({ dish, restaurant }) => {
     const travel = travelFor(user, restaurant)!;
     return { dish, restaurant, travel, eta: etaMinutes([dish.prepMinutes], travel) };
   });
@@ -203,6 +201,7 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
         ...(parsed.text.length > 0 ? [`"${parsed.text.join(" ")}" as words to find in the name`] : [])].join("; ")
       : null,
     match_note: looseness(parsed, orderable.map(rankOf)),
+    budget: user.budget,
     note: LABEL_NOTE,
   };
   if (orderable.length > 0) return { ...result, no_match: null };
@@ -231,12 +230,17 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
 }
 
 export async function getMenu(db: Db, userId: string, restaurantId: string) {
-  const user = await getCustomer(db, userId);
-  const [restaurant] = await db.select(restaurantColumns).from(restaurants).where(eq(restaurants.id, restaurantId));
+  const [user, found] = await Promise.all([
+    getCustomer(db, userId),
+    db.select({ restaurant: restaurantColumns, dish: dishes }).from(restaurants)
+      .leftJoin(dishes, eq(dishes.restaurantId, restaurants.id))
+      .where(eq(restaurants.id, restaurantId)).orderBy(asc(dishes.id)),
+  ]);
+  const restaurant = found[0]?.restaurant;
   if (!restaurant) {
     throw new AppError("restaurant_not_found", `No restaurant "${restaurantId}".`, "Use a restaurant_id from search_restaurants.");
   }
-  const rows = await db.select().from(dishes).where(eq(dishes.restaurantId, restaurant.id)).orderBy(asc(dishes.id));
+  const rows = found.flatMap((r) => (r.dish ? [r.dish] : []));
   const travel = travelFor(user, restaurant);
   const checked = rows.map((dish) => ({ dish, blocks: checkDish(user, dish) }));
   const hidden = checked.filter((c) => c.blocks.length > 0);
@@ -255,6 +259,7 @@ export async function getMenu(db: Db, userId: string, restaurantId: string) {
     is_open: restaurant.isOpen,
     orderable: problems.length === 0,
     problems,
+    budget: user.budget,
     dishes: checked.filter((c) => c.blocks.length === 0).map((c) => dishView(c.dish, travel)),
     hidden_for_you: {
       count: hidden.length,

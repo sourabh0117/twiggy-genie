@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/types";
-import { cartItems, carts, confirmations, orderItems, orders, restaurants } from "../db/schema";
+import { carts, confirmations, orderItems, orders, restaurants } from "../db/schema";
 import { LABEL_NOTE } from "./catalog";
 import { cartTotal, cartView, orderProblems, readCart, RECONFIRM_ABOVE, type CartState } from "./cart";
 import { lockCustomer, type Customer } from "./customer";
@@ -128,10 +128,9 @@ export async function placeOrder(db: Db, userId: string, confirmationId: string)
       throw new AppError("price_changed", `Prices changed after the preview. The total is now ₹${total}.`, PREVIEW_HINT, { total });
     }
 
-    await tx.update(confirmations).set({ usedAt: sql`clock_timestamp()` }).where(eq(confirmations.id, confirmationId));
-
     // Returned rather than thrown: throwing would roll back the new confirmation.
     if (total > RECONFIRM_ABOVE && !confirmation.isReconfirm) {
+      await tx.update(confirmations).set({ usedAt: sql`clock_timestamp()` }).where(eq(confirmations.id, confirmationId));
       const next = await newConfirmation(tx, user, state, { total, isReconfirm: true });
       return {
         status: "needs_reconfirmation" as const,
@@ -154,39 +153,27 @@ export async function placeOrder(db: Db, userId: string, confirmationId: string)
       lng: confirmation.lng,
       etaMinutes: view.eta_minutes!,
       placedAt: sql`clock_timestamp()`,
-    }).returning({ id: orders.id });
-    await tx.insert(orderItems).values(state.lines.map((l) => ({
+    }).returning();
+    const items = state.lines.map((l) => ({
       orderId: order!.id, dishId: l.dish.id, name: l.dish.name, unitPrice: l.dish.price, qty: l.qty,
-    })));
-    await tx.delete(cartItems).where(eq(cartItems.cartId, state.cartId!));
-    await tx.update(carts).set({ restaurantId: null }).where(eq(carts.id, state.cartId!));
-    // Any other unused preview of this cart must not be able to order it a second time.
+    }));
+    await tx.insert(orderItems).values(items);
+    await tx.delete(carts).where(eq(carts.id, state.cartId!)); // its items cascade
+    // Consumes this confirmation, and any other preview of this cart so it cannot be ordered twice.
     await tx.update(confirmations).set({ usedAt: sql`clock_timestamp()` })
       .where(and(eq(confirmations.userId, userId), isNull(confirmations.usedAt)));
 
-    return { status: "placed" as const, order: await trackOrder(tx, userId, order!.id) };
+    return { status: "placed" as const, order: orderView(order!, state.restaurant.name, items, 0) };
   });
 }
 
-/** Without an id, the user's latest order. */
-export async function trackOrder(db: Db, userId: string, orderId?: string) {
-  const missing = () => new AppError("order_not_found", "No such order for this user.",
-    "Call track_order without order_id for the latest order, or place one first.");
-  if (orderId !== undefined && !isUuid(orderId)) throw missing();
-
-  const [found] = await db.select({
-    order: orders,
-    restaurantName: restaurants.name,
-    elapsed: sql<number>`extract(epoch from clock_timestamp() - ${orders.placedAt})::float8`,
-  }).from(orders).innerJoin(restaurants, eq(restaurants.id, orders.restaurantId))
-    .where(and(eq(orders.userId, userId), orderId === undefined ? undefined : eq(orders.id, orderId)))
-    .orderBy(desc(orders.placedAt)).limit(1);
-  if (!found) throw missing();
-
-  const { order, restaurantName, elapsed } = found;
-  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, order.id)).orderBy(asc(orderItems.dishId));
-  const stages = stageSeconds();
-  const stage = statusAt(elapsed, stages);
+function orderView(
+  order: typeof orders.$inferSelect,
+  restaurantName: string,
+  items: (typeof orderItems.$inferSelect)[],
+  elapsedSeconds: number,
+) {
+  const stage = statusAt(elapsedSeconds, stageSeconds());
   const status: OrderStatus = order.cancelledAt ? "CANCELLED" : stage.status;
   return {
     order_id: order.id,
@@ -202,6 +189,30 @@ export async function trackOrder(db: Db, userId: string, orderId?: string) {
     cancellable: status === "PLACED" || status === "ACCEPTED",
     next_status_in_seconds: order.cancelledAt ? null : stage.nextInSeconds,
   };
+}
+
+/** Without an id, the user's latest order. */
+export async function trackOrder(db: Db, userId: string, orderId?: string) {
+  const missing = () => new AppError("order_not_found", "No such order for this user.",
+    "Call track_order without order_id for the latest order, or place one first.");
+  if (orderId !== undefined && !isUuid(orderId)) throw missing();
+
+  const wanted = db.select({ id: orders.id }).from(orders)
+    .where(and(eq(orders.userId, userId), orderId === undefined ? undefined : eq(orders.id, orderId)))
+    .orderBy(desc(orders.placedAt)).limit(1);
+  const rows = await db.select({
+    order: orders,
+    item: orderItems,
+    restaurantName: restaurants.name,
+    elapsed: sql<number>`extract(epoch from clock_timestamp() - ${orders.placedAt})::float8`,
+  }).from(orders)
+    .innerJoin(restaurants, eq(restaurants.id, orders.restaurantId))
+    .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
+    .where(inArray(orders.id, wanted))
+    .orderBy(asc(orderItems.dishId));
+  const [found] = rows;
+  if (!found) throw missing();
+  return orderView(found.order, found.restaurantName, rows.map((r) => r.item), found.elapsed);
 }
 
 export async function cancelOrder(db: Db, userId: string, orderId: string) {
