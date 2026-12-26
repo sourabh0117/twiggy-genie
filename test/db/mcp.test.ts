@@ -293,6 +293,13 @@ describe("over MCP", () => {
     expect(await orderCount(b.userId)).toBe(0);
   });
 
+  it("says a dish is not sold in the city, not that a filter or the budget removed it", async () => {
+    const { call } = await connect({ city: "Pune", budget: 500 });
+    const { data } = await call("search_restaurants", { query: "biryani", max_price: 500 });
+    expect(data.no_match).toMatchObject({ reason: "not_sold", removed_by: [] });
+    expect(data.no_match.message).toContain('Not sold in Pune: no dish name or restaurant there matches "biryani"');
+  });
+
   it("never returns a restaurant description", async () => {
     for (const id of ["R023", "R041", "R077"]) {
       const restaurant = RESTAURANTS.find((r) => r.id === id)!;

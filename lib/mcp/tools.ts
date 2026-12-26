@@ -125,7 +125,7 @@ const reads: ToolAnnotations = { readOnlyHint: true };
 export function registerTools(server: McpServer): void {
   register(server, "search_restaurants", {
     title: "Search dishes and restaurants",
-    description: "Find dishes the user can safely eat at restaurants in their city. Start here. All arguments are optional. The result gives the user's budget for the whole order; pass max_price to stay inside it. query understands words such as 'spicy chinese noodles' or 'veg starter'; see query_read_as and match_note in the result. When nothing matches, no_match says which filter removed the results: ask the user before relaxing it. Closed restaurants are listed separately and cannot take orders.",
+    description: "Find dishes the user can safely eat at restaurants in their city. Start here. All arguments are optional. The result gives the user's budget for the whole order; pass max_price to stay inside it. query understands words such as 'spicy chinese noodles' or 'veg starter'; see query_read_as and match_note in the result. When nothing matches, no_match gives the true reason: not sold in the city, blocked for this user, closed, or removed by a filter you can name. Tell the user that reason, and ask before relaxing a filter. Closed restaurants are listed separately and cannot take orders.",
     input: searchInput,
     output: searchOutput,
     annotations: reads,
@@ -141,7 +141,7 @@ export function registerTools(server: McpServer): void {
   });
   register(server, "add_to_cart", {
     title: "Add, change or remove a cart item",
-    description: "mode 'add' (default) adds quantity to what is there. mode 'set' makes quantity exact, and set 0 removes the dish: use it for 'make it two' and for swaps. Refuses dishes that break the user's diet or allergies, closed restaurants, and a second restaurant. A dish from another city is accepted with a warning but can never be ordered. Returns the whole cart.",
+    description: "mode 'add' (default) adds quantity to what is there. mode 'set' makes quantity exact, and set 0 removes the dish: use it to change a quantity and for swaps. Refuses dishes that break the user's diet or allergies, closed restaurants, and a second restaurant. A dish from another city is accepted with a warning but can never be ordered. Returns the whole cart.",
     input: addToCartInput,
     output: cartOutput,
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },

@@ -114,6 +114,39 @@ function filtersFor(input: SearchInput, parsed: ReturnType<typeof parseQuery> | 
   return filters;
 }
 
+export type NoMatchReason = "no_delivery" | "not_sold" | "blocked_for_user" | "closed" | "filtered";
+
+/**
+ * Why nothing can be ordered, stating only what the data shows. "Not sold" is decided over every dish in
+ * the city, before safety, opening hours and filters, so a blocked dish is never called unavailable.
+ */
+function emptyBecause(
+  city: string, input: SearchInput, parsed: ReturnType<typeof parseQuery> | null,
+  all: Candidate[], isSafe: (c: Candidate) => boolean,
+): { reason: NoMatchReason; because: string } {
+  const kinds = [...(input.cuisine ? [input.cuisine] : []), ...(parsed?.filters.flatMap((f) => f.cuisine ?? []) ?? [])];
+  const missing = kinds.find((k) => !all.some((c) => singular(c.restaurant.cuisine) === singular(k)));
+  if (missing) return { reason: "not_sold", because: `There is no ${missing} restaurant in ${city}.` };
+
+  // What was asked for: the words and the kind of restaurant, without price, spice, time or diet.
+  const wanted = all.filter((c) =>
+    kinds.every((k) => singular(c.restaurant.cuisine) === singular(k)) &&
+    (!parsed || namesRestaurant(parsed, c) || textRank(parsed, c) !== null));
+  const what = parsed && parsed.text.length > 0 ? `"${parsed.text.join(" ")}"` : "that";
+  if (wanted.length === 0) {
+    const together = parsed && parsed.text.length > 1 ? " (all the words together)" : "";
+    return { reason: "not_sold", because: `Not sold in ${city}: no dish name or restaurant there matches ${what}${together}.` };
+  }
+  const safe = wanted.filter(isSafe);
+  if (safe.length === 0) {
+    return { reason: "blocked_for_user", because: `${city} has matches for ${what}, but the user's diet or allergies rule out every one.` };
+  }
+  if (safe.every((c) => !c.restaurant.isOpen)) {
+    return { reason: "closed", because: `The only safe matches for ${what} in ${city} are at restaurants that are closed now.` };
+  }
+  return { reason: "filtered", because: `${city} has ${what === "that" ? "dishes of that kind" : what}, but not within the filters used.` };
+}
+
 /** Says when results are looser than the words asked for. */
 function looseness(parsed: ReturnType<typeof parseQuery> | null, ranks: number[]): string | null {
   if (!parsed || ranks.length === 0) return null;
@@ -141,7 +174,7 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
     query_read_as: null, match_note: null, budget: user.budget, note: LABEL_NOTE, no_match: null,
   };
   if (user.lat === null) {
-    return { ...empty, no_match: { message: `Twiggy does not deliver in "${user.city}". Tell the user; changing search filters will not help.`, removed_by: [] } };
+    return { ...empty, no_match: { reason: "no_delivery" as const, message: `Twiggy does not deliver in "${user.city}". Tell the user; changing search filters will not help.`, removed_by: [] } };
   }
 
   const rows = await db.select({ dish: dishes, restaurant: restaurantColumns }).from(dishes)
@@ -215,8 +248,9 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
   const unsafe = openOnly(apply(all.filter((c) => blocksFor.get(c.dish.id)!.length > 0)));
   const reasons = [...new Set(unsafe.flatMap((c) => blocksFor.get(c.dish.id)!.map((b: Block) => b.reason)))];
 
-  const parts = ["No orderable dish matches."];
-  if (removedBy.length > 0) parts.push(`Relaxing one of these would help: ${removedBy.map((r) => r.filter).join(", ")}. Ask the user before relaxing it.`);
+  const { reason, because } = emptyBecause(user.city, input, parsed, all, (c) => blocksFor.get(c.dish.id)!.length === 0);
+  const parts = [because];
+  if (reason !== "not_sold" && removedBy.length > 0) parts.push(`Relaxing one of these would help: ${removedBy.map((r) => r.filter).join(", ")}. Ask the user before relaxing it.`);
   else if (filters.length > 1 && openOnly(safe).length > 0) parts.push("No single filter is the cause; try fewer filters together.");
   if (unsafe.length > 0) parts.push(`${unsafe.length} matching dish(es) are excluded by the user's diet or allergies (${reasons.slice(0, 4).join("; ")}). This cannot be turned off.`);
   if (safe.length === 0 && all.length > 0) {
@@ -227,7 +261,7 @@ export async function searchRestaurants(db: Db, userId: string, input: SearchInp
   if (input.cuisine && !inCity.some((r) => singular(r.cuisine) === singular(input.cuisine!))) {
     parts.push(`Cuisines in ${user.city}: ${[...new Set(inCity.map((r) => r.cuisine))].sort().join(", ")}.`);
   }
-  return { ...result, no_match: { message: parts.join(" "), removed_by: removedBy } };
+  return { ...result, no_match: { reason, message: parts.join(" "), removed_by: reason === "not_sold" ? [] : removedBy } };
 }
 
 export async function getMenu(db: Db, userId: string, restaurantId: string) {

@@ -29,6 +29,8 @@ export interface QueryFilter {
   /** The words the user typed that this filter came from. */
   said: string;
   means: string;
+  /** Set when the words name a kind of restaurant. */
+  cuisine?: string;
   test: (dish: QueryDish, cuisine: string) => boolean;
 }
 
@@ -42,6 +44,7 @@ const baseName = (name: string) => name.toLowerCase().replace(/\s*\((combo|large
 const spiceFrom = (min: number) => ({ means: `spice level ${min} or more`, test: (d: QueryDish) => d.spiceLevel >= min });
 const mild = { means: `spice level ${MILD_UP_TO} or less`, test: (d: QueryDish) => d.spiceLevel <= MILD_UP_TO };
 const cuisine = (name: string) => ({
+  cuisine: name,
   means: `${name} restaurants`,
   test: (_: QueryDish, c: string) => c === name,
 });

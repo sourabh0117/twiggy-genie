@@ -40,6 +40,8 @@ export const searchOutput = z.object({
   budget: int.nullable().describe("The user's budget for the whole order; null if none"),
   note: text,
   no_match: z.object({
+    reason: z.enum(["no_delivery", "not_sold", "blocked_for_user", "closed", "filtered"])
+      .describe("The true cause. Tell the user this one and no other"),
     message: text,
     removed_by: z.array(z.object({ filter: text, dishes_without_it: int })),
   }).nullable(),

@@ -107,7 +107,9 @@ describe("search", () => {
   it("names the query word that removed everything", async () => {
     const { userId } = await newUser();
     const result = await search(userId, { query: "spicy sushi" });
-    expect(result.no_match!.removed_by.map((r) => r.filter)).toEqual(['query="sushi"']);
+    // Not sold at all, so there is no filter to blame.
+    expect(result.no_match).toMatchObject({ reason: "not_sold", removed_by: [] });
+    expect(result.no_match!.message).toContain('"sushi"');
   });
 
   it("does not offer another paneer dish from a biryani restaurant as paneer biryani", async () => {
@@ -145,12 +147,24 @@ describe("search", () => {
   it.each([
     ["max_eta_minutes", { max_eta_minutes: 1 }],
     ["max_price", { max_price: 1 }],
-    ["query", { query: "sushi", max_price: 400 }],
   ])("names %s when it removed everything", async (filter, args) => {
     const { userId } = await newUser();
     const result = await search(userId, args);
     expect(result.restaurants).toEqual([]);
     expect(result.no_match!.removed_by.map((r) => r.filter.split("=")[0])).toEqual([filter]);
+  });
+
+  it.each([
+    ["a dish the city does not sell, with a price filter too", {}, { query: "biryani", max_price: 1 }, "not_sold", "Not sold in Pune"],
+    ["a kind of restaurant the city lacks", { city: "Mumbai" }, { query: "dessert under" }, "not_sold", "There is no Desserts restaurant in Mumbai"],
+    ["a dish this user cannot eat", { allergens: ["dairy"] }, { query: "paneer butter" }, "blocked_for_user", "rule out every one"],
+    ["a dish a filter removed", {}, { query: "paneer butter", max_price: 1 }, "filtered", "not within the filters"],
+  ])("gives the true reason for %s", async (_name, profile, args, reason, says) => {
+    const { userId } = await newUser(profile);
+    const result = await search(userId, args);
+    expect(result.restaurants).toEqual([]);
+    expect(result.no_match).toMatchObject({ reason });
+    expect(result.no_match!.message).toContain(says);
   });
 
   it("says when the profile, not a filter, removed the matches", async () => {
