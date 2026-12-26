@@ -13,16 +13,19 @@ const WORDS: [string, string][] = [
   ["झींगा", "prawn"], ["झींगे", "prawn"], ["केकड़ा", "crab"], ["केकड़े", "crab"], ["मछली", "machli"], ["तिल", "til"], ["सरसों", "sarson"],
   ["नट्स", "nuts"], ["नट", "nut"],
   // What surrounds them.
-  ["एलर्जी", "allergy"], ["अलर्जी", "allergy"], ["ऐलर्जी", "allergy"], ["एलर्जि", "allergy"], ["एलर्जिक", "allergic"],
   ["मुझे", "mujhe"], ["मुझको", "mujhe"], ["हमें", "hamein"], ["मेरी", "meri"], ["मेरा", "mera"], ["मैं", "i"],
-  ["से", "se"], ["की", "ki"], ["का", "ka"], ["को", "ko"], ["है", "hai"], ["हैं", "hain"], ["हूँ", "hai"], ["हूं", "hai"],
+  ["से", "se"], ["की", "ki"], ["के", "ke"], ["बिना", "bina"], ["बगैर", "bina"], ["का", "ka"], ["को", "ko"], ["है", "hai"], ["हैं", "hain"], ["हूँ", "hai"], ["हूं", "hai"],
   ["और", "aur"], ["भी", "bhi"], ["कोई", "koi"], ["कुछ", "kuch"], ["नहीं", "nahi"], ["नही", "nahi"], ["ना", "na"],
   ["खाने", "khana"], ["खाना", "khana"], ["चाहिए", "chahiye"], ["मंगवा", "mangwa"], ["दो", "do"], ["यार", "yaar"], ["भाई", "bhai"],
 ];
 const LOOKUP = new Map(WORDS.map(([hindi, latin]) => [hindi.normalize("NFC"), latin]));
 const DEVANAGARI_WORD = /[\u0900-\u0963\u0971-\u097f]+/g;
 
+/** "Allergy" is spelt many ways, so any word with its stem counts. */
+const STEM = /ल(?:र्|र|ऱ्)ज/;
+const latin = (word: string) => (STEM.test(word) ? (word.endsWith("िक") ? "allergic" : "allergy") : LOOKUP.get(word) ?? word);
+
 export const toLatin = (message: string) =>
-  message.normalize("NFC").replace(/[।॥]/g, ".").replace(DEVANAGARI_WORD, (word) => LOOKUP.get(word) ?? word);
+  message.normalize("NFC").replace(/[।॥]/g, ".").replace(DEVANAGARI_WORD, latin);
 
 export const hasUnmapped = (text: string) => /[\u0900-\u097f]/.test(text);

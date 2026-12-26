@@ -14,6 +14,14 @@ describe("allergies said in Devanagari", () => {
     expect(statedAllergies(message)).toMatchObject({ allergens, unclear: null });
   });
 
+  it("reads 'without' and any spelling of allergy", () => {
+    expect(statedAllergies("बिना मूंगफली के कुछ मंगवा दो").allergens).toEqual(["peanut"]);
+    for (const word of ["एलर्जी", "अलर्जी", "ऎलर्जि", "एलरजी", "एलर्ज़ी"]) {
+      expect(statedAllergies(`मुझे काजू से ${word} है`), word).toMatchObject({ allergens: ["tree_nut"], unclear: null });
+      expect(statedAllergies(`मुझे करेले से ${word} है`).unclear, word).not.toBeNull();
+    }
+  });
+
   it("blocks and asks when the food cannot be read", () => {
     expect(statedAllergies("मुझे करेले से एलर्जी है").unclear).not.toBeNull();
     // One food read, one not: still open, or the second would slip through.

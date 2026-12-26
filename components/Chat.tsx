@@ -7,6 +7,7 @@ import { api, errorText } from "@/lib/ui/api";
 import { AllergyOffer } from "./AllergyOffer";
 import { CartPanel } from "./CartPanel";
 import { Usual } from "./Usual";
+import { useLatestOrder } from "./OrderTimeline";
 import { Suggestions } from "./Suggestions";
 import { Voice } from "./Voice";
 import { ConfirmTicket, DishCards, OrderCard, Trace, type ToolPart } from "./ToolParts";
@@ -73,6 +74,10 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
   // Only a finished reply is read aloud.
   const replyText = !streaming && last?.role === "assistant" ? last.parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join(" ").trim() : "";
   const reply = useMemo(() => (replyText ? { id: `${last!.id}:${replyText}`, text: replyText } : null), [last?.id, replyText]);
+  // While an order is on its way the screen belongs to following it.
+  const latest = useLatestOrder(version).order;
+  const orderActive = latest !== null && !["DELIVERED", "CANCELLED"].includes(latest.status);
+  const toEnd = useCallback(() => end.current?.scrollIntoView({ block: "end" }), []);
   const lastShown = messages.findLast((m) => !(m.metadata as { tap?: true } | undefined)?.tap)?.id;
   // A tap on a card must not throw the reader to the bottom of the chat; a new reply should.
   useEffect(() => {
@@ -134,7 +139,7 @@ function Conversation({ chatId, initial, onNewChat }: { chatId: string; initial:
           <div ref={end} />
         </div>
 
-        <Usual version={version} hidden={pending !== null || (cartState.cart?.items.length ?? 1) > 0} disabled={busy} onRepeat={() => void press({ usual: true })} />
+        <Usual version={version} hidden={pending !== null || orderActive || (cartState.cart?.items.length ?? 1) > 0} onShow={toEnd} disabled={busy} onRepeat={() => void press({ usual: true })} />
         <form className="composer" onSubmit={submit}>
           <label className="sr-only" htmlFor="say">Message Genie</label>
           <textarea id="say" ref={input} rows={1} maxLength={500} value={text} autoFocus

@@ -83,14 +83,16 @@ export const languageOf = (history: Entry[]) =>
 
 /** What the buttons changed since the model last spoke, so that "it" and "that" still resolve. */
 function buttonNote(history: Entry[]): string | null {
-  const since = history.slice(history.findLastIndex((e) => e.kind === "model") + 1);
+  // Review order writes a reply of its own with no model, so its turns do not count as the model speaking.
+  const tapTurns = new Set(history.flatMap((e) => (e.kind === "user" && e.button ? [e.turn] : [])));
+  const since = history.slice(history.findLastIndex((e) => e.kind === "model" && !tapTurns.has(e.turn)) + 1);
   const taps = since.flatMap((e) => {
     if (e.kind !== "tool" || e.via !== "button" || e.tool !== "add_to_cart") return [];
     const { dish_id, quantity, name } = e.input as { dish_id: string; quantity: number; name: string };
     return [quantity === 0 ? `removed ${name} (${dish_id})` : `set ${name} (${dish_id}) to ${quantity}`];
   });
   return taps.length === 0 ? null
-    : `Since your last reply the user changed the cart with buttons: ${taps.slice(-5).join("; ")}. The last one is what "it" or "that" now means. Any earlier preview no longer counts.`;
+    : `Since your last reply the user changed the cart with buttons: ${taps.slice(-5).join("; ")}. The last one is what "it" or "that" now means. A preview shown before these changes no longer counts.`;
 }
 
 /** What this user has said about allergies in this chat. */

@@ -47,6 +47,13 @@ export function Voice({ disabled, reply, onHeard }: { disabled: boolean; reply: 
     };
   }, []);
 
+  // A message is on its way: late results must not refill the box.
+  useEffect(() => {
+    if (!disabled || !current.current) return;
+    current.current.onresult = null;
+    current.current.abort();
+  }, [disabled]);
+
   useEffect(() => {
     if (!reply || spoken.current === reply.id) return;
     // A reply that was already there when speech was switched on stays unread.

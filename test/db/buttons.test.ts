@@ -230,3 +230,37 @@ describe("your usual", () => {
     expect(await u.quantities()).toEqual([5]);
   });
 });
+
+describe("Genie after Review order and Your usual", () => {
+  const second_ = () => DISHES.filter((d) => d.restaurant_id === first!.id && d.id !== dish.id)[0]!;
+  const prompted = async (u: Awaited<ReturnType<typeof shopper>>, message: string) => {
+    const prompts: string[] = [];
+    await turn(u.userId, u.chatId, { message }, ["Ok."], prompts);
+    return prompts[0]!;
+  };
+
+  it("still knows the last dish tapped, and what was reviewed", async () => {
+    const u = await shopper();
+    const other = second_();
+    await u.set(1);
+    await u.set(1, other.id);
+    await u.review();
+    const prompt = await prompted(u, "make it two");
+    expect(prompt).toContain("changed the cart with buttons");
+    expect(prompt).toContain(`set ${other.name} (${other.id}) to 1`);
+    expect(prompt).toContain(`items 1× `);
+    expect(prompt).toContain(`${other.name} (${other.id})`);
+  });
+
+  it("forgets taps once their order was placed, and knows the usual it refilled", async () => {
+    const u = await shopper();
+    await u.set(2);
+    await u.review();
+    await turn(u.userId, u.chatId, { confirm: (await u.pending())! });
+    expect(await prompted(u, "what now then")).not.toContain("changed the cart with buttons");
+    await pressButton(db, u.userId, { chatId: u.chatId, usual: true });
+    const prompt = await prompted(u, "make it three");
+    expect(prompt).toContain(`set ${dish.name} (${dish.id}) to 2`);
+    expect(prompt).toContain(`items 2× ${dish.name} (${dish.id})`);
+  });
+});

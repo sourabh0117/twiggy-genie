@@ -86,7 +86,8 @@ async function review(db: Db, userId: string, chatId: string, label = "Review or
   // The model needs the id to act on a typed yes; the gate still decides whether it may.
   await append(db, chatId, {
     kind: "model", turn, shown,
-    messages: [{ role: "assistant", content: `${shown} (preview_order: confirmation_id ${preview.confirmation_id}, total ₹${preview.total})` }],
+    messages: [{ role: "assistant", content: `${shown} (preview_order: confirmation_id ${preview.confirmation_id}, items ${
+      preview.items.map((i) => `${i.quantity}× ${i.name} (${i.dish_id})`).join(", ")}, total ₹${preview.total})` }],
   });
 }
 
