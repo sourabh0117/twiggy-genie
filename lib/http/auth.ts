@@ -18,13 +18,13 @@ export function readSessionCookie(req: Request): string | null {
 export function assertSameOrigin(req: Request): void {
   const origin = req.headers.get("origin");
   if (origin && URL.parse(origin)?.host !== req.headers.get("host")) {
-    throw new AppError("forbidden", "Cross-site request refused.");
+    throw new AppError("forbidden", "Cross-site request refused.", "Send the request from the Twiggy site, or use a bearer token.");
   }
 }
 
 export function assertJson(req: Request): void {
   if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
-    throw new AppError("invalid_input", "Send Content-Type: application/json.");
+    throw new AppError("invalid_input", "The request is not JSON.", "Send Content-Type: application/json.");
   }
 }
 

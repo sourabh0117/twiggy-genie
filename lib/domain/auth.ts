@@ -51,7 +51,7 @@ export async function login(db: Db, input: z.infer<typeof loginInput>): Promise<
   // Unknown emails still pay for one scrypt, so timing does not reveal which emails exist.
   decoyHash ??= hashPassword(newToken());
   const ok = await verifyPassword(input.password, user?.passwordHash ?? (await decoyHash));
-  if (!user || !ok) throw new AppError("invalid_credentials", "Wrong email or password.");
+  if (!user || !ok) throw new AppError("invalid_credentials", "Wrong email or password.", "Check both and try again, or sign up.");
   return startSession(db, user.id);
 }
 

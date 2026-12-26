@@ -9,7 +9,7 @@ import { json, route } from "@/lib/http/respond";
 async function sessionUser(req: Request) {
   const db = getDb();
   const { userId, via } = await authenticate(db, req);
-  if (via !== "session") throw new AppError("forbidden", "Log in with email and password to manage tokens.");
+  if (via !== "session") throw new AppError("forbidden", "Only a logged-in session can manage tokens.", "Log in with email and password, then retry.");
   return { db, userId };
 }
 
