@@ -7,6 +7,7 @@
  */
 import { ALLERGEN_WORDS, normalizeAllergens } from "../domain/normalize";
 import type { Allergen } from "../domain/vocab";
+import { avoidedFoods, saysItIsAllergy } from "./avoid";
 import { hasUnmapped, toLatin } from "./devanagari";
 
 const KNOWN = [...Object.values(ALLERGEN_WORDS).flat(), "nut", "seafood"];
@@ -75,6 +76,10 @@ export interface Stated {
   unknown: string[];
   /** Set when an allergy was mentioned that could not be read. Holds the words that were not recognised. */
   unclear: string[] | null;
+  /** Foods the user does not want, not known to be an allergy. They block nothing. */
+  avoid?: string[];
+  /** Foods the latest message added to that list: ask once whether they are an allergy. */
+  ask?: string[];
 }
 
 export function statedAllergies(message: string): Stated {
@@ -114,18 +119,29 @@ function answer(message: string, asked: string[]): { allergens: Allergen[]; unkn
 
 /**
  * Everything a chat's user messages say about allergies, oldest first. An unreadable mention stays open
- * until a later message answers it. `onProfile` lets "my allergy" mean the ones already saved.
+ * until a later message answers it. `onProfile` lets "my allergy" mean the ones already saved. An empty
+ * string holds the place of a button press, so that only the very next message answers a question.
  */
 export function readAllergies(messages: string[], onProfile = false): Stated {
   const allergens = new Set<Allergen>();
   const unknown = new Set<string>();
+  const avoid = new Set<string>();
+  const seen = new Set<string>();
   let unclear: string[] | null = null;
+  let asked: string[] = [];
   const take = (found: { allergens: Allergen[]; unknown: string[] }) => {
     found.allergens.forEach((a) => allergens.add(a));
     found.unknown.forEach((u) => unknown.add(u));
   };
   for (const message of messages) {
-    const said = statedAllergies(message);
+    let said = statedAllergies(message);
+    // A yes to "is it an allergy?" states one. A message naming some other allergy is read as usual.
+    if (asked.length > 0 && said.allergens.length + said.unknown.length === 0 && !said.unclear?.length && saysItIsAllergy(message)) {
+      take(normalizeAllergens(asked));
+      asked.forEach((food) => avoid.delete(food));
+      said = { allergens: [], unknown: [], unclear: null };
+    }
+    asked = [];
     take(said);
     const reply = unclear ? answer(message, unclear) : null;
     if (reply) {
@@ -137,6 +153,16 @@ export function readAllergies(messages: string[], onProfile = false): Stated {
     } else if (unclear && (said.allergens.length > 0 || said.unknown.length > 0 || DENIED.test(clean(message)))) {
       unclear = null;
     }
+    // While another allergy question is open, that one is asked first.
+    if (unclear) continue;
+    asked = avoidedFoods(message).filter((food) => !seen.has(food) && !unknown.has(food));
+    asked.forEach((food) => {
+      seen.add(food);
+      avoid.add(food);
+    });
   }
-  return { allergens: [...allergens].sort(), unknown: [...unknown].sort(), unclear };
+  return {
+    allergens: [...allergens].sort(), unknown: [...unknown].sort(), unclear,
+    ...(avoid.size > 0 && { avoid: [...avoid] }), ...(asked.length > 0 && { ask: asked }),
+  };
 }

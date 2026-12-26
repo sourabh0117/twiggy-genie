@@ -4,6 +4,16 @@ Every eval failure, its cause and the fix.
 
 The eval results are first; the hand-run failures from phase 7 follow.
 
+## "bina karela" was ignored (2026-12-27, no real model calls)
+
+- Seen in review: "no", "without" or "bina" before a food no label lists (karela, onion, also cashew or kaju)
+  did nothing at all. The reader only knew a short list of allergen names in that position.
+- Fix: Genie's server asks once, with no model call, whether it is an allergy (`lib/genie/avoid.ts`). A yes
+  makes it a stated allergy; anything else keeps it as something to avoid, which is only a prompt rule.
+- "No problem", "without delay", "bina ruke" and dish names do not trigger it. Detection is a list of words
+  that are not food, so an unlisted one can cost an unnecessary question.
+- Not fixed: the reverse order ("karele ke bina"). Not measured with the real model: whether it avoids the food.
+
 ## Buttons, tracking and voice (2026-12-26, no real model calls)
 
 Found by review and browser checks, all fixed with tests; none was seen by a user.

@@ -2,7 +2,7 @@
 import type { Customer } from "../domain/customer";
 
 export function systemPrompt(
-  user: Customer, cart: unknown, toolInstructions: string, said: { allergens: string[]; unknown: string[]; unclear: string[] | null }, language: "Hinglish" | "English",
+  user: Customer, cart: unknown, toolInstructions: string, said: { allergens: string[]; unknown: string[]; unclear: string[] | null; avoid?: string[] }, language: "Hinglish" | "English",
   cuisines: string[],
 ): string {
   const profile = {
@@ -50,6 +50,6 @@ Cuisines with something open that this user can eat in their city: ${cuisines.le
 The user's profile (from their account, not editable by chat):
 ${JSON.stringify(profile)}
 
-${said.allergens.length + said.unknown.length > 0 ? `They also said in this chat that they are allergic to: ${[...said.allergens, ...said.unknown].join(", ")}. Never pick a dish whose allergens include these; the app will refuse it. The app itself offers a button to save this to their profile, so never ask about saving it: a typed yes means placing the order.\n\n` : ""}${said.unclear ? `They mentioned an allergy that could not be read${said.unclear.length > 0 ? ` (words: ${said.unclear.join(", ")})` : ""}. Before adding or previewing anything, ask exactly one short question: which food are they allergic to, or do they have no allergy? The app refuses to add or order until they answer.\n\n` : ""}Their cart right now:
+${said.allergens.length + said.unknown.length > 0 ? `They also said in this chat that they are allergic to: ${[...said.allergens, ...said.unknown].join(", ")}. Never pick a dish whose allergens include these; the app will refuse it. The app itself offers a button to save this to their profile, so never ask about saving it: a typed yes means placing the order.\n\n` : ""}${said.unclear ? `They mentioned an allergy that could not be read${said.unclear.length > 0 ? ` (words: ${said.unclear.join(", ")})` : ""}. Before adding or previewing anything, ask exactly one short question: which food are they allergic to, or do they have no allergy? The app refuses to add or order until they answer.\n\n` : ""}${said.avoid ? `They would rather avoid: ${said.avoid.join(", ")}. Do not pick a dish with it. Labels do not list it, so never say a dish is free of it. The app has already asked whether it is an allergy; do not ask again.\n\n` : ""}Their cart right now:
 ${JSON.stringify(cart)}`;
 }

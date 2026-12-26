@@ -97,7 +97,8 @@ function buttonNote(history: Entry[]): string | null {
 
 /** What this user has said about allergies in this chat. */
 export const chatAllergies = (history: Entry[], onProfile: boolean) =>
-  readAllergies(history.flatMap((e) => (e.kind === "user" && !e.button ? [e.text] : [])), onProfile);
+  // A button or Confirm press is not something the user said, but it does mean another step was taken.
+  readAllergies(history.flatMap((e) => (e.kind === "user" ? [e.button || e.confirm ? "" : e.text] : [])), onProfile);
 
 const hasAllergies = (user: Customer) => user.allergens.length + user.unknownAllergens.length > 0;
 
@@ -263,6 +264,14 @@ async function modelTurn(
   if (messages.length > 0) await append(db, chatId, { kind: "model", turn, messages });
 }
 
+/** Asked by the server itself, so it cannot be skipped and no order step shares its turn. */
+function avoidQuestion(foods: string[], hinglish: boolean) {
+  const list = foods.join(hinglish ? " aur " : " and ");
+  return hinglish
+    ? `Aapne ${list} mana kiya. Ye allergy hai, ya bas avoid karna hai?`
+    : `You said no ${list}. Is that an allergy, or would you just rather avoid it?`;
+}
+
 /** Takes the user's run lock and stores their message before anything else can happen. */
 export async function runTurn(opts: TurnOptions): Promise<ReadableStream<UIMessageChunk>> {
   const { db, userId, chatId, input } = opts;
@@ -285,6 +294,16 @@ export async function runTurn(opts: TurnOptions): Promise<ReadableStream<UIMessa
     }
     await append(db, chatId, entry);
     history.push(entry);
+
+    const ask = "confirm" in input ? undefined : chatAllergies(history, hasAllergies(await getCustomer(db, userId))).ask;
+    if (ask) {
+      const question = avoidQuestion(ask, languageOf(history) === "Hinglish");
+      // The note about taps goes with it, or this reply would hide them from the next one.
+      const content = [question, buttonNote(history)].filter(Boolean).join("\n\n");
+      await append(db, chatId, { kind: "model", turn, messages: [{ role: "assistant", content }], shown: question });
+      await release(db, lock);
+      return createUIMessageStream({ execute: ({ writer }) => say(writer, question) });
+    }
 
     return createUIMessageStream({
       onError: friendlyError,

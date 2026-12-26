@@ -12,7 +12,7 @@ This file is committed, so it becomes public with the repo. Never put secrets in
   and the README.
 - Public repo: https://github.com/sourabh0117/twiggy-genie (`origin/main`). Ask before pushing new phases.
 - Live: https://twiggy-genie-flax-two.vercel.app (MCP at `/mcp`). Vercel project `twiggy-genie`, Hobby plan, functions in `sin1`.
-- Last full run: 451 passing (unit, database, MCP over HTTP, Genie with a fake model).
+- Last full run: 565 passing (unit, database, MCP over HTTP, Genie with a fake model).
 - Commits use the GitHub `noreply` address (set in this repo's git config). Never commit a personal email.
 
 ## Working rules (from the user)
