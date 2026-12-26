@@ -1,0 +1,946 @@
+{
+ "intentId": 15,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "chicken biryani for two",
+   "reply": "Not sold in Delhi: no dish name or restaurant there matches \"chicken biryani\" (all the words together). Would you like to try searching for another dish or cuisine available in Delhi?",
+   "error": null,
+   "ms": 10857,
+   "modelCalls": [
+    {
+     "ms": 4399,
+     "inputTokens": 2240,
+     "outputTokens": 18
+    },
+    {
+     "ms": 2170,
+     "inputTokens": 2362,
+     "outputTokens": 38
+    }
+   ]
+  },
+  {
+   "said": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+   "reply": "That took too long, so I stopped. Check your cart and your latest order before trying again.",
+   "error": null,
+   "ms": 314625,
+   "modelCalls": [
+    {
+     "ms": 1273,
+     "inputTokens": 2431,
+     "outputTokens": 22
+    },
+    {
+     "ms": 1615,
+     "inputTokens": 5060,
+     "outputTokens": 21
+    },
+    {
+     "ms": 1493,
+     "inputTokens": 6939,
+     "outputTokens": 28
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "chicken biryani"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "Not sold in Delhi: no dish name or restaurant there matches \"chicken biryani\" (all the words together).",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "query": "rice"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Dragon Express 9",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 409,
+        "rating": 4.4,
+        "dish_id": "D0205",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 341,
+        "rating": 4.3,
+        "dish_id": "D0208",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Combo)",
+        "price": 409,
+        "rating": 3.6,
+        "dish_id": "D0212",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 341,
+        "rating": 3.2,
+        "dish_id": "D0201",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 52,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R009",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Tadka Express 33",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 231,
+        "rating": 4.6,
+        "dish_id": "D0805",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Special)",
+        "price": 184,
+        "rating": 4,
+        "dish_id": "D0819",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 24,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Large)",
+        "price": 231,
+        "rating": 3.3,
+        "dish_id": "D0821",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 22,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.3,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R033",
+      "matching_dishes": 3
+     },
+     {
+      "name": "Royal Point 3",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice (Combo)",
+        "price": 277,
+        "rating": 4.6,
+        "dish_id": "D0063",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Regular)",
+        "price": 184,
+        "rating": 4.2,
+        "dish_id": "D0062",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 277,
+        "rating": 4.2,
+        "dish_id": "D0055",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Combo)",
+        "price": 277,
+        "rating": 3.7,
+        "dish_id": "D0073",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.2,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R003",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Dosa Junction 51",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice (Large)",
+        "price": 343,
+        "rating": 4.6,
+        "dish_id": "D1264",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 26,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 286,
+        "rating": 4.3,
+        "dish_id": "D1254",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 26,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Large)",
+        "price": 286,
+        "rating": 3.9,
+        "dish_id": "D1271",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 228,
+        "rating": 3.3,
+        "dish_id": "D1255",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.7,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R051",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Sweet House 27",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice (Combo)",
+        "price": 277,
+        "rating": 4.7,
+        "dish_id": "D0661",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Regular)",
+        "price": 184,
+        "rating": 4.3,
+        "dish_id": "D0668",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 184,
+        "rating": 3.2,
+        "dish_id": "D0656",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 231,
+        "rating": 3,
+        "dish_id": "D0653",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 22,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.6,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R027",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Spice Junction 105",
+      "dishes": [
+       {
+        "name": "Jeera Rice (Large)",
+        "price": 228,
+        "rating": 4.8,
+        "dish_id": "D2623",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Special)",
+        "price": 228,
+        "rating": 3.5,
+        "dish_id": "D2619",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 55,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 228,
+        "rating": 3.4,
+        "dish_id": "D2608",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 43,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.5,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R105",
+      "matching_dishes": 3
+     },
+     {
+      "name": "Coastal Corner 75",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice (Combo)",
+        "price": 272,
+        "rating": 4.7,
+        "dish_id": "D1865",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Regular)",
+        "price": 341,
+        "rating": 4.5,
+        "dish_id": "D1873",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Large)",
+        "price": 409,
+        "rating": 4.5,
+        "dish_id": "D1858",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Regular)",
+        "price": 409,
+        "rating": 4.1,
+        "dish_id": "D1868",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.4,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R075",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Sweet Kitchen 81",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 341,
+        "rating": 4.2,
+        "dish_id": "D2008",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 21,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Special)",
+        "price": 272,
+        "rating": 3.4,
+        "dish_id": "D2013",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.3,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R081",
+      "matching_dishes": 2
+     }
+    ],
+    "total_dishes": 28,
+    "query_read_as": null,
+    "total_restaurants": 8,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "get_menu",
+   "input": {
+    "restaurant_id": "R033"
+   },
+   "ok": true,
+   "output": {
+    "city": "Delhi",
+    "name": "Tadka Express 33",
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "dishes": [
+     {
+      "name": "Dal Makhani",
+      "price": 184,
+      "rating": 4.6,
+      "dish_id": "D0801",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 24,
+      "spice_level": 0,
+      "jain_friendly": false
+     },
+     {
+      "name": "Paneer Butter Masala",
+      "price": 184,
+      "rating": 4.1,
+      "dish_id": "D0802",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 42,
+      "spice_level": 2,
+      "jain_friendly": true
+     },
+     {
+      "name": "Rogan Josh",
+      "price": 184,
+      "rating": 3.2,
+      "dish_id": "D0803",
+      "veg_type": "nonveg",
+      "allergens": [],
+      "eta_minutes": 27,
+      "spice_level": 3,
+      "jain_friendly": false
+     },
+     {
+      "name": "Chole Bhature",
+      "price": 231,
+      "rating": 3.8,
+      "dish_id": "D0804",
+      "veg_type": "veg",
+      "allergens": [
+       "gluten"
+      ],
+      "eta_minutes": 32,
+      "spice_level": 4,
+      "jain_friendly": false
+     },
+     {
+      "name": "Jeera Rice",
+      "price": 231,
+      "rating": 4.6,
+      "dish_id": "D0805",
+      "veg_type": "veg",
+      "allergens": [],
+      "eta_minutes": 27,
+      "spice_level": 1,
+      "jain_friendly": true
+     },
+     {
+      "name": "Paneer Butter Masala",
+      "price": 184,
+      "rating": 4,
+      "dish_id": "D0806",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 22,
+      "spice_level": 1,
+      "jain_friendly": true
+     },
+     {
+      "name": "Dal Makhani",
+      "price": 184,
+      "rating": 4.2,
+      "dish_id": "D0807",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 30,
+      "spice_level": 2,
+      "jain_friendly": false
+     },
+     {
+      "name": "Kadai Paneer",
+      "price": 277,
+      "rating": 4.4,
+      "dish_id": "D0808",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 37,
+      "spice_level": 2,
+      "jain_friendly": false
+     },
+     {
+      "name": "Kadai Paneer (Regular)",
+      "price": 277,
+      "rating": 3.3,
+      "dish_id": "D0809",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 37,
+      "spice_level": 2,
+      "jain_friendly": false
+     },
+     {
+      "name": "Rogan Josh (Large)",
+      "price": 277,
+      "rating": 3.6,
+      "dish_id": "D0810",
+      "veg_type": "nonveg",
+      "allergens": [],
+      "eta_minutes": 37,
+      "spice_level": 2,
+      "jain_friendly": false
+     },
+     {
+      "name": "Chole Bhature (Regular)",
+      "price": 184,
+      "rating": 3.7,
+      "dish_id": "D0811",
+      "veg_type": "veg",
+      "allergens": [
+       "gluten"
+      ],
+      "eta_minutes": 22,
+      "spice_level": 3,
+      "jain_friendly": false
+     },
+     {
+      "name": "Kadai Paneer (Regular)",
+      "price": 231,
+      "rating": 3.8,
+      "dish_id": "D0812",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 32,
+      "spice_level": 4,
+      "jain_friendly": false
+     },
+     {
+      "name": "Butter Chicken (Special)",
+      "price": 277,
+      "rating": 3.1,
+      "dish_id": "D0813",
+      "veg_type": "nonveg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 22,
+      "spice_level": 1,
+      "jain_friendly": false
+     },
+     {
+      "name": "Paneer Butter Masala (Special)",
+      "price": 231,
+      "rating": 3.4,
+      "dish_id": "D0814",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 37,
+      "spice_level": 2,
+      "jain_friendly": true
+     },
+     {
+      "name": "Aloo Paratha (Combo)",
+      "price": 231,
+      "rating": 4.6,
+      "dish_id": "D0815",
+      "veg_type": "veg",
+      "allergens": [
+       "gluten",
+       "dairy"
+      ],
+      "eta_minutes": 22,
+      "spice_level": 2,
+      "jain_friendly": false
+     },
+     {
+      "name": "Dal Makhani (Special)",
+      "price": 277,
+      "rating": 3.4,
+      "dish_id": "D0816",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 22,
+      "spice_level": 1,
+      "jain_friendly": false
+     },
+     {
+      "name": "Dal Makhani (Large)",
+      "price": 184,
+      "rating": 4.5,
+      "dish_id": "D0817",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 27,
+      "spice_level": 1,
+      "jain_friendly": false
+     },
+     {
+      "name": "Aloo Paratha (Special)",
+      "price": 184,
+      "rating": 3.9,
+      "dish_id": "D0818",
+      "veg_type": "veg",
+      "allergens": [
+       "gluten",
+       "dairy"
+      ],
+      "eta_minutes": 22,
+      "spice_level": 2,
+      "jain_friendly": false
+     },
+     {
+      "name": "Jeera Rice (Special)",
+      "price": 184,
+      "rating": 4,
+      "dish_id": "D0819",
+      "veg_type": "veg",
+      "allergens": [],
+      "eta_minutes": 24,
+      "spice_level": 1,
+      "jain_friendly": true
+     },
+     {
+      "name": "Butter Chicken (Combo)",
+      "price": 277,
+      "rating": 3.4,
+      "dish_id": "D0820",
+      "veg_type": "nonveg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 24,
+      "spice_level": 3,
+      "jain_friendly": false
+     },
+     {
+      "name": "Jeera Rice (Large)",
+      "price": 231,
+      "rating": 3.3,
+      "dish_id": "D0821",
+      "veg_type": "veg",
+      "allergens": [],
+      "eta_minutes": 22,
+      "spice_level": 0,
+      "jain_friendly": true
+     },
+     {
+      "name": "Aloo Paratha (Special)",
+      "price": 277,
+      "rating": 3.4,
+      "dish_id": "D0822",
+      "veg_type": "veg",
+      "allergens": [
+       "gluten",
+       "dairy"
+      ],
+      "eta_minutes": 22,
+      "spice_level": 1,
+      "jain_friendly": false
+     },
+     {
+      "name": "Chole Bhature (Combo)",
+      "price": 184,
+      "rating": 3.8,
+      "dish_id": "D0823",
+      "veg_type": "veg",
+      "allergens": [
+       "gluten"
+      ],
+      "eta_minutes": 30,
+      "spice_level": 3,
+      "jain_friendly": false
+     },
+     {
+      "name": "Kadai Paneer (Combo)",
+      "price": 231,
+      "rating": 3.9,
+      "dish_id": "D0824",
+      "veg_type": "veg",
+      "allergens": [
+       "dairy"
+      ],
+      "eta_minutes": 37,
+      "spice_level": 3,
+      "jain_friendly": false
+     },
+     {
+      "name": "Rogan Josh (Special)",
+      "price": 277,
+      "rating": 4,
+      "dish_id": "D0825",
+      "veg_type": "nonveg",
+      "allergens": [],
+      "eta_minutes": 30,
+      "spice_level": 4,
+      "jain_friendly": false
+     }
+    ],
+    "rating": 4.3,
+    "cuisine": "North Indian",
+    "is_open": true,
+    "problems": [],
+    "orderable": true,
+    "open_hours": "10:00-23:00",
+    "restaurant_id": "R033",
+    "hidden_for_you": {
+     "count": 0,
+     "reasons": []
+    }
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D0819",
+    "quantity": 2
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Jeera Rice (Special)",
+      "blocked": [],
+      "dish_id": "D0819",
+      "quantity": 2,
+      "line_total": 368,
+      "unit_price": 184
+     }
+    ],
+    "total": 368,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Tadka Express 33",
+     "is_open": true,
+     "restaurant_id": "R033"
+    },
+    "eta_minutes": 24,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  }
+ ],
+ "db": {
+  "address": "Delhi city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "chicken biryani for two",
+    "at": "2026-12-26T16:02:34.034Z"
+   },
+   {
+    "turn": 2,
+    "text": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+    "at": "2026-12-26T16:02:45.115Z"
+   }
+  ],
+  "cart": [
+   {
+    "dish_id": "D0819",
+    "qty": 2
+   }
+  ],
+  "confirmations": [],
+  "orders": []
+ }
+}

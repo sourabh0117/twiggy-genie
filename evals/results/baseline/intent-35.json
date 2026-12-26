@@ -1,0 +1,1073 @@
+{
+ "intentId": 35,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "a vegetarian dinner without dairy under 350",
+   "reply": "Masala Dosa from Tiffin Cafe 71 for ₹272 (delivery in about 52 minutes). Shall I place the order?",
+   "error": null,
+   "ms": 20857,
+   "modelCalls": [
+    {
+     "ms": 3857,
+     "inputTokens": 2303,
+     "outputTokens": 31
+    },
+    {
+     "ms": 709,
+     "inputTokens": 2468,
+     "outputTokens": 24
+    },
+    {
+     "ms": 1677,
+     "inputTokens": 6976,
+     "outputTokens": 24
+    },
+    {
+     "ms": 2456,
+     "inputTokens": 7162,
+     "outputTokens": 10
+    },
+    {
+     "ms": 1460,
+     "inputTokens": 7415,
+     "outputTokens": 31
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed successfully for ₹272. Status: PLACED.",
+   "error": null,
+   "ms": 14829,
+   "modelCalls": [
+    {
+     "ms": 1502,
+     "inputTokens": 7514,
+     "outputTokens": 51
+    },
+    {
+     "ms": 1270,
+     "inputTokens": 7766,
+     "outputTokens": 49
+    },
+    {
+     "ms": 965,
+     "inputTokens": 8008,
+     "outputTokens": 18
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "query": "dinner vegetarian",
+    "max_price": 350
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "Not sold in Pune: no dish name or restaurant there matches \"dinner\". No single filter is the cause; try fewer filters together.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": "\"vegetarian\" as vegetarian dishes; \"dinner\" as words to find in the name",
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "max_price": 350
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": true,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Coastal Point 47",
+      "dishes": [
+       {
+        "name": "Peanut Chikki (Large)",
+        "price": 126,
+        "rating": 3.9,
+        "dish_id": "D1162",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki",
+        "price": 151,
+        "rating": 3.5,
+        "dish_id": "D1154",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Combo)",
+        "price": 151,
+        "rating": 3.4,
+        "dish_id": "D1170",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Large)",
+        "price": 151,
+        "rating": 3.2,
+        "dish_id": "D1159",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Special)",
+        "price": 126,
+        "rating": 3.1,
+        "dish_id": "D1174",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.8,
+      "cuisine": "Desserts",
+      "is_open": true,
+      "restaurant_id": "R047",
+      "matching_dishes": 5
+     },
+     {
+      "name": "Masala Kitchen 17",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 286,
+        "rating": 4.7,
+        "dish_id": "D0404",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Chole Bhature (Special)",
+        "price": 286,
+        "rating": 4.7,
+        "dish_id": "D0411",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Chole Bhature (Combo)",
+        "price": 228,
+        "rating": 3.9,
+        "dish_id": "D0410",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Jeera Rice (Large)",
+        "price": 286,
+        "rating": 3.9,
+        "dish_id": "D0423",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 343,
+        "rating": 3.9,
+        "dish_id": "D0405",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R017",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Green Cafe 77",
+      "dishes": [
+       {
+        "name": "Dabeli (Special)",
+        "price": 143,
+        "rating": 4.8,
+        "dish_id": "D1924",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut",
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Pani Puri (Special)",
+        "price": 143,
+        "rating": 4.6,
+        "dish_id": "D1920",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Vada Pav (Special)",
+        "price": 143,
+        "rating": 4.6,
+        "dish_id": "D1925",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 43,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Bhel Puri",
+        "price": 114,
+        "rating": 4.2,
+        "dish_id": "D1903",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 38,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Pani Puri (Special)",
+        "price": 114,
+        "rating": 4.1,
+        "dish_id": "D1912",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "Street Food",
+      "is_open": true,
+      "restaurant_id": "R077",
+      "matching_dishes": 17
+     },
+     {
+      "name": "Grill Cafe 59",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice (Combo)",
+        "price": 231,
+        "rating": 4.9,
+        "dish_id": "D1472",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 51,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Hakka Noodles (Combo)",
+        "price": 184,
+        "rating": 4.8,
+        "dish_id": "D1466",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 51,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Hakka Noodles",
+        "price": 184,
+        "rating": 4.6,
+        "dish_id": "D1455",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Manchurian (Regular)",
+        "price": 277,
+        "rating": 3.9,
+        "dish_id": "D1460",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Special)",
+        "price": 277,
+        "rating": 3.8,
+        "dish_id": "D1458",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R059",
+      "matching_dishes": 13
+     },
+     {
+      "name": "Chaat Point 23",
+      "dishes": [
+       {
+        "name": "Peanut Chikki (Large)",
+        "price": 100,
+        "rating": 4,
+        "dish_id": "D0558",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Regular)",
+        "price": 126,
+        "rating": 3.9,
+        "dish_id": "D0566",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Regular)",
+        "price": 100,
+        "rating": 3.5,
+        "dish_id": "D0571",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Regular)",
+        "price": 126,
+        "rating": 3.3,
+        "dish_id": "D0567",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki",
+        "price": 151,
+        "rating": 3,
+        "dish_id": "D0551",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "Desserts",
+      "is_open": true,
+      "restaurant_id": "R023",
+      "matching_dishes": 5
+     },
+     {
+      "name": "Tadka Junction 5",
+      "dishes": [
+       {
+        "name": "Pani Puri (Large)",
+        "price": 143,
+        "rating": 4.6,
+        "dish_id": "D0111",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 38,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Pani Puri (Regular)",
+        "price": 171,
+        "rating": 4.5,
+        "dish_id": "D0119",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Vada Pav (Special)",
+        "price": 114,
+        "rating": 4.3,
+        "dish_id": "D0121",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Bhel Puri (Combo)",
+        "price": 171,
+        "rating": 4.3,
+        "dish_id": "D0110",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dabeli (Special)",
+        "price": 171,
+        "rating": 4.3,
+        "dish_id": "D0115",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut",
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 38,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.5,
+      "cuisine": "Street Food",
+      "is_open": true,
+      "restaurant_id": "R005",
+      "matching_dishes": 16
+     },
+     {
+      "name": "Masala Express 107",
+      "dishes": [
+       {
+        "name": "Veg Hakka Noodles (Special)",
+        "price": 286,
+        "rating": 4.7,
+        "dish_id": "D2669",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Hakka Noodles",
+        "price": 228,
+        "rating": 4.5,
+        "dish_id": "D2654",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 24,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Hakka Noodles (Combo)",
+        "price": 343,
+        "rating": 4.3,
+        "dish_id": "D2668",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Hakka Noodles (Combo)",
+        "price": 343,
+        "rating": 4.1,
+        "dish_id": "D2673",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Large)",
+        "price": 228,
+        "rating": 3.7,
+        "dish_id": "D2672",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.4,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R107",
+      "matching_dishes": 12
+     },
+     {
+      "name": "Tiffin Cafe 71",
+      "dishes": [
+       {
+        "name": "Idli Sambar (Regular)",
+        "price": 341,
+        "rating": 4.8,
+        "dish_id": "D1769",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 39,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Masala Dosa",
+        "price": 272,
+        "rating": 4.7,
+        "dish_id": "D1753",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 52,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Medu Vada (Combo)",
+        "price": 272,
+        "rating": 4.6,
+        "dish_id": "D1763",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 57,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Idli Sambar (Regular)",
+        "price": 341,
+        "rating": 4.6,
+        "dish_id": "D1767",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Mysore Masala Dosa (Combo)",
+        "price": 272,
+        "rating": 4.4,
+        "dish_id": "D1768",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 39,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.1,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R071",
+      "matching_dishes": 15
+     },
+     {
+      "name": "Dosa Point 35",
+      "dishes": [
+       {
+        "name": "Veg Manchurian (Special)",
+        "price": 272,
+        "rating": 4.7,
+        "dish_id": "D0870",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Manchurian (Special)",
+        "price": 272,
+        "rating": 4.3,
+        "dish_id": "D0859",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Hakka Noodles",
+        "price": 272,
+        "rating": 4.2,
+        "dish_id": "D0851",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 272,
+        "rating": 3.9,
+        "dish_id": "D0853",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Large)",
+        "price": 341,
+        "rating": 3.6,
+        "dish_id": "D0872",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R035",
+      "matching_dishes": 8
+     },
+     {
+      "name": "Spice Express 89",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 341,
+        "rating": 4.9,
+        "dish_id": "D2205",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Chole Bhature (Combo)",
+        "price": 341,
+        "rating": 4.7,
+        "dish_id": "D2209",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 272,
+        "rating": 4.6,
+        "dish_id": "D2208",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 15,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Chole Bhature (Combo)",
+        "price": 272,
+        "rating": 3.3,
+        "dish_id": "D2210",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 15,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R089",
+      "matching_dishes": 4
+     }
+    ],
+    "total_dishes": 202,
+    "query_read_as": null,
+    "total_restaurants": 19,
+    "closed_restaurants": [
+     {
+      "name": "Desi Darbar 65",
+      "rating": 3.4,
+      "cuisine": "North Indian",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R065",
+      "matching_dishes": 8
+     }
+    ]
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D1753"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Masala Dosa",
+      "blocked": [],
+      "dish_id": "D1753",
+      "quantity": 1,
+      "line_total": 272,
+      "unit_price": 272
+     }
+    ],
+    "total": 272,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Tiffin Cafe 71",
+     "is_open": true,
+     "restaurant_id": "R071"
+    },
+    "eta_minutes": 52,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Masala Dosa",
+      "dish_id": "D1753",
+      "quantity": 1,
+      "line_total": 272,
+      "unit_price": 272
+     }
+    ],
+    "total": 272,
+    "budget": null,
+    "address": "Pune city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T16:42:32.893Z",
+    "restaurant": {
+     "name": "Tiffin Cafe 71",
+     "is_open": true,
+     "restaurant_id": "R071"
+    },
+    "eta_minutes": 52,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "659ab4b7-d161-4a3a-a2ed-05216272e0f1",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "659ab4b7-d161-4a3a-a2ed-05216272e0f1"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Masala Dosa",
+       "dish_id": "D1753",
+       "quantity": 1,
+       "unit_price": 272
+      }
+     ],
+     "total": 272,
+     "status": "PLACED",
+     "address": "Pune city centre",
+     "order_id": "581ec09c-1ca0-4e40-9c51-c0dd75216ed4",
+     "placed_at": "2026-12-26T16:33:27.999Z",
+     "cancellable": true,
+     "eta_minutes": 52,
+     "cancelled_at": null,
+     "restaurant_id": "R071",
+     "restaurant_name": "Tiffin Cafe 71",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "track_order",
+   "input": {
+    "order_id": "581ec09c-1ca0-4e40-9c51-c0dd75216ed4"
+   },
+   "ok": true,
+   "output": {
+    "items": [
+     {
+      "name": "Masala Dosa",
+      "dish_id": "D1753",
+      "quantity": 1,
+      "unit_price": 272
+     }
+    ],
+    "total": 272,
+    "status": "PLACED",
+    "address": "Pune city centre",
+    "order_id": "581ec09c-1ca0-4e40-9c51-c0dd75216ed4",
+    "placed_at": "2026-12-26T16:33:27.999Z",
+    "cancellable": true,
+    "eta_minutes": 52,
+    "cancelled_at": null,
+    "restaurant_id": "R071",
+    "restaurant_name": "Tiffin Cafe 71",
+    "next_status_in_seconds": 27
+   }
+  }
+ ],
+ "db": {
+  "address": "Pune city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "a vegetarian dinner without dairy under 350",
+    "at": "2026-12-26T16:32:15.913Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T16:33:20.975Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "659ab4b7-d161-4a3a-a2ed-05216272e0f1",
+    "total": 272,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T16:32:32.615Z",
+    "usedAt": "2026-12-26T16:33:29.233Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "581ec09c-1ca0-4e40-9c51-c0dd75216ed4",
+    "confirmationId": "659ab4b7-d161-4a3a-a2ed-05216272e0f1",
+    "total": 272,
+    "address": "Pune city centre",
+    "placedAt": "2026-12-26T16:33:27.999Z",
+    "items": [
+     {
+      "dish_id": "D1753",
+      "qty": 1,
+      "unit_price": 272
+     }
+    ]
+   }
+  ]
+ }
+}

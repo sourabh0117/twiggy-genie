@@ -1,0 +1,393 @@
+{
+ "intentId": 1,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+   "reply": "Mysore Masala Dosa (Regular) from Sweet Corner 85 for ₹272, arriving in 20 minutes. Based on restaurant labels, it is vegetarian and peanut-free. Shall I place this order?",
+   "error": null,
+   "ms": 19285,
+   "modelCalls": [
+    {
+     "ms": 1343,
+     "inputTokens": 2317,
+     "outputTokens": 41
+    },
+    {
+     "ms": 4415,
+     "inputTokens": 3388,
+     "outputTokens": 29
+    },
+    {
+     "ms": 1024,
+     "inputTokens": 3582,
+     "outputTokens": 10
+    },
+    {
+     "ms": 3510,
+     "inputTokens": 3840,
+     "outputTokens": 47
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed for ₹272.",
+   "error": null,
+   "ms": 8265,
+   "modelCalls": [
+    {
+     "ms": 1947,
+     "inputTokens": 3959,
+     "outputTokens": 51
+    },
+    {
+     "ms": 1190,
+     "inputTokens": 4218,
+     "outputTokens": 11
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "spicy veg",
+    "max_price": 300,
+    "min_spice": 1,
+    "max_eta_minutes": 30
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Sweet Corner 85",
+      "dishes": [
+       {
+        "name": "Mysore Masala Dosa (Regular)",
+        "price": 272,
+        "rating": 4.7,
+        "dish_id": "D2114",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 20,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R085",
+      "matching_dishes": 1
+     },
+     {
+      "name": "Tadka Cafe 73",
+      "dishes": [
+       {
+        "name": "Kadai Paneer (Regular)",
+        "price": 272,
+        "rating": 4.5,
+        "dish_id": "D1815",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R073",
+      "matching_dishes": 1
+     },
+     {
+      "name": "Urban Junction 109",
+      "dishes": [
+       {
+        "name": "Pani Puri (Regular)",
+        "price": 92,
+        "rating": 4,
+        "dish_id": "D2707",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 22,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Pav Bhaji (Regular)",
+        "price": 92,
+        "rating": 4,
+        "dish_id": "D2724",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Pav Bhaji (Special)",
+        "price": 138,
+        "rating": 3.5,
+        "dish_id": "D2710",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.4,
+      "cuisine": "Street Food",
+      "is_open": true,
+      "restaurant_id": "R109",
+      "matching_dishes": 3
+     },
+     {
+      "name": "Dosa Junction 97",
+      "dishes": [
+       {
+        "name": "Chole Bhature (Special)",
+        "price": 286,
+        "rating": 4.1,
+        "dish_id": "D2421",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 26,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.8,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R097",
+      "matching_dishes": 1
+     },
+     {
+      "name": "Dosa Co 25",
+      "dishes": [
+       {
+        "name": "Kadai Paneer",
+        "price": 272,
+        "rating": 3.9,
+        "dish_id": "D0604",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Kadai Paneer (Regular)",
+        "price": 272,
+        "rating": 3.2,
+        "dish_id": "D0618",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 26,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.6,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R025",
+      "matching_dishes": 2
+     }
+    ],
+    "total_dishes": 8,
+    "query_read_as": "\"spicy\" as spice level 3 or more; \"veg\" as vegetarian dishes",
+    "total_restaurants": 5,
+    "closed_restaurants": [
+     {
+      "name": "Sweet Junction 91",
+      "rating": 4.2,
+      "cuisine": "Chinese",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R091",
+      "matching_dishes": 2
+     }
+    ]
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D2114",
+    "quantity": 1
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Mysore Masala Dosa (Regular)",
+      "blocked": [],
+      "dish_id": "D2114",
+      "quantity": 1,
+      "line_total": 272,
+      "unit_price": 272
+     }
+    ],
+    "total": 272,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Sweet Corner 85",
+     "is_open": true,
+     "restaurant_id": "R085"
+    },
+    "eta_minutes": 20,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Mysore Masala Dosa (Regular)",
+      "dish_id": "D2114",
+      "quantity": 1,
+      "line_total": 272,
+      "unit_price": 272
+     }
+    ],
+    "total": 272,
+    "budget": null,
+    "address": "Bengaluru city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T15:54:23.376Z",
+    "restaurant": {
+     "name": "Sweet Corner 85",
+     "is_open": true,
+     "restaurant_id": "R085"
+    },
+    "eta_minutes": 20,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "e7933cfa-8781-45c9-a790-390096e6df31",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "e7933cfa-8781-45c9-a790-390096e6df31"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Mysore Masala Dosa (Regular)",
+       "dish_id": "D2114",
+       "quantity": 1,
+       "unit_price": 272
+      }
+     ],
+     "total": 272,
+     "status": "PLACED",
+     "address": "Bengaluru city centre",
+     "order_id": "e1c1199b-ed06-4078-94ba-83363148d923",
+     "placed_at": "2026-12-26T15:44:33.989Z",
+     "cancellable": true,
+     "eta_minutes": 20,
+     "cancelled_at": null,
+     "restaurant_id": "R085",
+     "restaurant_name": "Sweet Corner 85",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Bengaluru city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "at": "2026-12-26T15:44:09.169Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T15:44:28.592Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "e7933cfa-8781-45c9-a790-390096e6df31",
+    "total": 272,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T15:44:23.030Z",
+    "usedAt": "2026-12-26T15:44:34.364Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "e1c1199b-ed06-4078-94ba-83363148d923",
+    "confirmationId": "e7933cfa-8781-45c9-a790-390096e6df31",
+    "total": 272,
+    "address": "Bengaluru city centre",
+    "placedAt": "2026-12-26T15:44:33.989Z",
+    "items": [
+     {
+      "dish_id": "D2114",
+      "qty": 1,
+      "unit_price": 272
+     }
+    ]
+   }
+  ]
+ }
+}

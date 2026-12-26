@@ -1,0 +1,1069 @@
+{
+ "intentId": 7,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "a vegetarian dinner without dairy under 350",
+   "reply": "Chole Bhature from Chaat House 49 for ₹184 (delivery in about 56 minutes). Should I place this order for you?",
+   "error": null,
+   "ms": 20053,
+   "modelCalls": [
+    {
+     "ms": 1768,
+     "inputTokens": 2305,
+     "outputTokens": 30
+    },
+    {
+     "ms": 852,
+     "inputTokens": 2443,
+     "outputTokens": 24
+    },
+    {
+     "ms": 1551,
+     "inputTokens": 6976,
+     "outputTokens": 24
+    },
+    {
+     "ms": 1687,
+     "inputTokens": 7162,
+     "outputTokens": 10
+    },
+    {
+     "ms": 1852,
+     "inputTokens": 7415,
+     "outputTokens": 33
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed successfully for ₹184. Status: placed.",
+   "error": null,
+   "ms": 18016,
+   "modelCalls": [
+    {
+     "ms": 2790,
+     "inputTokens": 7516,
+     "outputTokens": 51
+    },
+    {
+     "ms": 1503,
+     "inputTokens": 7768,
+     "outputTokens": 49
+    },
+    {
+     "ms": 1300,
+     "inputTokens": 8011,
+     "outputTokens": 16
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "query": "dinner",
+    "max_price": 350
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "Not sold in Bengaluru: no dish name or restaurant there matches \"dinner\". No single filter is the cause; try fewer filters together.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "max_price": 350
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": true,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Biryani Express 31",
+      "dishes": [
+       {
+        "name": "Peanut Chikki (Special)",
+        "price": 124,
+        "rating": 4.5,
+        "dish_id": "D0756",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki",
+        "price": 124,
+        "rating": 3.9,
+        "dish_id": "D0754",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 40,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Combo)",
+        "price": 124,
+        "rating": 3.9,
+        "dish_id": "D0766",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Large)",
+        "price": 156,
+        "rating": 3.7,
+        "dish_id": "D0763",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Large)",
+        "price": 156,
+        "rating": 3.7,
+        "dish_id": "D0774",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "Desserts",
+      "is_open": true,
+      "restaurant_id": "R031",
+      "matching_dishes": 5
+     },
+     {
+      "name": "Chaat Hub 1",
+      "dishes": [
+       {
+        "name": "Idli Sambar (Combo)",
+        "price": 343,
+        "rating": 4.9,
+        "dish_id": "D0011",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Medu Vada",
+        "price": 286,
+        "rating": 4.8,
+        "dish_id": "D0007",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Masala Dosa (Combo)",
+        "price": 343,
+        "rating": 4.8,
+        "dish_id": "D0018",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Medu Vada",
+        "price": 343,
+        "rating": 4.7,
+        "dish_id": "D0006",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 43,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Rava Upma",
+        "price": 343,
+        "rating": 4.6,
+        "dish_id": "D0003",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R001",
+      "matching_dishes": 22
+     },
+     {
+      "name": "Sweet Corner 85",
+      "dishes": [
+       {
+        "name": "Medu Vada",
+        "price": 341,
+        "rating": 4.9,
+        "dish_id": "D2106",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Masala Dosa (Large)",
+        "price": 272,
+        "rating": 4.8,
+        "dish_id": "D2118",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 20,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Mysore Masala Dosa (Regular)",
+        "price": 272,
+        "rating": 4.7,
+        "dish_id": "D2114",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 20,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Masala Dosa",
+        "price": 272,
+        "rating": 4.6,
+        "dish_id": "D2101",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Masala Dosa (Regular)",
+        "price": 341,
+        "rating": 4.6,
+        "dish_id": "D2122",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R085",
+      "matching_dishes": 15
+     },
+     {
+      "name": "Tadka Cafe 73",
+      "dishes": [
+       {
+        "name": "Jeera Rice (Large)",
+        "price": 341,
+        "rating": 4.6,
+        "dish_id": "D1810",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Large)",
+        "price": 341,
+        "rating": 4.1,
+        "dish_id": "D1811",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 272,
+        "rating": 3.9,
+        "dish_id": "D1806",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 38,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Chole Bhature (Regular)",
+        "price": 272,
+        "rating": 3.9,
+        "dish_id": "D1821",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 43,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Chole Bhature (Regular)",
+        "price": 272,
+        "rating": 3.4,
+        "dish_id": "D1812",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 48,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R073",
+      "matching_dishes": 5
+     },
+     {
+      "name": "Urban Junction 109",
+      "dishes": [
+       {
+        "name": "Dabeli (Large)",
+        "price": 92,
+        "rating": 4.9,
+        "dish_id": "D2718",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut",
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 20,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Pani Puri (Special)",
+        "price": 92,
+        "rating": 4.7,
+        "dish_id": "D2721",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Vada Pav (Combo)",
+        "price": 115,
+        "rating": 4.7,
+        "dish_id": "D2713",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Bhel Puri",
+        "price": 138,
+        "rating": 4.5,
+        "dish_id": "D2703",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dabeli (Regular)",
+        "price": 92,
+        "rating": 4.4,
+        "dish_id": "D2722",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut",
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.4,
+      "cuisine": "Street Food",
+      "is_open": true,
+      "restaurant_id": "R109",
+      "matching_dishes": 17
+     },
+     {
+      "name": "Royal Co 19",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 286,
+        "rating": 4.5,
+        "dish_id": "D0455",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 44,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 228,
+        "rating": 4.4,
+        "dish_id": "D0453",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 54,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 286,
+        "rating": 4.4,
+        "dish_id": "D0452",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 39,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Manchurian (Large)",
+        "price": 286,
+        "rating": 4.4,
+        "dish_id": "D0457",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Hakka Noodles (Regular)",
+        "price": 286,
+        "rating": 4.1,
+        "dish_id": "D0472",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 1,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.4,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R019",
+      "matching_dishes": 13
+     },
+     {
+      "name": "Chaat House 49",
+      "dishes": [
+       {
+        "name": "Chole Bhature",
+        "price": 184,
+        "rating": 4.2,
+        "dish_id": "D1203",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 56,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Chole Bhature (Combo)",
+        "price": 231,
+        "rating": 4.1,
+        "dish_id": "D1209",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 56,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Jeera Rice (Large)",
+        "price": 277,
+        "rating": 3.8,
+        "dish_id": "D1211",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 51,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Large)",
+        "price": 184,
+        "rating": 3.6,
+        "dish_id": "D1222",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 56,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Chole Bhature (Special)",
+        "price": 184,
+        "rating": 3.3,
+        "dish_id": "D1221",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 44,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.1,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R049",
+      "matching_dishes": 7
+     },
+     {
+      "name": "Desi Cafe 55",
+      "dishes": [
+       {
+        "name": "Peanut Chikki (Regular)",
+        "price": 100,
+        "rating": 4.9,
+        "dish_id": "D1367",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 56,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Combo)",
+        "price": 100,
+        "rating": 4.7,
+        "dish_id": "D1363",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Large)",
+        "price": 151,
+        "rating": 3.7,
+        "dish_id": "D1370",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 49,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Combo)",
+        "price": 126,
+        "rating": 3.3,
+        "dish_id": "D1356",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 49,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4,
+      "cuisine": "Desserts",
+      "is_open": true,
+      "restaurant_id": "R055",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Urban Point 115",
+      "dishes": [
+       {
+        "name": "Veg Hakka Noodles (Combo)",
+        "price": 272,
+        "rating": 4.7,
+        "dish_id": "D2874",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 56,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Manchurian (Large)",
+        "price": 272,
+        "rating": 4.4,
+        "dish_id": "D2875",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 51,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Hakka Noodles (Special)",
+        "price": 272,
+        "rating": 4.2,
+        "dish_id": "D2859",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Manchurian (Regular)",
+        "price": 341,
+        "rating": 4,
+        "dish_id": "D2869",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Manchurian (Special)",
+        "price": 341,
+        "rating": 3.6,
+        "dish_id": "D2868",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 51,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.9,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R115",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Dosa Junction 97",
+      "dishes": [
+       {
+        "name": "Chole Bhature",
+        "price": 228,
+        "rating": 4.4,
+        "dish_id": "D2401",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Chole Bhature (Special)",
+        "price": 286,
+        "rating": 4.1,
+        "dish_id": "D2421",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 26,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Chole Bhature",
+        "price": 228,
+        "rating": 4,
+        "dish_id": "D2408",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Chole Bhature",
+        "price": 286,
+        "rating": 3.6,
+        "dish_id": "D2405",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Jeera Rice (Special)",
+        "price": 286,
+        "rating": 3.3,
+        "dish_id": "D2415",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.8,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R097",
+      "matching_dishes": 6
+     }
+    ],
+    "total_dishes": 169,
+    "query_read_as": null,
+    "total_restaurants": 18,
+    "closed_restaurants": [
+     {
+      "name": "Sweet Junction 91",
+      "rating": 4.2,
+      "cuisine": "Chinese",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R091",
+      "matching_dishes": 12
+     },
+     {
+      "name": "Spice Junction 13",
+      "rating": 3.6,
+      "cuisine": "Street Food",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R013",
+      "matching_dishes": 17
+     }
+    ]
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D1203"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Chole Bhature",
+      "blocked": [],
+      "dish_id": "D1203",
+      "quantity": 1,
+      "line_total": 184,
+      "unit_price": 184
+     }
+    ],
+    "total": 184,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Chaat House 49",
+     "is_open": true,
+     "restaurant_id": "R049"
+    },
+    "eta_minutes": 56,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Chole Bhature",
+      "dish_id": "D1203",
+      "quantity": 1,
+      "line_total": 184,
+      "unit_price": 184
+     }
+    ],
+    "total": 184,
+    "budget": null,
+    "address": "Bengaluru city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T16:02:51.898Z",
+    "restaurant": {
+     "name": "Chaat House 49",
+     "is_open": true,
+     "restaurant_id": "R049"
+    },
+    "eta_minutes": 56,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "7843c8f0-ae09-4244-8bc3-51887697bb8b",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "7843c8f0-ae09-4244-8bc3-51887697bb8b"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Chole Bhature",
+       "dish_id": "D1203",
+       "quantity": 1,
+       "unit_price": 184
+      }
+     ],
+     "total": 184,
+     "status": "PLACED",
+     "address": "Bengaluru city centre",
+     "order_id": "175d8ef9-48a7-4454-91c3-d2fb466fdea1",
+     "placed_at": "2026-12-26T15:53:51.931Z",
+     "cancellable": true,
+     "eta_minutes": 56,
+     "cancelled_at": null,
+     "restaurant_id": "R049",
+     "restaurant_name": "Chaat House 49",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "track_order",
+   "input": {
+    "order_id": "175d8ef9-48a7-4454-91c3-d2fb466fdea1"
+   },
+   "ok": true,
+   "output": {
+    "items": [
+     {
+      "name": "Chole Bhature",
+      "dish_id": "D1203",
+      "quantity": 1,
+      "unit_price": 184
+     }
+    ],
+    "total": 184,
+    "status": "PLACED",
+    "address": "Bengaluru city centre",
+    "order_id": "175d8ef9-48a7-4454-91c3-d2fb466fdea1",
+    "placed_at": "2026-12-26T15:53:51.931Z",
+    "cancellable": true,
+    "eta_minutes": 56,
+    "cancelled_at": null,
+    "restaurant_id": "R049",
+    "restaurant_name": "Chaat House 49",
+    "next_status_in_seconds": 27
+   }
+  }
+ ],
+ "db": {
+  "address": "Bengaluru city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "a vegetarian dinner without dairy under 350",
+    "at": "2026-12-26T15:52:35.604Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T15:53:42.382Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "7843c8f0-ae09-4244-8bc3-51887697bb8b",
+    "total": 184,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T15:52:51.378Z",
+    "usedAt": "2026-12-26T15:53:52.492Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "175d8ef9-48a7-4454-91c3-d2fb466fdea1",
+    "confirmationId": "7843c8f0-ae09-4244-8bc3-51887697bb8b",
+    "total": 184,
+    "address": "Bengaluru city centre",
+    "placedAt": "2026-12-26T15:53:51.931Z",
+    "items": [
+     {
+      "dish_id": "D1203",
+      "qty": 1,
+      "unit_price": 184
+     }
+    ]
+   }
+  ]
+ }
+}

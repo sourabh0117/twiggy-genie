@@ -1,0 +1,65 @@
+{
+ "intentId": 31,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "chinese food, I am allergic to soy",
+   "reply": "Bengaluru has matches for Chinese food, but your diet or allergies rule out every one (75 matching dishes are excluded because they contain soy or are not marked vegetarian).",
+   "error": null,
+   "ms": 12930,
+   "modelCalls": [
+    {
+     "ms": 2141,
+     "inputTokens": 2303,
+     "outputTokens": 22
+    },
+    {
+     "ms": 6123,
+     "inputTokens": 2487,
+     "outputTokens": 34
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "chinese",
+    "cuisine": "Chinese"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "blocked_for_user",
+     "message": "Bengaluru has matches for that, but the user's diet or allergies rule out every one. No single filter is the cause; try fewer filters together. 75 matching dish(es) are excluded by the user's diet or allergies (contains soy; not marked vegetarian). This cannot be turned off.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": "\"chinese\" as Chinese restaurants",
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  }
+ ],
+ "db": {
+  "address": "Bengaluru city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "chinese food, I am allergic to soy",
+    "at": "2026-12-26T16:27:41.608Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [],
+  "orders": []
+ }
+}

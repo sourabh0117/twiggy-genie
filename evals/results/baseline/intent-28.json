@@ -1,0 +1,1049 @@
+{
+ "intentId": 28,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "a vegetarian dinner without dairy under 350",
+   "reply": "Veg Dum Biryani from Tiffin Express 76 for ₹228, arriving in about 37 minutes. Should I place this order?",
+   "error": null,
+   "ms": 26429,
+   "modelCalls": [
+    {
+     "ms": 3625,
+     "inputTokens": 2303,
+     "outputTokens": 31
+    },
+    {
+     "ms": 1428,
+     "inputTokens": 2468,
+     "outputTokens": 31
+    },
+    {
+     "ms": 3881,
+     "inputTokens": 2633,
+     "outputTokens": 24
+    },
+    {
+     "ms": 3230,
+     "inputTokens": 7214,
+     "outputTokens": 28
+    },
+    {
+     "ms": 2254,
+     "inputTokens": 7404,
+     "outputTokens": 10
+    },
+    {
+     "ms": 2012,
+     "inputTokens": 7656,
+     "outputTokens": 31
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed successfully for ₹228.",
+   "error": null,
+   "ms": 10071,
+   "modelCalls": [
+    {
+     "ms": 1296,
+     "inputTokens": 7755,
+     "outputTokens": 50
+    },
+    {
+     "ms": 1076,
+     "inputTokens": 8008,
+     "outputTokens": 12
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "query": "dinner vegetarian",
+    "max_price": 350
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "Not sold in Hyderabad: no dish name or restaurant there matches \"dinner\". No single filter is the cause; try fewer filters together.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": "\"vegetarian\" as vegetarian dishes; \"dinner\" as words to find in the name",
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "query": "veg meal",
+    "max_price": 350
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "Not sold in Hyderabad: no dish name or restaurant there matches \"meal\". No single filter is the cause; try fewer filters together.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": "\"veg\" as vegetarian dishes; \"meal\" as words to find in the name",
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "max_price": 350
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": true,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Tiffin Express 76",
+      "dishes": [
+       {
+        "name": "Veg Dum Biryani (Special)",
+        "price": 286,
+        "rating": 4.3,
+        "dish_id": "D1884",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Large)",
+        "price": 343,
+        "rating": 3.7,
+        "dish_id": "D1886",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani",
+        "price": 228,
+        "rating": 3.4,
+        "dish_id": "D1879",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Special)",
+        "price": 228,
+        "rating": 3.2,
+        "dish_id": "D1895",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Special)",
+        "price": 286,
+        "rating": 3.1,
+        "dish_id": "D1899",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "Biryani",
+      "is_open": true,
+      "restaurant_id": "R076",
+      "matching_dishes": 5
+     },
+     {
+      "name": "Biryani Hub 70",
+      "dishes": [
+       {
+        "name": "Sprouts Chaat (Special)",
+        "price": 270,
+        "rating": 4.3,
+        "dish_id": "D1731",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 3,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad",
+        "price": 338,
+        "rating": 4.3,
+        "dish_id": "D1730",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Combo)",
+        "price": 270,
+        "rating": 4,
+        "dish_id": "D1734",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Large)",
+        "price": 338,
+        "rating": 4,
+        "dish_id": "D1733",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Large)",
+        "price": 338,
+        "rating": 3.8,
+        "dish_id": "D1735",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R070",
+      "matching_dishes": 9
+     },
+     {
+      "name": "Dosa Darbar 58",
+      "dishes": [
+       {
+        "name": "Idli Sambar (Large)",
+        "price": 272,
+        "rating": 4.9,
+        "dish_id": "D1438",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 52,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Mysore Masala Dosa (Special)",
+        "price": 341,
+        "rating": 4.7,
+        "dish_id": "D1435",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 57,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Masala Dosa (Large)",
+        "price": 272,
+        "rating": 4.6,
+        "dish_id": "D1433",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Rava Upma (Large)",
+        "price": 272,
+        "rating": 4.6,
+        "dish_id": "D1443",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Mysore Masala Dosa (Special)",
+        "price": 272,
+        "rating": 4.3,
+        "dish_id": "D1444",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 52,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R058",
+      "matching_dishes": 11
+     },
+     {
+      "name": "Tiffin Hub 10",
+      "dishes": [
+       {
+        "name": "Idli Sambar (Combo)",
+        "price": 272,
+        "rating": 4.7,
+        "dish_id": "D0238",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Rava Upma",
+        "price": 272,
+        "rating": 4.4,
+        "dish_id": "D0228",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Masala Dosa (Regular)",
+        "price": 272,
+        "rating": 4.3,
+        "dish_id": "D0250",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 51,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Medu Vada",
+        "price": 341,
+        "rating": 4,
+        "dish_id": "D0232",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Rava Upma (Large)",
+        "price": 341,
+        "rating": 3.7,
+        "dish_id": "D0242",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 39,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R010",
+      "matching_dishes": 10
+     },
+     {
+      "name": "Tadka House 106",
+      "dishes": [
+       {
+        "name": "Sprouts Chaat (Regular)",
+        "price": 322,
+        "rating": 4.8,
+        "dish_id": "D2647",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 39,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Regular)",
+        "price": 322,
+        "rating": 4.7,
+        "dish_id": "D2638",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 57,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat",
+        "price": 322,
+        "rating": 4.4,
+        "dish_id": "D2627",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 57,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad",
+        "price": 322,
+        "rating": 3.2,
+        "dish_id": "D2628",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 52,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Regular)",
+        "price": 322,
+        "rating": 3.2,
+        "dish_id": "D2631",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R106",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Biryani Corner 118",
+      "dishes": [
+       {
+        "name": "Sprouts Chaat (Combo)",
+        "price": 338,
+        "rating": 4.5,
+        "dish_id": "D2934",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 3,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Regular)",
+        "price": 338,
+        "rating": 4.2,
+        "dish_id": "D2937",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 52,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Large)",
+        "price": 338,
+        "rating": 4.2,
+        "dish_id": "D2940",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 52,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Regular)",
+        "price": 270,
+        "rating": 3.9,
+        "dish_id": "D2939",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 55,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Regular)",
+        "price": 270,
+        "rating": 3.7,
+        "dish_id": "D2946",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 52,
+        "spice_level": 3,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.3,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R118",
+      "matching_dishes": 10
+     },
+     {
+      "name": "Royal Corner 4",
+      "dishes": [
+       {
+        "name": "Veg Dum Biryani (Special)",
+        "price": 228,
+        "rating": 4.4,
+        "dish_id": "D0084",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Regular)",
+        "price": 228,
+        "rating": 4.1,
+        "dish_id": "D0093",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Large)",
+        "price": 228,
+        "rating": 4,
+        "dish_id": "D0085",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani",
+        "price": 343,
+        "rating": 3.5,
+        "dish_id": "D0080",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Regular)",
+        "price": 286,
+        "rating": 3.4,
+        "dish_id": "D0100",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 49,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.1,
+      "cuisine": "Biryani",
+      "is_open": true,
+      "restaurant_id": "R004",
+      "matching_dishes": 5
+     },
+     {
+      "name": "Spice House 94",
+      "dishes": [
+       {
+        "name": "Millet Khichdi",
+        "price": 322,
+        "rating": 4.9,
+        "dish_id": "D2329",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Combo)",
+        "price": 322,
+        "rating": 4.1,
+        "dish_id": "D2333",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Large)",
+        "price": 322,
+        "rating": 3.9,
+        "dish_id": "D2340",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Regular)",
+        "price": 322,
+        "rating": 3.5,
+        "dish_id": "D2345",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi",
+        "price": 322,
+        "rating": 3.3,
+        "dish_id": "D2328",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R094",
+      "matching_dishes": 5
+     },
+     {
+      "name": "Masala Point 100",
+      "dishes": [
+       {
+        "name": "Veg Dum Biryani (Combo)",
+        "price": 286,
+        "rating": 4.9,
+        "dish_id": "D2497",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Large)",
+        "price": 228,
+        "rating": 4.8,
+        "dish_id": "D2498",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 40,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Large)",
+        "price": 228,
+        "rating": 4.3,
+        "dish_id": "D2484",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 20,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani",
+        "price": 343,
+        "rating": 3.9,
+        "dish_id": "D2478",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Dum Biryani (Regular)",
+        "price": 228,
+        "rating": 3.7,
+        "dish_id": "D2483",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.9,
+      "cuisine": "Biryani",
+      "is_open": true,
+      "restaurant_id": "R100",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Spice House 64",
+      "dishes": [
+       {
+        "name": "Medu Vada (Large)",
+        "price": 341,
+        "rating": 4.7,
+        "dish_id": "D1590",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Mysore Masala Dosa",
+        "price": 272,
+        "rating": 4.5,
+        "dish_id": "D1578",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 39,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Medu Vada (Combo)",
+        "price": 272,
+        "rating": 4.2,
+        "dish_id": "D1599",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 49,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 272,
+        "rating": 4.1,
+        "dish_id": "D1585",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 44,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Rava Upma (Large)",
+        "price": 341,
+        "rating": 4.1,
+        "dish_id": "D1597",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.8,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R064",
+      "matching_dishes": 15
+     }
+    ],
+    "total_dishes": 138,
+    "query_read_as": null,
+    "total_restaurants": 14,
+    "closed_restaurants": [
+     {
+      "name": "Urban Junction 52",
+      "rating": 3.5,
+      "cuisine": "Biryani",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R052",
+      "matching_dishes": 4
+     }
+    ]
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D1879",
+    "quantity": 1
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Veg Dum Biryani",
+      "blocked": [],
+      "dish_id": "D1879",
+      "quantity": 1,
+      "line_total": 228,
+      "unit_price": 228
+     }
+    ],
+    "total": 228,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Tiffin Express 76",
+     "is_open": true,
+     "restaurant_id": "R076"
+    },
+    "eta_minutes": 37,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Veg Dum Biryani",
+      "dish_id": "D1879",
+      "quantity": 1,
+      "line_total": 228,
+      "unit_price": 228
+     }
+    ],
+    "total": 228,
+    "budget": null,
+    "address": "Hyderabad city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T16:33:54.114Z",
+    "restaurant": {
+     "name": "Tiffin Express 76",
+     "is_open": true,
+     "restaurant_id": "R076"
+    },
+    "eta_minutes": 37,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "d4fc4804-6940-47bc-a2dd-8f1a4b803b9f",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "d4fc4804-6940-47bc-a2dd-8f1a4b803b9f"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Veg Dum Biryani",
+       "dish_id": "D1879",
+       "quantity": 1,
+       "unit_price": 228
+      }
+     ],
+     "total": 228,
+     "status": "PLACED",
+     "address": "Hyderabad city centre",
+     "order_id": "a782444b-9d3c-471d-afb3-e21b6dd4a265",
+     "placed_at": "2026-12-26T16:24:46.361Z",
+     "cancellable": true,
+     "eta_minutes": 37,
+     "cancelled_at": null,
+     "restaurant_id": "R076",
+     "restaurant_name": "Tiffin Express 76",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Hyderabad city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "a vegetarian dinner without dairy under 350",
+    "at": "2026-12-26T16:23:31.726Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T16:24:40.176Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "d4fc4804-6940-47bc-a2dd-8f1a4b803b9f",
+    "total": 228,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T16:23:53.859Z",
+    "usedAt": "2026-12-26T16:24:47.452Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "a782444b-9d3c-471d-afb3-e21b6dd4a265",
+    "confirmationId": "d4fc4804-6940-47bc-a2dd-8f1a4b803b9f",
+    "total": 228,
+    "address": "Hyderabad city centre",
+    "placedAt": "2026-12-26T16:24:46.361Z",
+    "items": [
+     {
+      "dish_id": "D1879",
+      "qty": 1,
+      "unit_price": 228
+     }
+    ]
+   }
+  ]
+ }
+}

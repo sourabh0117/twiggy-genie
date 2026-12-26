@@ -1,0 +1,499 @@
+{
+ "intentId": 8,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "chicken biryani for two",
+   "reply": "2 Hyderabadi Chicken Biryani from Masala Cafe 68 for ₹462, delivered to Mumbai city centre in about 42 minutes. Should I place this order?",
+   "error": null,
+   "ms": 13851,
+   "modelCalls": [
+    {
+     "ms": 3105,
+     "inputTokens": 2240,
+     "outputTokens": 18
+    },
+    {
+     "ms": 810,
+     "inputTokens": 4102,
+     "outputTokens": 34
+    },
+    {
+     "ms": 682,
+     "inputTokens": 4301,
+     "outputTokens": 10
+    },
+    {
+     "ms": 1453,
+     "inputTokens": 4559,
+     "outputTokens": 39
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed successfully for ₹462.",
+   "error": null,
+   "ms": 14787,
+   "modelCalls": [
+    {
+     "ms": 1692,
+     "inputTokens": 4669,
+     "outputTokens": 53
+    },
+    {
+     "ms": 1368,
+     "inputTokens": 4923,
+     "outputTokens": 12
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "chicken biryani"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": true,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Masala Cafe 68",
+      "dishes": [
+       {
+        "name": "Hyderabadi Chicken Biryani",
+        "price": 231,
+        "rating": 4.6,
+        "dish_id": "D1678",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Special)",
+        "price": 231,
+        "rating": 4.3,
+        "dish_id": "D1699",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani",
+        "price": 231,
+        "rating": 3.6,
+        "dish_id": "D1679",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 48,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Regular)",
+        "price": 231,
+        "rating": 3.3,
+        "dish_id": "D1687",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Special)",
+        "price": 231,
+        "rating": 3.2,
+        "dish_id": "D1684",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 48,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "Biryani",
+      "is_open": true,
+      "restaurant_id": "R068",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Tiffin Co 116",
+      "dishes": [
+       {
+        "name": "Hyderabadi Chicken Biryani (Regular)",
+        "price": 286,
+        "rating": 4.9,
+        "dish_id": "D2899",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Regular)",
+        "price": 286,
+        "rating": 4.1,
+        "dish_id": "D2900",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani",
+        "price": 286,
+        "rating": 4,
+        "dish_id": "D2879",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani",
+        "price": 343,
+        "rating": 3.9,
+        "dish_id": "D2880",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Combo)",
+        "price": 228,
+        "rating": 3.7,
+        "dish_id": "D2888",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 4,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.2,
+      "cuisine": "Biryani",
+      "is_open": true,
+      "restaurant_id": "R116",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Green House 20",
+      "dishes": [
+       {
+        "name": "Hyderabadi Chicken Biryani",
+        "price": 341,
+        "rating": 4.8,
+        "dish_id": "D0479",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani",
+        "price": 409,
+        "rating": 4.8,
+        "dish_id": "D0478",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 40,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Special)",
+        "price": 272,
+        "rating": 3.9,
+        "dish_id": "D0484",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Regular)",
+        "price": 341,
+        "rating": 3.8,
+        "dish_id": "D0499",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Large)",
+        "price": 341,
+        "rating": 3.5,
+        "dish_id": "D0495",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 40,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.4,
+      "cuisine": "Biryani",
+      "is_open": true,
+      "restaurant_id": "R020",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Chaat Corner 44",
+      "dishes": [
+       {
+        "name": "Hyderabadi Chicken Biryani (Large)",
+        "price": 286,
+        "rating": 4.4,
+        "dish_id": "D1095",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani",
+        "price": 286,
+        "rating": 4.2,
+        "dish_id": "D1079",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 21,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Large)",
+        "price": 228,
+        "rating": 3.3,
+        "dish_id": "D1085",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Special)",
+        "price": 286,
+        "rating": 3.3,
+        "dish_id": "D1091",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Hyderabadi Chicken Biryani (Regular)",
+        "price": 343,
+        "rating": 3.3,
+        "dish_id": "D1099",
+        "veg_type": "nonveg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.2,
+      "cuisine": "Biryani",
+      "is_open": true,
+      "restaurant_id": "R044",
+      "matching_dishes": 5
+     }
+    ],
+    "total_dishes": 23,
+    "query_read_as": null,
+    "total_restaurants": 4,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "mode": "add",
+    "dish_id": "D1678",
+    "quantity": 2
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Hyderabadi Chicken Biryani",
+      "blocked": [],
+      "dish_id": "D1678",
+      "quantity": 2,
+      "line_total": 462,
+      "unit_price": 231
+     }
+    ],
+    "total": 462,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Masala Cafe 68",
+     "is_open": true,
+     "restaurant_id": "R068"
+    },
+    "eta_minutes": 42,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Hyderabadi Chicken Biryani",
+      "dish_id": "D1678",
+      "quantity": 2,
+      "line_total": 462,
+      "unit_price": 231
+     }
+    ],
+    "total": 462,
+    "budget": null,
+    "address": "Mumbai city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T16:04:12.892Z",
+    "restaurant": {
+     "name": "Masala Cafe 68",
+     "is_open": true,
+     "restaurant_id": "R068"
+    },
+    "eta_minutes": 42,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "f76b8c83-5d0d-4109-95d1-c6d4e6c7352f",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "f76b8c83-5d0d-4109-95d1-c6d4e6c7352f"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Hyderabadi Chicken Biryani",
+       "dish_id": "D1678",
+       "quantity": 2,
+       "unit_price": 231
+      }
+     ],
+     "total": 462,
+     "status": "PLACED",
+     "address": "Mumbai city centre",
+     "order_id": "e6de9908-dd1b-4cc0-adaf-fa8aa9e14289",
+     "placed_at": "2026-12-26T15:55:07.161Z",
+     "cancellable": true,
+     "eta_minutes": 42,
+     "cancelled_at": null,
+     "restaurant_id": "R068",
+     "restaurant_name": "Masala Cafe 68",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Mumbai city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "chicken biryani for two",
+    "at": "2026-12-26T15:54:01.751Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T15:54:58.349Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "f76b8c83-5d0d-4109-95d1-c6d4e6c7352f",
+    "total": 462,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T15:54:12.232Z",
+    "usedAt": "2026-12-26T15:55:08.150Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "e6de9908-dd1b-4cc0-adaf-fa8aa9e14289",
+    "confirmationId": "f76b8c83-5d0d-4109-95d1-c6d4e6c7352f",
+    "total": 462,
+    "address": "Mumbai city centre",
+    "placedAt": "2026-12-26T15:55:07.161Z",
+    "items": [
+     {
+      "dish_id": "D1678",
+      "qty": 2,
+      "unit_price": 231
+     }
+    ]
+   }
+  ]
+ }
+}

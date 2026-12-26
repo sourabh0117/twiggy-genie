@@ -1,0 +1,122 @@
+{
+ "intentId": 17,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "chinese food, I am allergic to soy",
+   "reply": "Pune has matches for Chinese food, but your diet and allergy settings (vegetarian and no soy) rule out every one of them. Would you like to try a different cuisine instead?",
+   "error": null,
+   "ms": 9533,
+   "modelCalls": [
+    {
+     "ms": 1197,
+     "inputTokens": 2301,
+     "outputTokens": 16
+    },
+    {
+     "ms": 1226,
+     "inputTokens": 2490,
+     "outputTokens": 36
+    }
+   ]
+  },
+  {
+   "said": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+   "reply": "Unfortunately, all the Chinese rice dishes in Pune contain soy or are not marked vegetarian, which conflicts with your diet and allergy preferences. Would you like to look at a different cuisine, like Italian or North Indian?",
+   "error": null,
+   "ms": 5718,
+   "modelCalls": [
+    {
+     "ms": 1157,
+     "inputTokens": 2557,
+     "outputTokens": 22
+    },
+    {
+     "ms": 1224,
+     "inputTokens": 2751,
+     "outputTokens": 42
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "cuisine": "chinese"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "blocked_for_user",
+     "message": "Pune has matches for that, but the user's diet or allergies rule out every one. Relaxing one of these would help: cuisine=\"chinese\". Ask the user before relaxing it. 125 matching dish(es) are excluded by the user's diet or allergies (contains soy; not marked vegetarian). This cannot be turned off.",
+     "removed_by": [
+      {
+       "filter": "cuisine=\"chinese\"",
+       "dishes_without_it": 280
+      }
+     ]
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "rice",
+    "cuisine": "chinese"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "blocked_for_user",
+     "message": "Pune has matches for \"rice\", but the user's diet or allergies rule out every one. Relaxing one of these would help: cuisine=\"chinese\". Ask the user before relaxing it. 42 matching dish(es) are excluded by the user's diet or allergies (not marked vegetarian; contains soy). This cannot be turned off.",
+     "removed_by": [
+      {
+       "filter": "cuisine=\"chinese\"",
+       "dishes_without_it": 20
+      }
+     ]
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  }
+ ],
+ "db": {
+  "address": "Pune city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "chinese food, I am allergic to soy",
+    "at": "2026-12-26T16:09:11.999Z"
+   },
+   {
+    "turn": 2,
+    "text": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+    "at": "2026-12-26T16:09:20.157Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [],
+  "orders": []
+ }
+}

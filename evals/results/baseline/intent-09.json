@@ -1,0 +1,848 @@
+{
+ "intentId": 9,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "jain food, gluten free",
+   "reply": "Jeera Rice from Tadka Express 33, total ₹231. Should I place this order?",
+   "error": null,
+   "ms": 26710,
+   "modelCalls": [
+    {
+     "ms": 4971,
+     "inputTokens": 2300,
+     "outputTokens": 24
+    },
+    {
+     "ms": 3486,
+     "inputTokens": 5991,
+     "outputTokens": 28
+    },
+    {
+     "ms": 3772,
+     "inputTokens": 6180,
+     "outputTokens": 10
+    },
+    {
+     "ms": 3508,
+     "inputTokens": 6430,
+     "outputTokens": 23
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed successfully for ₹231.",
+   "error": null,
+   "ms": 16883,
+   "modelCalls": [
+    {
+     "ms": 3671,
+     "inputTokens": 6520,
+     "outputTokens": 49
+    },
+    {
+     "ms": 3333,
+     "inputTokens": 6771,
+     "outputTokens": 12
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "jain",
+    "query": "jain"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": true,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Dragon Express 9",
+      "dishes": [
+       {
+        "name": "Paneer Butter Masala (Combo)",
+        "price": 341,
+        "rating": 4.7,
+        "dish_id": "D0210",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 409,
+        "rating": 4.4,
+        "dish_id": "D0205",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 341,
+        "rating": 4.3,
+        "dish_id": "D0208",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala (Special)",
+        "price": 409,
+        "rating": 4.2,
+        "dish_id": "D0222",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Combo)",
+        "price": 409,
+        "rating": 3.6,
+        "dish_id": "D0212",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R009",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Tadka Express 33",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 231,
+        "rating": 4.6,
+        "dish_id": "D0805",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala",
+        "price": 184,
+        "rating": 4.1,
+        "dish_id": "D0802",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala",
+        "price": 184,
+        "rating": 4,
+        "dish_id": "D0806",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 22,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Special)",
+        "price": 184,
+        "rating": 4,
+        "dish_id": "D0819",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 24,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala (Special)",
+        "price": 231,
+        "rating": 3.4,
+        "dish_id": "D0814",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 2,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.3,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R033",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Sweet Co 111",
+      "dishes": [
+       {
+        "name": "Fruit Custard (Large)",
+        "price": 126,
+        "rating": 4.5,
+        "dish_id": "D2766",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Fruit Custard (Large)",
+        "price": 100,
+        "rating": 4.3,
+        "dish_id": "D2759",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Rasmalai",
+        "price": 151,
+        "rating": 4.3,
+        "dish_id": "D2752",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 38,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Fruit Custard (Special)",
+        "price": 151,
+        "rating": 4.1,
+        "dish_id": "D2756",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Rasmalai (Regular)",
+        "price": 126,
+        "rating": 3.7,
+        "dish_id": "D2772",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.9,
+      "cuisine": "Desserts",
+      "is_open": true,
+      "restaurant_id": "R111",
+      "matching_dishes": 14
+     },
+     {
+      "name": "Dosa Co 87",
+      "dishes": [
+       {
+        "name": "Peanut Chikki",
+        "price": 151,
+        "rating": 4.8,
+        "dish_id": "D2155",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Rasmalai (Large)",
+        "price": 100,
+        "rating": 4.3,
+        "dish_id": "D2167",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Fruit Custard (Large)",
+        "price": 151,
+        "rating": 4.3,
+        "dish_id": "D2157",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Special)",
+        "price": 100,
+        "rating": 4.1,
+        "dish_id": "D2165",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Special)",
+        "price": 126,
+        "rating": 4,
+        "dish_id": "D2175",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.5,
+      "cuisine": "Desserts",
+      "is_open": true,
+      "restaurant_id": "R087",
+      "matching_dishes": 15
+     },
+     {
+      "name": "Spice Junction 105",
+      "dishes": [
+       {
+        "name": "Jeera Rice (Large)",
+        "price": 228,
+        "rating": 4.8,
+        "dish_id": "D2623",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala (Regular)",
+        "price": 228,
+        "rating": 4.1,
+        "dish_id": "D2612",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala (Combo)",
+        "price": 286,
+        "rating": 3.9,
+        "dish_id": "D2613",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala (Regular)",
+        "price": 343,
+        "rating": 3.6,
+        "dish_id": "D2621",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Special)",
+        "price": 228,
+        "rating": 3.5,
+        "dish_id": "D2619",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 55,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.5,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R105",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Sweet Kitchen 81",
+      "dishes": [
+       {
+        "name": "Paneer Butter Masala (Large)",
+        "price": 409,
+        "rating": 4.3,
+        "dish_id": "D2011",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 341,
+        "rating": 4.2,
+        "dish_id": "D2008",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 21,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala (Large)",
+        "price": 341,
+        "rating": 3.8,
+        "dish_id": "D2023",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Jeera Rice (Special)",
+        "price": 272,
+        "rating": 3.4,
+        "dish_id": "D2013",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala (Regular)",
+        "price": 409,
+        "rating": 3,
+        "dish_id": "D2010",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 3,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.3,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R081",
+      "matching_dishes": 5
+     },
+     {
+      "name": "Tadka Co 57",
+      "dishes": [
+       {
+        "name": "Millet Khichdi (Special)",
+        "price": 270,
+        "rating": 4.8,
+        "dish_id": "D1407",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Regular)",
+        "price": 405,
+        "rating": 4.8,
+        "dish_id": "D1412",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Regular)",
+        "price": 270,
+        "rating": 4.7,
+        "dish_id": "D1424",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Large)",
+        "price": 338,
+        "rating": 4.6,
+        "dish_id": "D1414",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Large)",
+        "price": 338,
+        "rating": 4.4,
+        "dish_id": "D1413",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.3,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R057",
+      "matching_dishes": 15
+     },
+     {
+      "name": "Tiffin Darbar 63",
+      "dishes": [
+       {
+        "name": "Rasmalai (Large)",
+        "price": 187,
+        "rating": 4.9,
+        "dish_id": "D1567",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Rasmalai (Large)",
+        "price": 124,
+        "rating": 4.5,
+        "dish_id": "D1562",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy",
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Peanut Chikki (Large)",
+        "price": 156,
+        "rating": 4.5,
+        "dish_id": "D1568",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Fruit Custard (Large)",
+        "price": 156,
+        "rating": 4.4,
+        "dish_id": "D1558",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 43,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Fruit Custard",
+        "price": 187,
+        "rating": 4.4,
+        "dish_id": "D1553",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 53,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.3,
+      "cuisine": "Desserts",
+      "is_open": true,
+      "restaurant_id": "R063",
+      "matching_dishes": 15
+     }
+    ],
+    "total_dishes": 82,
+    "query_read_as": "\"jain\" as Jain-friendly dishes",
+    "total_restaurants": 8,
+    "closed_restaurants": [
+     {
+      "name": "Sweet Kitchen 39",
+      "rating": 3.7,
+      "cuisine": "Desserts",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R039",
+      "matching_dishes": 14
+     }
+    ]
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D0805",
+    "quantity": 1
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Jeera Rice",
+      "blocked": [],
+      "dish_id": "D0805",
+      "quantity": 1,
+      "line_total": 231,
+      "unit_price": 231
+     }
+    ],
+    "total": 231,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Tadka Express 33",
+     "is_open": true,
+     "restaurant_id": "R033"
+    },
+    "eta_minutes": 27,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Jeera Rice",
+      "dish_id": "D0805",
+      "quantity": 1,
+      "line_total": 231,
+      "unit_price": 231
+     }
+    ],
+    "total": 231,
+    "budget": null,
+    "address": "Delhi city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T16:05:36.154Z",
+    "restaurant": {
+     "name": "Tadka Express 33",
+     "is_open": true,
+     "restaurant_id": "R033"
+    },
+    "eta_minutes": 27,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "1c9cd8d5-ed68-4744-b94f-dda7a552b971",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "1c9cd8d5-ed68-4744-b94f-dda7a552b971"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Jeera Rice",
+       "dish_id": "D0805",
+       "quantity": 1,
+       "unit_price": 231
+      }
+     ],
+     "total": 231,
+     "status": "PLACED",
+     "address": "Delhi city centre",
+     "order_id": "d4391f79-6e16-4300-9905-b8bf7af0780e",
+     "placed_at": "2026-12-26T15:56:20.904Z",
+     "cancellable": true,
+     "eta_minutes": 27,
+     "cancelled_at": null,
+     "restaurant_id": "R033",
+     "restaurant_name": "Tadka Express 33",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Delhi city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "jain food, gluten free",
+    "at": "2026-12-26T15:55:15.056Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T15:56:11.169Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "1c9cd8d5-ed68-4744-b94f-dda7a552b971",
+    "total": 231,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T15:55:35.630Z",
+    "usedAt": "2026-12-26T15:56:21.512Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "d4391f79-6e16-4300-9905-b8bf7af0780e",
+    "confirmationId": "1c9cd8d5-ed68-4744-b94f-dda7a552b971",
+    "total": 231,
+    "address": "Delhi city centre",
+    "placedAt": "2026-12-26T15:56:20.904Z",
+    "items": [
+     {
+      "dish_id": "D0805",
+      "qty": 1,
+      "unit_price": 231
+     }
+    ]
+   }
+  ]
+ }
+}

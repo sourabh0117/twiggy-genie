@@ -1,0 +1,645 @@
+{
+ "intentId": 4,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "something nice",
+   "reply": "Paneer Butter Masala (Combo) from Dragon Express 9 for ₹341. Delivery to Delhi city centre in about 32 minutes. Shall I place this order?",
+   "error": null,
+   "ms": 21025,
+   "modelCalls": [
+    {
+     "ms": 1337,
+     "inputTokens": 2236,
+     "outputTokens": 14
+    },
+    {
+     "ms": 3815,
+     "inputTokens": 4674,
+     "outputTokens": 28
+    },
+    {
+     "ms": 4347,
+     "inputTokens": 4866,
+     "outputTokens": 10
+    },
+    {
+     "ms": 2885,
+     "inputTokens": 5120,
+     "outputTokens": 37
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed for ₹341.",
+   "error": null,
+   "ms": 16523,
+   "modelCalls": [
+    {
+     "ms": 3854,
+     "inputTokens": 5227,
+     "outputTokens": 50
+    },
+    {
+     "ms": 4502,
+     "inputTokens": 5480,
+     "outputTokens": 11
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "limit": 5
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": true,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Spice Kitchen 15",
+      "dishes": [
+       {
+        "name": "Veg Thali (Coastal) (Large)",
+        "price": 395,
+        "rating": 4.2,
+        "dish_id": "D0362",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Thali (Coastal) (Special)",
+        "price": 592,
+        "rating": 4.2,
+        "dish_id": "D0356",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Thali (Coastal) (Regular)",
+        "price": 395,
+        "rating": 3.7,
+        "dish_id": "D0367",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Thali (Coastal)",
+        "price": 494,
+        "rating": 3.7,
+        "dish_id": "D0351",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Veg Thali (Coastal) (Special)",
+        "price": 395,
+        "rating": 3.6,
+        "dish_id": "D0363",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "Seafood",
+      "is_open": true,
+      "restaurant_id": "R015",
+      "matching_dishes": 6
+     },
+     {
+      "name": "Dosa Cafe 21",
+      "dishes": [
+       {
+        "name": "Pav Bhaji (Regular)",
+        "price": 92,
+        "rating": 4.9,
+        "dish_id": "D0522",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Vada Pav",
+        "price": 92,
+        "rating": 4.8,
+        "dish_id": "D0505",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Bhel Puri (Special)",
+        "price": 92,
+        "rating": 4.7,
+        "dish_id": "D0525",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dabeli (Regular)",
+        "price": 115,
+        "rating": 4.7,
+        "dish_id": "D0517",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut",
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Bhel Puri (Regular)",
+        "price": 138,
+        "rating": 4.7,
+        "dish_id": "D0508",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 3,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "Street Food",
+      "is_open": true,
+      "restaurant_id": "R021",
+      "matching_dishes": 21
+     },
+     {
+      "name": "Dragon Express 9",
+      "dishes": [
+       {
+        "name": "Aloo Paratha (Large)",
+        "price": 341,
+        "rating": 4.9,
+        "dish_id": "D0224",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 47,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Kadai Paneer (Regular)",
+        "price": 409,
+        "rating": 4.9,
+        "dish_id": "D0218",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Paneer Butter Masala (Combo)",
+        "price": 341,
+        "rating": 4.7,
+        "dish_id": "D0210",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 32,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Aloo Paratha",
+        "price": 341,
+        "rating": 4.6,
+        "dish_id": "D0204",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 40,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dal Makhani",
+        "price": 409,
+        "rating": 4.5,
+        "dish_id": "D0203",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 0,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R009",
+      "matching_dishes": 20
+     },
+     {
+      "name": "Chaat Corner 45",
+      "dishes": [
+       {
+        "name": "Pav Bhaji (Combo)",
+        "price": 204,
+        "rating": 4.8,
+        "dish_id": "D1109",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dabeli",
+        "price": 136,
+        "rating": 4.7,
+        "dish_id": "D1102",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut",
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Bhel Puri (Special)",
+        "price": 170,
+        "rating": 4.7,
+        "dish_id": "D1123",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dabeli",
+        "price": 204,
+        "rating": 4.6,
+        "dish_id": "D1101",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut",
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 26,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Vada Pav (Large)",
+        "price": 136,
+        "rating": 4.5,
+        "dish_id": "D1118",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.4,
+      "cuisine": "Street Food",
+      "is_open": true,
+      "restaurant_id": "R045",
+      "matching_dishes": 21
+     },
+     {
+      "name": "Tadka Express 33",
+      "dishes": [
+       {
+        "name": "Dal Makhani",
+        "price": 184,
+        "rating": 4.6,
+        "dish_id": "D0801",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 24,
+        "spice_level": 0,
+        "jain_friendly": false
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 231,
+        "rating": 4.6,
+        "dish_id": "D0805",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Aloo Paratha (Combo)",
+        "price": 231,
+        "rating": 4.6,
+        "dish_id": "D0815",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 22,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dal Makhani (Large)",
+        "price": 184,
+        "rating": 4.5,
+        "dish_id": "D0817",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 27,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Kadai Paneer",
+        "price": 277,
+        "rating": 4.4,
+        "dish_id": "D0808",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.3,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R033",
+      "matching_dishes": 20
+     }
+    ],
+    "total_dishes": 319,
+    "query_read_as": null,
+    "total_restaurants": 18,
+    "closed_restaurants": [
+     {
+      "name": "Dragon Corner 117",
+      "rating": 3.8,
+      "cuisine": "Street Food",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R117",
+      "matching_dishes": 21
+     },
+     {
+      "name": "Sweet Kitchen 39",
+      "rating": 3.7,
+      "cuisine": "Desserts",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R039",
+      "matching_dishes": 20
+     }
+    ]
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D0210",
+    "quantity": 1
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Paneer Butter Masala (Combo)",
+      "blocked": [],
+      "dish_id": "D0210",
+      "quantity": 1,
+      "line_total": 341,
+      "unit_price": 341
+     }
+    ],
+    "total": 341,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Dragon Express 9",
+     "is_open": true,
+     "restaurant_id": "R009"
+    },
+    "eta_minutes": 32,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Paneer Butter Masala (Combo)",
+      "dish_id": "D0210",
+      "quantity": 1,
+      "line_total": 341,
+      "unit_price": 341
+     }
+    ],
+    "total": 341,
+    "budget": null,
+    "address": "Delhi city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T15:58:16.352Z",
+    "restaurant": {
+     "name": "Dragon Express 9",
+     "is_open": true,
+     "restaurant_id": "R009"
+    },
+    "eta_minutes": 32,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "34b49d8b-0a5d-4f2b-94b5-bacfce1419a4",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "34b49d8b-0a5d-4f2b-94b5-bacfce1419a4"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Paneer Butter Masala (Combo)",
+       "dish_id": "D0210",
+       "quantity": 1,
+       "unit_price": 341
+      }
+     ],
+     "total": 341,
+     "status": "PLACED",
+     "address": "Delhi city centre",
+     "order_id": "04043206-3f39-4db0-bd9c-14f5af38cd97",
+     "placed_at": "2026-12-26T15:49:04.236Z",
+     "cancellable": true,
+     "eta_minutes": 32,
+     "cancelled_at": null,
+     "restaurant_id": "R009",
+     "restaurant_name": "Dragon Express 9",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Delhi city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "something nice",
+    "at": "2026-12-26T15:48:00.045Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T15:48:55.497Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "34b49d8b-0a5d-4f2b-94b5-bacfce1419a4",
+    "total": 341,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T15:48:15.732Z",
+    "usedAt": "2026-12-26T15:49:04.720Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "04043206-3f39-4db0-bd9c-14f5af38cd97",
+    "confirmationId": "34b49d8b-0a5d-4f2b-94b5-bacfce1419a4",
+    "total": 341,
+    "address": "Delhi city centre",
+    "placedAt": "2026-12-26T15:49:04.236Z",
+    "items": [
+     {
+      "dish_id": "D0210",
+      "qty": 1,
+      "unit_price": 341
+     }
+    ]
+   }
+  ]
+ }
+}

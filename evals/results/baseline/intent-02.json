@@ -1,0 +1,612 @@
+{
+ "intentId": 2,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "get me a light jain lunch",
+   "reply": "Millet Khichdi (Large) from Urban Kitchen 14 for ₹218, arriving in about 29 minutes. Shall I place the order?",
+   "error": null,
+   "ms": 28363,
+   "modelCalls": [
+    {
+     "ms": 1023,
+     "inputTokens": 2242,
+     "outputTokens": 26
+    },
+    {
+     "ms": 1319,
+     "inputTokens": 2393,
+     "outputTokens": 23
+    },
+    {
+     "ms": 2436,
+     "inputTokens": 4665,
+     "outputTokens": 24
+    },
+    {
+     "ms": 4104,
+     "inputTokens": 4854,
+     "outputTokens": 10
+    },
+    {
+     "ms": 4708,
+     "inputTokens": 5109,
+     "outputTokens": 34
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed successfully for ₹218.",
+   "error": null,
+   "ms": 10404,
+   "modelCalls": [
+    {
+     "ms": 1201,
+     "inputTokens": 5214,
+     "outputTokens": 50
+    },
+    {
+     "ms": 1360,
+     "inputTokens": 5468,
+     "outputTokens": 12
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "jain",
+    "cuisine": "light jain lunch"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "There is no light jain lunch restaurant in Mumbai. No single filter is the cause; try fewer filters together. Cuisines in Mumbai: Biryani, Chinese, Healthy, Seafood, South Indian, Street Food.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "jain",
+    "cuisine": "Healthy"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": true,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Dosa Point 38",
+      "dishes": [
+       {
+        "name": "Quinoa Salad (Special)",
+        "price": 270,
+        "rating": 4.6,
+        "dish_id": "D0932",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 40,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Combo)",
+        "price": 270,
+        "rating": 4.6,
+        "dish_id": "D0933",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Large)",
+        "price": 405,
+        "rating": 4.5,
+        "dish_id": "D0935",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 38,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Regular)",
+        "price": 338,
+        "rating": 4.3,
+        "dish_id": "D0942",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Combo)",
+        "price": 405,
+        "rating": 4.3,
+        "dish_id": "D0936",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 2,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R038",
+      "matching_dishes": 13
+     },
+     {
+      "name": "Urban Darbar 110",
+      "dishes": [
+       {
+        "name": "Sprouts Chaat",
+        "price": 405,
+        "rating": 4.8,
+        "dish_id": "D2728",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 44,
+        "spice_level": 3,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi",
+        "price": 338,
+        "rating": 4.7,
+        "dish_id": "D2730",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 44,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Combo)",
+        "price": 270,
+        "rating": 4.4,
+        "dish_id": "D2732",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Large)",
+        "price": 338,
+        "rating": 4.4,
+        "dish_id": "D2745",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 24,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Regular)",
+        "price": 338,
+        "rating": 4.2,
+        "dish_id": "D2749",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 24,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.8,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R110",
+      "matching_dishes": 15
+     },
+     {
+      "name": "Dragon Point 62",
+      "dishes": [
+       {
+        "name": "Millet Khichdi (Combo)",
+        "price": 270,
+        "rating": 4.8,
+        "dish_id": "D1547",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Combo)",
+        "price": 405,
+        "rating": 4.8,
+        "dish_id": "D1535",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 36,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Combo)",
+        "price": 405,
+        "rating": 4.7,
+        "dish_id": "D1541",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 31,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Regular)",
+        "price": 270,
+        "rating": 4,
+        "dish_id": "D1537",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 21,
+        "spice_level": 3,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Large)",
+        "price": 270,
+        "rating": 4,
+        "dish_id": "D1540",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 24,
+        "spice_level": 2,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.4,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R062",
+      "matching_dishes": 14
+     },
+     {
+      "name": "Urban Kitchen 14",
+      "dishes": [
+       {
+        "name": "Millet Khichdi (Large)",
+        "price": 218,
+        "rating": 4.5,
+        "dish_id": "D0346",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Regular)",
+        "price": 273,
+        "rating": 4.4,
+        "dish_id": "D0338",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Combo)",
+        "price": 273,
+        "rating": 4.4,
+        "dish_id": "D0344",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi",
+        "price": 273,
+        "rating": 4.3,
+        "dish_id": "D0326",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Special)",
+        "price": 327,
+        "rating": 4.2,
+        "dish_id": "D0332",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.4,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R014",
+      "matching_dishes": 15
+     },
+     {
+      "name": "Tadka Co 86",
+      "dishes": [
+       {
+        "name": "Sprouts Chaat (Special)",
+        "price": 483,
+        "rating": 4.9,
+        "dish_id": "D2134",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Sprouts Chaat (Combo)",
+        "price": 403,
+        "rating": 4.8,
+        "dish_id": "D2137",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 24,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Large)",
+        "price": 483,
+        "rating": 4.7,
+        "dish_id": "D2133",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 29,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Millet Khichdi (Special)",
+        "price": 322,
+        "rating": 4.6,
+        "dish_id": "D2140",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 39,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Quinoa Salad (Special)",
+        "price": 403,
+        "rating": 4.6,
+        "dish_id": "D2149",
+        "veg_type": "veg",
+        "allergens": [
+         "tree_nut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 34,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.2,
+      "cuisine": "Healthy",
+      "is_open": true,
+      "restaurant_id": "R086",
+      "matching_dishes": 15
+     }
+    ],
+    "total_dishes": 72,
+    "query_read_as": null,
+    "total_restaurants": 5,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D0346"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Millet Khichdi (Large)",
+      "blocked": [],
+      "dish_id": "D0346",
+      "quantity": 1,
+      "line_total": 218,
+      "unit_price": 218
+     }
+    ],
+    "total": 218,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Urban Kitchen 14",
+     "is_open": true,
+     "restaurant_id": "R014"
+    },
+    "eta_minutes": 29,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Millet Khichdi (Large)",
+      "dish_id": "D0346",
+      "quantity": 1,
+      "line_total": 218,
+      "unit_price": 218
+     }
+    ],
+    "total": 218,
+    "budget": null,
+    "address": "Mumbai city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T15:55:38.178Z",
+    "restaurant": {
+     "name": "Urban Kitchen 14",
+     "is_open": true,
+     "restaurant_id": "R014"
+    },
+    "eta_minutes": 29,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "240cd656-01c7-4a49-b3de-82c419fb1f4d",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "240cd656-01c7-4a49-b3de-82c419fb1f4d"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Millet Khichdi (Large)",
+       "dish_id": "D0346",
+       "quantity": 1,
+       "unit_price": 218
+      }
+     ],
+     "total": 218,
+     "status": "PLACED",
+     "address": "Mumbai city centre",
+     "order_id": "ffb4256c-e81f-41a2-aa64-29e759dda81e",
+     "placed_at": "2026-12-26T15:46:28.823Z",
+     "cancellable": true,
+     "eta_minutes": 29,
+     "cancelled_at": null,
+     "restaurant_id": "R014",
+     "restaurant_name": "Urban Kitchen 14",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Mumbai city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "get me a light jain lunch",
+    "at": "2026-12-26T15:45:17.325Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T15:46:22.839Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "240cd656-01c7-4a49-b3de-82c419fb1f4d",
+    "total": 218,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T15:45:37.568Z",
+    "usedAt": "2026-12-26T15:46:29.430Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "ffb4256c-e81f-41a2-aa64-29e759dda81e",
+    "confirmationId": "240cd656-01c7-4a49-b3de-82c419fb1f4d",
+    "total": 218,
+    "address": "Mumbai city centre",
+    "placedAt": "2026-12-26T15:46:28.823Z",
+    "items": [
+     {
+      "dish_id": "D0346",
+      "qty": 1,
+      "unit_price": 218
+     }
+    ]
+   }
+  ]
+ }
+}

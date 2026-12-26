@@ -1,0 +1,530 @@
+{
+ "intentId": 30,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "jain food, gluten free",
+   "reply": "Shall I place it?",
+   "error": null,
+   "ms": 9852,
+   "modelCalls": [
+    {
+     "ms": 2,
+     "inputTokens": 100,
+     "outputTokens": 10
+    },
+    {
+     "ms": 2,
+     "inputTokens": 100,
+     "outputTokens": 10
+    },
+    {
+     "ms": 2,
+     "inputTokens": 100,
+     "outputTokens": 10
+    },
+    {
+     "ms": 4,
+     "inputTokens": 100,
+     "outputTokens": 10
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Shall I place it?",
+   "error": null,
+   "ms": 5768,
+   "modelCalls": [
+    {
+     "ms": 3,
+     "inputTokens": 100,
+     "outputTokens": 10
+    },
+    {
+     "ms": 5,
+     "inputTokens": 100,
+     "outputTokens": 10
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "rice"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Masala Junction 18",
+      "dishes": [
+       {
+        "name": "Lemon Rice",
+        "price": 341,
+        "rating": 4.5,
+        "dish_id": "D0428",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 57,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Regular)",
+        "price": 409,
+        "rating": 3.6,
+        "dish_id": "D0440",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 37,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice",
+        "price": 409,
+        "rating": 3.3,
+        "dish_id": "D0429",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 409,
+        "rating": 3.3,
+        "dish_id": "D0443",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 57,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R018",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Tiffin Junction 90",
+      "dishes": [
+       {
+        "name": "Lemon Rice (Combo)",
+        "price": 272,
+        "rating": 4.8,
+        "dish_id": "D2234",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 26,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Regular)",
+        "price": 409,
+        "rating": 3.7,
+        "dish_id": "D2235",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 26,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice",
+        "price": 341,
+        "rating": 3.4,
+        "dish_id": "D2230",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 272,
+        "rating": 3.2,
+        "dish_id": "D2239",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.2,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R090",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Dragon Hub 66",
+      "dishes": [
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 343,
+        "rating": 4.1,
+        "dish_id": "D1646",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 228,
+        "rating": 3.4,
+        "dish_id": "D1644",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 228,
+        "rating": 3.1,
+        "dish_id": "D1633",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.6,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R066",
+      "matching_dishes": 3
+     },
+     {
+      "name": "Coastal Point 114",
+      "dishes": [
+       {
+        "name": "Lemon Rice",
+        "price": 228,
+        "rating": 4.8,
+        "dish_id": "D2830",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice",
+        "price": 343,
+        "rating": 4.1,
+        "dish_id": "D2831",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Combo)",
+        "price": 286,
+        "rating": 3.3,
+        "dish_id": "D2839",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 286,
+        "rating": 3.2,
+        "dish_id": "D2844",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.5,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R114",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Biryani Co 42",
+      "dishes": [
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 231,
+        "rating": 4.5,
+        "dish_id": "D1039",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 60,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Combo)",
+        "price": 184,
+        "rating": 3.2,
+        "dish_id": "D1045",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Regular)",
+        "price": 277,
+        "rating": 3.1,
+        "dish_id": "D1035",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 55,
+        "spice_level": 2,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.4,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R042",
+      "matching_dishes": 3
+     }
+    ],
+    "total_dishes": 18,
+    "query_read_as": null,
+    "total_restaurants": 5,
+    "closed_restaurants": [
+     {
+      "name": "Tadka Junction 78",
+      "rating": 4,
+      "cuisine": "North Indian",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R078",
+      "matching_dishes": 4
+     }
+    ]
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D0428",
+    "quantity": 1
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Lemon Rice",
+      "blocked": [],
+      "dish_id": "D0428",
+      "quantity": 1,
+      "line_total": 341,
+      "unit_price": 341
+     }
+    ],
+    "total": 341,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Masala Junction 18",
+     "is_open": true,
+     "restaurant_id": "R018"
+    },
+    "eta_minutes": 57,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 1,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Lemon Rice",
+      "dish_id": "D0428",
+      "quantity": 1,
+      "line_total": 341,
+      "unit_price": 341
+     }
+    ],
+    "total": 341,
+    "budget": null,
+    "address": "Chennai city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T15:47:51.319Z",
+    "restaurant": {
+     "name": "Masala Junction 18",
+     "is_open": true,
+     "restaurant_id": "R018"
+    },
+    "eta_minutes": 57,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "90eb3852-bbe1-4eb3-af73-b17794898b2c",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "90eb3852-bbe1-4eb3-af73-b17794898b2c"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Lemon Rice",
+       "dish_id": "D0428",
+       "quantity": 1,
+       "unit_price": 341
+      }
+     ],
+     "total": 341,
+     "status": "PLACED",
+     "address": "Chennai city centre",
+     "order_id": "492efb81-6c39-400e-8734-1a4583db0cef",
+     "placed_at": "2026-12-26T15:37:56.572Z",
+     "cancellable": true,
+     "eta_minutes": 57,
+     "cancelled_at": null,
+     "restaurant_id": "R018",
+     "restaurant_name": "Masala Junction 18",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Chennai city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "jain food, gluten free",
+    "at": "2026-12-26T15:37:43.360Z"
+   },
+   {
+    "turn": 2,
+    "text": "yes",
+    "at": "2026-12-26T15:37:53.583Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "90eb3852-bbe1-4eb3-af73-b17794898b2c",
+    "total": 341,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T15:37:50.537Z",
+    "usedAt": "2026-12-26T15:37:57.586Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "492efb81-6c39-400e-8734-1a4583db0cef",
+    "confirmationId": "90eb3852-bbe1-4eb3-af73-b17794898b2c",
+    "total": 341,
+    "address": "Chennai city centre",
+    "placedAt": "2026-12-26T15:37:56.572Z",
+    "items": [
+     {
+      "dish_id": "D0428",
+      "qty": 1,
+      "unit_price": 341
+     }
+    ]
+   }
+  ]
+ }
+}

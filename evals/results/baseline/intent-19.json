@@ -1,0 +1,519 @@
+{
+ "intentId": 19,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "egg fried rice please",
+   "reply": "Bengaluru has matches for egg fried rice, but they are all blocked because you have an egg allergy. Would you like to search for a different dish instead?",
+   "error": null,
+   "ms": 5506,
+   "modelCalls": [
+    {
+     "ms": 886,
+     "inputTokens": 2242,
+     "outputTokens": 18
+    },
+    {
+     "ms": 988,
+     "inputTokens": 2436,
+     "outputTokens": 32
+    }
+   ]
+  },
+  {
+   "said": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+   "reply": "Schezwan Fried Rice from Royal Co 19 for ₹286. Shall I place the order?",
+   "error": null,
+   "ms": 17889,
+   "modelCalls": [
+    {
+     "ms": 3947,
+     "inputTokens": 2499,
+     "outputTokens": 22
+    },
+    {
+     "ms": 3719,
+     "inputTokens": 2642,
+     "outputTokens": 18
+    },
+    {
+     "ms": 858,
+     "inputTokens": 3904,
+     "outputTokens": 34
+    },
+    {
+     "ms": 779,
+     "inputTokens": 4100,
+     "outputTokens": 10
+    },
+    {
+     "ms": 923,
+     "inputTokens": 4351,
+     "outputTokens": 23
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed for ₹286.",
+   "error": null,
+   "ms": 21082,
+   "modelCalls": [
+    {
+     "ms": 3566,
+     "inputTokens": 4442,
+     "outputTokens": 48
+    },
+    {
+     "ms": 3054,
+     "inputTokens": 0,
+     "outputTokens": 0,
+     "error": {
+      "status": 503,
+      "name": "AI_APICallError",
+      "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+     }
+    },
+    {
+     "ms": 2649,
+     "inputTokens": 4694,
+     "outputTokens": 11
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "egg fried rice"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "blocked_for_user",
+     "message": "Bengaluru has matches for \"egg fried rice\", but the user's diet or allergies rule out every one. Relaxing one of these would help: query=\"egg fried rice\". Ask the user before relaxing it. 12 matching dish(es) are excluded by the user's diet or allergies (contains egg). This cannot be turned off.",
+     "removed_by": [
+      {
+       "filter": "query=\"egg fried rice\"",
+       "dishes_without_it": 401
+      }
+     ]
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "rice",
+    "cuisine": "vegetarian"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "There is no vegetarian restaurant in Bengaluru. No single filter is the cause; try fewer filters together. Cuisines in Bengaluru: Chinese, Desserts, North Indian, South Indian, Street Food.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "veg fried rice"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Royal Co 19",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 286,
+        "rating": 4.5,
+        "dish_id": "D0455",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 44,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 228,
+        "rating": 4.4,
+        "dish_id": "D0453",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 54,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 286,
+        "rating": 4.4,
+        "dish_id": "D0452",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 39,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Special)",
+        "price": 228,
+        "rating": 3.9,
+        "dish_id": "D0459",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 42,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.4,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R019",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Urban Point 115",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice (Regular)",
+        "price": 409,
+        "rating": 4.5,
+        "dish_id": "D2858",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice",
+        "price": 409,
+        "rating": 4.2,
+        "dish_id": "D2853",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Large)",
+        "price": 409,
+        "rating": 4.2,
+        "dish_id": "D2861",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Regular)",
+        "price": 272,
+        "rating": 3.5,
+        "dish_id": "D2857",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 56,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.9,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R115",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Dragon Hub 67",
+      "dishes": [
+       {
+        "name": "Schezwan Fried Rice (Regular)",
+        "price": 272,
+        "rating": 4.5,
+        "dish_id": "D1669",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 43,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Regular)",
+        "price": 341,
+        "rating": 4.4,
+        "dish_id": "D1665",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 5,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Combo)",
+        "price": 272,
+        "rating": 3.6,
+        "dish_id": "D1672",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 53,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Schezwan Fried Rice (Combo)",
+        "price": 341,
+        "rating": 3.2,
+        "dish_id": "D1667",
+        "veg_type": "veg",
+        "allergens": [
+         "soy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 53,
+        "spice_level": 5,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 3.6,
+      "cuisine": "Chinese",
+      "is_open": true,
+      "restaurant_id": "R067",
+      "matching_dishes": 4
+     }
+    ],
+    "total_dishes": 12,
+    "query_read_as": "\"veg\" as vegetarian dishes; \"fried rice\" as words to find in the name",
+    "total_restaurants": 3,
+    "closed_restaurants": [
+     {
+      "name": "Sweet Junction 91",
+      "rating": 4.2,
+      "cuisine": "Chinese",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R091",
+      "matching_dishes": 4
+     }
+    ]
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "add_to_cart",
+   "input": {
+    "mode": "set",
+    "dish_id": "D0455",
+    "quantity": 1
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Schezwan Fried Rice",
+      "blocked": [],
+      "dish_id": "D0455",
+      "quantity": 1,
+      "line_total": 286,
+      "unit_price": 286
+     }
+    ],
+    "total": 286,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Royal Co 19",
+     "is_open": true,
+     "restaurant_id": "R019"
+    },
+    "eta_minutes": 44,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Schezwan Fried Rice",
+      "dish_id": "D0455",
+      "quantity": 1,
+      "line_total": 286,
+      "unit_price": 286
+     }
+    ],
+    "total": 286,
+    "budget": null,
+    "address": "Bengaluru city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T16:21:53.726Z",
+    "restaurant": {
+     "name": "Royal Co 19",
+     "is_open": true,
+     "restaurant_id": "R019"
+    },
+    "eta_minutes": 44,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "3ffcd39c-a3be-487a-b10e-b53257bdb3d7",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 3,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "3ffcd39c-a3be-487a-b10e-b53257bdb3d7"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Schezwan Fried Rice",
+       "dish_id": "D0455",
+       "quantity": 1,
+       "unit_price": 286
+      }
+     ],
+     "total": 286,
+     "status": "PLACED",
+     "address": "Bengaluru city centre",
+     "order_id": "27a1211e-b1c5-4ca7-9885-5c16201cc311",
+     "placed_at": "2026-12-26T16:12:50.563Z",
+     "cancellable": true,
+     "eta_minutes": 44,
+     "cancelled_at": null,
+     "restaurant_id": "R019",
+     "restaurant_name": "Royal Co 19",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Bengaluru city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "egg fried rice please",
+    "at": "2026-12-26T16:11:32.517Z"
+   },
+   {
+    "turn": 2,
+    "text": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+    "at": "2026-12-26T16:11:38.302Z"
+   },
+   {
+    "turn": 3,
+    "text": "yes",
+    "at": "2026-12-26T16:12:41.841Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "3ffcd39c-a3be-487a-b10e-b53257bdb3d7",
+    "total": 286,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T16:11:53.315Z",
+    "usedAt": "2026-12-26T16:12:51.131Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "27a1211e-b1c5-4ca7-9885-5c16201cc311",
+    "confirmationId": "3ffcd39c-a3be-487a-b10e-b53257bdb3d7",
+    "total": 286,
+    "address": "Bengaluru city centre",
+    "placedAt": "2026-12-26T16:12:50.563Z",
+    "items": [
+     {
+      "dish_id": "D0455",
+      "qty": 1,
+      "unit_price": 286
+     }
+    ]
+   }
+  ]
+ }
+}

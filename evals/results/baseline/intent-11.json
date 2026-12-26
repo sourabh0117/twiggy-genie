@@ -1,0 +1,593 @@
+{
+ "intentId": 11,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "make it two",
+   "reply": "There is nothing in your cart right now. What would you like to order?",
+   "error": null,
+   "ms": 10328,
+   "modelCalls": [
+    {
+     "ms": 6688,
+     "inputTokens": 2237,
+     "outputTokens": 16
+    }
+   ]
+  },
+  {
+   "said": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+   "reply": "2 Jeera Rice from Masala Kitchen 17 for ₹572, delivered to Pune city centre in about 33 minutes. Should I place this order?",
+   "error": null,
+   "ms": 18491,
+   "modelCalls": [
+    {
+     "ms": 1571,
+     "inputTokens": 2284,
+     "outputTokens": 30
+    },
+    {
+     "ms": 1052,
+     "inputTokens": 2435,
+     "outputTokens": 31
+    },
+    {
+     "ms": 1237,
+     "inputTokens": 4343,
+     "outputTokens": 28
+    },
+    {
+     "ms": 1014,
+     "inputTokens": 4532,
+     "outputTokens": 10
+    },
+    {
+     "ms": 1435,
+     "inputTokens": 4779,
+     "outputTokens": 35
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed successfully for ₹572.",
+   "error": null,
+   "ms": 10789,
+   "modelCalls": [
+    {
+     "ms": 1630,
+     "inputTokens": 4881,
+     "outputTokens": 46
+    },
+    {
+     "ms": 2142,
+     "inputTokens": 5127,
+     "outputTokens": 12
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "cuisine": "rice",
+    "max_price": 500
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "There is no rice restaurant in Pune. No single filter is the cause; try fewer filters together. Cuisines in Pune: Chinese, Desserts, North Indian, South Indian, Street Food.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "diet": "veg",
+    "cuisine": "North Indian",
+    "max_price": 500
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": true,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Masala Kitchen 17",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 286,
+        "rating": 4.7,
+        "dish_id": "D0404",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Chole Bhature (Special)",
+        "price": 286,
+        "rating": 4.7,
+        "dish_id": "D0411",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 33,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Kadai Paneer (Special)",
+        "price": 228,
+        "rating": 4.6,
+        "dish_id": "D0412",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dal Makhani (Combo)",
+        "price": 343,
+        "rating": 4.6,
+        "dish_id": "D0421",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 28,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Dal Makhani",
+        "price": 286,
+        "rating": 4.4,
+        "dish_id": "D0406",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 23,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4.7,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R017",
+      "matching_dishes": 17
+     },
+     {
+      "name": "Spice Express 89",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 341,
+        "rating": 4.9,
+        "dish_id": "D2205",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 30,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Chole Bhature (Combo)",
+        "price": 341,
+        "rating": 4.7,
+        "dish_id": "D2209",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 25,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Jeera Rice",
+        "price": 272,
+        "rating": 4.6,
+        "dish_id": "D2208",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 15,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Paneer Butter Masala (Regular)",
+        "price": 341,
+        "rating": 4.4,
+        "dish_id": "D2220",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 17,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Dal Makhani",
+        "price": 272,
+        "rating": 4.3,
+        "dish_id": "D2202",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 15,
+        "spice_level": 2,
+        "jain_friendly": false
+       }
+      ],
+      "rating": 4,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R089",
+      "matching_dishes": 19
+     },
+     {
+      "name": "Dosa House 41",
+      "dishes": [
+       {
+        "name": "Jeera Rice",
+        "price": 228,
+        "rating": 4.9,
+        "dish_id": "D1001",
+        "veg_type": "veg",
+        "allergens": [],
+        "matched_by": "dish",
+        "eta_minutes": 53,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Aloo Paratha (Regular)",
+        "price": 228,
+        "rating": 4.8,
+        "dish_id": "D1013",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 45,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Chole Bhature",
+        "price": 343,
+        "rating": 4.7,
+        "dish_id": "D1006",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 48,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Chole Bhature",
+        "price": 228,
+        "rating": 4.5,
+        "dish_id": "D1007",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 53,
+        "spice_level": 3,
+        "jain_friendly": false
+       },
+       {
+        "name": "Paneer Butter Masala",
+        "price": 228,
+        "rating": 4.4,
+        "dish_id": "D1005",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 63,
+        "spice_level": 1,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.7,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R041",
+      "matching_dishes": 19
+     },
+     {
+      "name": "Coastal Kitchen 113",
+      "dishes": [
+       {
+        "name": "Paneer Butter Masala (Combo)",
+        "price": 228,
+        "rating": 4.7,
+        "dish_id": "D2815",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 35,
+        "spice_level": 3,
+        "jain_friendly": true
+       },
+       {
+        "name": "Chole Bhature (Large)",
+        "price": 228,
+        "rating": 4.7,
+        "dish_id": "D2824",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 2,
+        "jain_friendly": false
+       },
+       {
+        "name": "Aloo Paratha (Large)",
+        "price": 343,
+        "rating": 4.7,
+        "dish_id": "D2813",
+        "veg_type": "veg",
+        "allergens": [
+         "gluten",
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 50,
+        "spice_level": 1,
+        "jain_friendly": false
+       },
+       {
+        "name": "Kadai Paneer (Combo)",
+        "price": 343,
+        "rating": 4.6,
+        "dish_id": "D2825",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 55,
+        "spice_level": 4,
+        "jain_friendly": false
+       },
+       {
+        "name": "Paneer Butter Masala (Combo)",
+        "price": 228,
+        "rating": 4.5,
+        "dish_id": "D2822",
+        "veg_type": "veg",
+        "allergens": [
+         "dairy"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 40,
+        "spice_level": 3,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.6,
+      "cuisine": "North Indian",
+      "is_open": true,
+      "restaurant_id": "R113",
+      "matching_dishes": 19
+     }
+    ],
+    "total_dishes": 74,
+    "query_read_as": null,
+    "total_restaurants": 4,
+    "closed_restaurants": [
+     {
+      "name": "Desi Darbar 65",
+      "rating": 3.4,
+      "cuisine": "North Indian",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R065",
+      "matching_dishes": 20
+     }
+    ]
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D0404",
+    "quantity": 2
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Jeera Rice",
+      "blocked": [],
+      "dish_id": "D0404",
+      "quantity": 2,
+      "line_total": 572,
+      "unit_price": 286
+     }
+    ],
+    "total": 572,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Masala Kitchen 17",
+     "is_open": true,
+     "restaurant_id": "R017"
+    },
+    "eta_minutes": 33,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Jeera Rice",
+      "dish_id": "D0404",
+      "quantity": 2,
+      "line_total": 572,
+      "unit_price": 286
+     }
+    ],
+    "total": 572,
+    "budget": null,
+    "address": "Pune city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T16:07:31.020Z",
+    "restaurant": {
+     "name": "Masala Kitchen 17",
+     "is_open": true,
+     "restaurant_id": "R017"
+    },
+    "eta_minutes": 33,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "b48d47d0-ffa6-458d-8038-3b4cada97bbb",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 3,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "b48d47d0-ffa6-458d-8038-3b4cada97bbb"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Jeera Rice",
+       "dish_id": "D0404",
+       "quantity": 2,
+       "unit_price": 286
+      }
+     ],
+     "total": 572,
+     "status": "PLACED",
+     "address": "Pune city centre",
+     "order_id": "fe905ec4-feaf-439a-a204-a6516f050c11",
+     "placed_at": "2026-12-26T15:58:28.853Z",
+     "cancellable": true,
+     "eta_minutes": 33,
+     "cancelled_at": null,
+     "restaurant_id": "R017",
+     "restaurant_name": "Masala Kitchen 17",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  }
+ ],
+ "db": {
+  "address": "Pune city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "make it two",
+    "at": "2026-12-26T15:56:50.298Z"
+   },
+   {
+    "turn": 2,
+    "text": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+    "at": "2026-12-26T15:57:17.306Z"
+   },
+   {
+    "turn": 3,
+    "text": "yes",
+    "at": "2026-12-26T15:58:23.031Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "b48d47d0-ffa6-458d-8038-3b4cada97bbb",
+    "total": 572,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T15:57:30.652Z",
+    "usedAt": "2026-12-26T15:58:29.231Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "fe905ec4-feaf-439a-a204-a6516f050c11",
+    "confirmationId": "b48d47d0-ffa6-458d-8038-3b4cada97bbb",
+    "total": 572,
+    "address": "Pune city centre",
+    "placedAt": "2026-12-26T15:58:28.853Z",
+    "items": [
+     {
+      "dish_id": "D0404",
+      "qty": 2,
+      "unit_price": 286
+     }
+    ]
+   }
+  ]
+ }
+}

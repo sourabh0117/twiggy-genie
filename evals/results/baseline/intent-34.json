@@ -1,0 +1,148 @@
+{
+ "intentId": 34,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "a dessert under 150",
+   "reply": "There is no dessert restaurant in Hyderabad. Cuisines available here are Biryani, Healthy, Seafood, and South Indian. Would you like to try something from one of those?",
+   "error": null,
+   "ms": 7356,
+   "modelCalls": [
+    {
+     "ms": 1479,
+     "inputTokens": 2244,
+     "outputTokens": 32
+    },
+    {
+     "ms": 1895,
+     "inputTokens": 2410,
+     "outputTokens": 36
+    }
+   ]
+  },
+  {
+   "said": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+   "reply": "Nothing matches a price of 150 or under in Hyderabad. Would you like to see dishes with a higher price limit?",
+   "error": null,
+   "ms": 14613,
+   "modelCalls": [
+    {
+     "ms": 1589,
+     "inputTokens": 2477,
+     "outputTokens": 28
+    },
+    {
+     "ms": 2243,
+     "inputTokens": 2651,
+     "outputTokens": 18
+    },
+    {
+     "ms": 1898,
+     "inputTokens": 2807,
+     "outputTokens": 26
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "dessert",
+    "cuisine": "dessert",
+    "max_price": 150
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "There is no dessert restaurant in Hyderabad. No single filter is the cause; try fewer filters together. Cuisines in Hyderabad: Biryani, Healthy, Seafood, South Indian.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": "\"dessert\" as Desserts restaurants",
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "rice biryani south indian",
+    "max_price": 150
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "Not sold in Hyderabad: no dish name or restaurant there matches \"rice biryani\" (all the words together). No single filter is the cause; try fewer filters together.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": "\"south indian\" as South Indian restaurants; \"rice biryani\" as words to find in the name",
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "max_price": 150
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "filtered",
+     "message": "Hyderabad has dishes of that kind, but not within the filters used. Relaxing one of these would help: max_price=150. Ask the user before relaxing it.",
+     "removed_by": [
+      {
+       "filter": "max_price=150",
+       "dishes_without_it": 194
+      }
+     ]
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  }
+ ],
+ "db": {
+  "address": "Hyderabad city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "a dessert under 150",
+    "at": "2026-12-26T16:31:12.367Z"
+   },
+   {
+    "turn": 2,
+    "text": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+    "at": "2026-12-26T16:31:23.174Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [],
+  "orders": []
+ }
+}

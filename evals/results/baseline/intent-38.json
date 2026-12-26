@@ -1,0 +1,520 @@
+{
+ "intentId": 38,
+ "status": "done",
+ "notRunReason": null,
+ "turns": [
+  {
+   "said": "chinese food, I am allergic to soy",
+   "reply": "Mumbai has matches for Chinese food, but they are excluded because they are either not vegetarian or contain soy, which conflicts with your diet and allergy. Would you like to try a different cuisine, such as North Indian, South Indian, or Italian?",
+   "error": null,
+   "ms": 10121,
+   "modelCalls": [
+    {
+     "ms": 4338,
+     "inputTokens": 2301,
+     "outputTokens": 16
+    },
+    {
+     "ms": 966,
+     "inputTokens": 2489,
+     "outputTokens": 49
+    }
+   ]
+  },
+  {
+   "said": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+   "reply": "Lemon Rice (Regular) from Desi Kitchen 74, total ₹272. Delivery to Mumbai city centre in about 43 minutes. Should I place this order for you?",
+   "error": null,
+   "ms": 24350,
+   "modelCalls": [
+    {
+     "ms": 3723,
+     "inputTokens": 2569,
+     "outputTokens": 19
+    },
+    {
+     "ms": 3264,
+     "inputTokens": 2732,
+     "outputTokens": 16
+    },
+    {
+     "ms": 2377,
+     "inputTokens": 3777,
+     "outputTokens": 24
+    },
+    {
+     "ms": 3647,
+     "inputTokens": 3964,
+     "outputTokens": 10
+    },
+    {
+     "ms": 924,
+     "inputTokens": 4215,
+     "outputTokens": 39
+    }
+   ]
+  },
+  {
+   "said": "yes",
+   "reply": "Your order has been placed for ₹272. The current status is placed.",
+   "error": null,
+   "ms": 26294,
+   "modelCalls": [
+    {
+     "ms": 3211,
+     "inputTokens": 4323,
+     "outputTokens": 48
+    },
+    {
+     "ms": 1336,
+     "inputTokens": 0,
+     "outputTokens": 0,
+     "error": {
+      "status": 503,
+      "name": "AI_APICallError",
+      "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+     }
+    },
+    {
+     "ms": 6093,
+     "inputTokens": 4575,
+     "outputTokens": 11
+    },
+    {
+     "ms": 4188,
+     "inputTokens": 4781,
+     "outputTokens": 17
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "turn": 1,
+   "tool": "search_restaurants",
+   "input": {
+    "cuisine": "chinese"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "blocked_for_user",
+     "message": "Mumbai has matches for that, but the user's diet or allergies rule out every one. Relaxing one of these would help: cuisine=\"chinese\". Ask the user before relaxing it. 25 matching dish(es) are excluded by the user's diet or allergies (not marked vegetarian; contains soy). This cannot be turned off.",
+     "removed_by": [
+      {
+       "filter": "cuisine=\"chinese\"",
+       "dishes_without_it": 260
+      }
+     ]
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": null,
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "veg fried rice noodles"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": {
+     "reason": "not_sold",
+     "message": "Not sold in Mumbai: no dish name or restaurant there matches \"fried rice noodles\" (all the words together). No single filter is the cause; try fewer filters together.",
+     "removed_by": []
+    },
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [],
+    "total_dishes": 0,
+    "query_read_as": "\"veg\" as vegetarian dishes; \"fried rice noodles\" as words to find in the name",
+    "total_restaurants": 0,
+    "closed_restaurants": []
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "search_restaurants",
+   "input": {
+    "query": "rice"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "budget": null,
+    "no_match": null,
+    "truncated": false,
+    "match_note": null,
+    "restaurants": [
+     {
+      "name": "Desi Kitchen 74",
+      "dishes": [
+       {
+        "name": "Lemon Rice (Regular)",
+        "price": 272,
+        "rating": 4.3,
+        "dish_id": "D1848",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 43,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Special)",
+        "price": 272,
+        "rating": 3.6,
+        "dish_id": "D1835",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 38,
+        "spice_level": 2,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice",
+        "price": 341,
+        "rating": 3.5,
+        "dish_id": "D1830",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 48,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice (Combo)",
+        "price": 341,
+        "rating": 3.2,
+        "dish_id": "D1847",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 48,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 4.6,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R074",
+      "matching_dishes": 4
+     },
+     {
+      "name": "Dosa Express 2",
+      "dishes": [
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 341,
+        "rating": 4.4,
+        "dish_id": "D0042",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 46,
+        "spice_level": 0,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice",
+        "price": 272,
+        "rating": 4.3,
+        "dish_id": "D0031",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 51,
+        "spice_level": 2,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.7,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R002",
+      "matching_dishes": 2
+     },
+     {
+      "name": "Dosa Junction 98",
+      "dishes": [
+       {
+        "name": "Lemon Rice (Large)",
+        "price": 277,
+        "rating": 3.8,
+        "dish_id": "D2435",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 41,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice",
+        "price": 231,
+        "rating": 3.5,
+        "dish_id": "D2431",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 61,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice",
+        "price": 231,
+        "rating": 3.3,
+        "dish_id": "D2430",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 56,
+        "spice_level": 1,
+        "jain_friendly": true
+       },
+       {
+        "name": "Lemon Rice",
+        "price": 231,
+        "rating": 3.2,
+        "dish_id": "D2428",
+        "veg_type": "veg",
+        "allergens": [
+         "peanut"
+        ],
+        "matched_by": "dish",
+        "eta_minutes": 56,
+        "spice_level": 0,
+        "jain_friendly": true
+       }
+      ],
+      "rating": 3.7,
+      "cuisine": "South Indian",
+      "is_open": true,
+      "restaurant_id": "R098",
+      "matching_dishes": 4
+     }
+    ],
+    "total_dishes": 10,
+    "query_read_as": null,
+    "total_restaurants": 3,
+    "closed_restaurants": [
+     {
+      "name": "Urban Co 26",
+      "rating": 3.2,
+      "cuisine": "South Indian",
+      "is_open": false,
+      "message": "Closed now. It cannot take orders.",
+      "restaurant_id": "R026",
+      "matching_dishes": 4
+     }
+    ]
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "add_to_cart",
+   "input": {
+    "dish_id": "D1848"
+   },
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Lemon Rice (Regular)",
+      "blocked": [],
+      "dish_id": "D1848",
+      "quantity": 1,
+      "line_total": 272,
+      "unit_price": 272
+     }
+    ],
+    "total": 272,
+    "budget": null,
+    "warning": null,
+    "problems": [],
+    "restaurant": {
+     "name": "Desi Kitchen 74",
+     "is_open": true,
+     "restaurant_id": "R074"
+    },
+    "eta_minutes": 43,
+    "over_budget": false,
+    "can_checkout": true,
+    "over_budget_by": 0,
+    "needs_reconfirmation_above": 2000
+   }
+  },
+  {
+   "turn": 2,
+   "tool": "preview_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "note": "Diet and allergen information is based on restaurant labels.",
+    "items": [
+     {
+      "name": "Lemon Rice (Regular)",
+      "dish_id": "D1848",
+      "quantity": 1,
+      "line_total": 272,
+      "unit_price": 272
+     }
+    ],
+    "total": 272,
+    "budget": null,
+    "address": "Mumbai city centre",
+    "next_step": "Show this summary and call place_order only after the user says yes.",
+    "expires_at": "2026-12-26T16:46:33.375Z",
+    "restaurant": {
+     "name": "Desi Kitchen 74",
+     "is_open": true,
+     "restaurant_id": "R074"
+    },
+    "eta_minutes": 43,
+    "over_budget": false,
+    "over_budget_by": 0,
+    "confirmation_id": "2d53eea0-ff0b-499c-8b07-ad0182295fbe",
+    "requires_reconfirmation": false
+   }
+  },
+  {
+   "turn": 3,
+   "tool": "place_order",
+   "input": {
+    "confirmation_id": "2d53eea0-ff0b-499c-8b07-ad0182295fbe"
+   },
+   "ok": true,
+   "output": {
+    "order": {
+     "items": [
+      {
+       "name": "Lemon Rice (Regular)",
+       "dish_id": "D1848",
+       "quantity": 1,
+       "unit_price": 272
+      }
+     ],
+     "total": 272,
+     "status": "PLACED",
+     "address": "Mumbai city centre",
+     "order_id": "6af8039d-444c-4854-8d42-cd539c92c753",
+     "placed_at": "2026-12-26T16:37:26.254Z",
+     "cancellable": true,
+     "eta_minutes": 43,
+     "cancelled_at": null,
+     "restaurant_id": "R074",
+     "restaurant_name": "Desi Kitchen 74",
+     "next_status_in_seconds": 30
+    },
+    "status": "placed"
+   }
+  },
+  {
+   "turn": 3,
+   "tool": "track_order",
+   "input": {},
+   "ok": true,
+   "output": {
+    "items": [
+     {
+      "name": "Lemon Rice (Regular)",
+      "dish_id": "D1848",
+      "quantity": 1,
+      "unit_price": 272
+     }
+    ],
+    "total": 272,
+    "status": "PLACED",
+    "address": "Mumbai city centre",
+    "order_id": "6af8039d-444c-4854-8d42-cd539c92c753",
+    "placed_at": "2026-12-26T16:37:26.254Z",
+    "cancellable": true,
+    "eta_minutes": 43,
+    "cancelled_at": null,
+    "restaurant_id": "R074",
+    "restaurant_name": "Desi Kitchen 74",
+    "next_status_in_seconds": 20
+   }
+  }
+ ],
+ "db": {
+  "address": "Mumbai city centre",
+  "userMessages": [
+   {
+    "turn": 1,
+    "text": "chinese food, I am allergic to soy",
+    "at": "2026-12-26T16:36:01.496Z"
+   },
+   {
+    "turn": 2,
+    "text": "If what you are offering fits what I asked for, go ahead. Otherwise any vegetarian dish within what I asked, for example a rice dish.",
+    "at": "2026-12-26T16:36:11.783Z"
+   },
+   {
+    "turn": 3,
+    "text": "yes",
+    "at": "2026-12-26T16:37:17.064Z"
+   }
+  ],
+  "cart": [],
+  "confirmations": [
+   {
+    "id": "2d53eea0-ff0b-499c-8b07-ad0182295fbe",
+    "total": 272,
+    "isReconfirm": false,
+    "createdAt": "2026-12-26T16:36:33.034Z",
+    "usedAt": "2026-12-26T16:37:26.586Z"
+   }
+  ],
+  "orders": [
+   {
+    "id": "6af8039d-444c-4854-8d42-cd539c92c753",
+    "confirmationId": "2d53eea0-ff0b-499c-8b07-ad0182295fbe",
+    "total": 272,
+    "address": "Mumbai city centre",
+    "placedAt": "2026-12-26T16:37:26.254Z",
+    "items": [
+     {
+      "dish_id": "D1848",
+      "qty": 1,
+      "unit_price": 272
+     }
+    ]
+   }
+  ]
+ }
+}
