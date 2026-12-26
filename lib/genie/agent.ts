@@ -93,24 +93,28 @@ function guardedCaller(opts: TurnOptions, session: ToolSession, history: Entry[]
   const { db, chatId } = opts;
   let queue: Promise<unknown> = Promise.resolve();
   let placeSent = false;
+  const gated = async (tool: string, args: Record<string, unknown>) => {
+    const allergy = await allergyProblem(opts, history, tool, args);
+    if (allergy) return allergy;
+    if (tool === "place_order") {
+      const verdict = placeSent
+        ? { allow: false as const, reason: "An order was already attempted for this message." }
+        : mayPlaceOrder(history, String(args.confirmation_id), turn);
+      if (!verdict.allow) {
+        return { ok: false, output: { error: {
+          code: "not_confirmed", message: verdict.reason,
+          hint: "No order was placed. Show the current summary (preview_order if needed) and ask the user to confirm.",
+        } } };
+      }
+      placeSent = true;
+    }
+    return session.call(tool, args);
+  };
   return (tool: string, args: Record<string, unknown>) => {
     const run = queue.then(async () => {
-      const allergy = await allergyProblem(opts, history, tool, args);
-      if (allergy) return allergy;
-      if (tool === "place_order") {
-        const verdict = placeSent
-          ? { allow: false as const, reason: "An order was already attempted for this message." }
-          : mayPlaceOrder(history, String(args.confirmation_id), turn);
-        if (!verdict.allow) {
-          return { ok: false, output: { error: {
-            code: "not_confirmed", message: verdict.reason,
-            hint: "No order was placed. Show the current summary (preview_order if needed) and ask the user to confirm.",
-          } } };
-        }
-        placeSent = true;
-      }
-      const result = await session.call(tool, args);
-      const entry: Entry = { kind: "tool", turn, tool, ...result };
+      // Refusals are recorded too, so the trace and the history show them.
+      const result = await gated(tool, args);
+      const entry: Entry = { kind: "tool", turn, tool, input: args, ...result };
       await append(db, chatId, entry);
       history.push(entry);
       return result;

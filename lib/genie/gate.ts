@@ -6,7 +6,7 @@ import { isAffirmative } from "./affirm";
 
 export type Entry =
   | { kind: "user"; turn: number; text: string; confirm?: string }
-  | { kind: "tool"; turn: number; tool: string; ok: boolean; output: unknown }
+  | { kind: "tool"; turn: number; tool: string; ok: boolean; output: unknown; input?: unknown }
   | { kind: "model"; turn: number; messages: unknown[] };
 
 /** The confirmation id a stored tool result handed out, if it did. */
