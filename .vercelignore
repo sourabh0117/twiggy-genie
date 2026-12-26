@@ -1,0 +1,11 @@
+# The CLI uploads this folder, so secrets and local files are listed here as well as in .gitignore.
+.env
+.env.*
+BRIEF.md
+.git
+.neon
+.next
+node_modules
+coverage
+*.log
+*.tsbuildinfo
